@@ -1,15 +1,17 @@
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
-@@ -6,6 +6,8 @@
+@@ -6,6 +6,10 @@
  import backend.Song;
  import backend.Section;
  import backend.Rating;
 +import backend.MemoryUtil;
 +import backend.ChartCache;
++import substates.CacheNamingSubstate;
++import substates.PauseSubState;
  
  import flixel.FlxBasic;
  import flixel.FlxObject;
-@@ -158,6 +160,10 @@
+@@ -158,6 +162,10 @@
  
  	public var notes:FlxTypedGroup<Note>;
  	public var unspawnNotes:Array<Note> = [];
@@ -20,7 +22,7 @@
  	public var eventNotes:Array<EventNote> = [];
  
  	public var camFollow:FlxObject;
-@@ -269,6 +275,13 @@
+@@ -269,6 +277,13 @@
  		//trace('Playback Rate: ' + playbackRate);
  		Paths.clearStoredMemory();
  
@@ -34,10 +36,105 @@
  		startCallback = startCountdown;
  		endCallback = endSong;
  
-@@ -1415,6 +1428,94 @@
+@@ -1415,6 +1430,191 @@
  		generatedMusic = true;
  	}
  
++	private var cacheToastTxt:FlxText = null;
++	private var cacheToastTmr:Float = 0;
++
++	private function cacheHotkeys():Void
++	{
++		#if desktop
++		if (FlxG.keys.justPressed.F7)
++			cacheSnapshotPrompt();
++		else if (FlxG.keys.justPressed.F8)
++			cacheCycleLabel();
++		else if (FlxG.keys.justPressed.F9)
++			cacheRenamePrompt();
++		else if (FlxG.keys.justPressed.DELETE)
++			cacheDeleteCurrent();
++		#end
++	}
++
++	private function cacheToast(msg:String):Void
++	{
++		if (cacheToastTxt != null)
++		{
++			remove(cacheToastTxt);
++			cacheToastTxt.destroy();
++		}
++		cacheToastTxt = new FlxText(0, FlxG.height * 0.12, 0, msg, 22);
++		cacheToastTxt.setBorderStyle(FlxTextBorderStyle.OUTLINE, FlxColor.BLACK, 2);
++		cacheToastTxt.screenCenter(X);
++		cacheToastTxt.cameras = [camHUD];
++		add(cacheToastTxt);
++		cacheToastTmr = 3.0;
++	}
++
++	private function cacheSnapshotPrompt():Void
++	{
++		if (ChartCache.label.length < 1) return;
++		var def:String = 'snap_' + Std.string(ChartCache.total);
++		openSubState(new CacheNamingSubstate('保存为新档案（当前 ' + ChartCache.label + '）', def, function(name:String) {
++			if (name == null) return;
++			var n:String = ChartCache.safeName(name);
++			if (n.length < 1) n = def;
++			if (ChartCache.snapshot(ChartCache.key, n))
++			{
++				ClientPrefs.data.cacheLabel = n;
++				ClientPrefs.saveSettings();
++				cacheToast('已保存档案: ' + n + '（F8 切换）');
++			}
++			else cacheToast('保存失败: ' + n);
++		}));
++	}
++
++	private function cacheRenamePrompt():Void
++	{
++		if (ChartCache.label.length < 1) return;
++		var oldLabel:String = ChartCache.label;
++		openSubState(new CacheNamingSubstate('重命名档案 ' + oldLabel, oldLabel, function(name:String) {
++			if (name == null) return;
++			var n:String = ChartCache.safeName(name);
++			if (n.length < 1 || n == oldLabel) return;
++			if (ChartCache.rename(ChartCache.key, oldLabel, n))
++			{
++				ClientPrefs.data.cacheLabel = n;
++				ClientPrefs.saveSettings();
++				cacheToast('已重命名为: ' + n);
++			}
++			else cacheToast('重命名失败（目标已存在？）');
++		}));
++	}
++
++	private function cacheCycleLabel():Void
++	{
++		var labs:Array<String> = ChartCache.labelsFor(ChartCache.key);
++		if (labs.length < 2)
++		{
++			cacheToast('只有 ' + labs.length + ' 份档案（F7 保存新档案）');
++			return;
++		}
++		var i:Int = labs.indexOf(ChartCache.label);
++		var next:String = labs[(i + 1) % labs.length];
++		ClientPrefs.data.cacheLabel = next;
++		ClientPrefs.saveSettings();
++		cacheToast('切换档案: ' + next + '，重新加载…');
++		PauseSubState.restartSong(true);
++	}
++
++	private function cacheDeleteCurrent():Void
++	{
++		if (ChartCache.label.length < 1) return;
++		var lab:String = ChartCache.label;
++		ChartCache.remove(ChartCache.key, lab);
++		var labs:Array<String> = ChartCache.labelsFor(ChartCache.key);
++		ClientPrefs.data.cacheLabel = labs.length > 0 ? labs[0] : '';
++		ClientPrefs.saveSettings();
++		cacheToast('已删除档案: ' + lab);
++	}
++
 +	private function spawnCacheNotes(limit:Float):Void
 +	{
 +		var built:Bool = false;
@@ -59,7 +156,9 @@
 +		var ti:Int = (p >> 3) & 1023;
 +		var gottaHitNote:Bool = (p & (1 << 13)) != 0;
 +		var gfNoteFlag:Bool = (p & (1 << 14)) != 0;
++		var secIdx:Int = (p >> 15) & 1023;
 +		var noteTypeStr:String = (ti < ChartCache.types.length) ? ChartCache.types[ti] : '';
++		var stepCrochet:Float = ChartCache.stepFor(secIdx);
 +
 +		var oldNote:Note = unspawnNotes.length > 0 ? unspawnNotes[unspawnNotes.length - 1] : null;
 +
@@ -71,7 +170,7 @@
 +		swagNote.scrollFactor.set();
 +		unspawnNotes.push(swagNote);
 +
-+		final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
++		final susLength:Float = swagNote.sustainLength / stepCrochet;
 +		final floorSus:Int = Math.floor(susLength);
 +
 +		if(floorSus > 0) {
@@ -79,7 +178,7 @@
 +			{
 +				oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 +
-+				var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote), daNoteData, oldNote, true);
++				var sustainNote:Note = new Note(daStrumTime + (stepCrochet * susNote), daNoteData, oldNote, true);
 +				sustainNote.mustPress = gottaHitNote;
 +				sustainNote.gfNote = gfNoteFlag;
 +				sustainNote.noteType = swagNote.noteType;
@@ -129,7 +228,30 @@
  	// called only once per different event (Used for precaching)
  	function eventPushed(event:EventNote) {
  		eventPushedUnique(event);
-@@ -1715,11 +1816,12 @@
+@@ -1638,6 +1838,22 @@
+ 			}
+ 		}
+ 		else FlxG.camera.followLerp = 0;
++
++		if (!paused && !startingSong && ChartCache.key.length > 0)
++			cacheHotkeys();
++
++		if (cacheToastTxt != null)
++		{
++			cacheToastTmr -= elapsed;
++			cacheToastTxt.alpha = Math.min(1, cacheToastTmr);
++			if (cacheToastTmr <= 0)
++			{
++				remove(cacheToastTxt);
++				cacheToastTxt.destroy();
++				cacheToastTxt = null;
++			}
++		}
++
+ 		callOnScripts('onUpdate', [elapsed]);
+ 
+ 		super.update(elapsed);
+@@ -1715,11 +1931,12 @@
  		}
  		doDeathCheck();
  
@@ -144,7 +266,7 @@
  
  			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
  			{
-@@ -1749,6 +1851,10 @@
+@@ -1749,6 +1966,10 @@
  					if(startedCountdown)
  					{
  						var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
@@ -155,7 +277,7 @@
  						notes.forEachAlive(function(daNote:Note)
  						{
  							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-@@ -1757,6 +1863,25 @@
+@@ -1757,6 +1978,25 @@
  							var strum:StrumNote = strumGroup.members[daNote.noteData];
  							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
  
@@ -181,7 +303,7 @@
  							if(daNote.mustPress)
  							{
  								if(cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
-@@ -2287,6 +2412,7 @@
+@@ -2287,6 +2527,7 @@
  	public var transitioning = false;
  	public function endSong()
  	{
@@ -189,7 +311,7 @@
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2437,7 +2563,10 @@
+@@ -2437,7 +2678,10 @@
  
  	private function popUpScore(note:Note = null):Void
  	{
@@ -201,7 +323,7 @@
  		vocals.volume = 1;
  
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
-@@ -2452,7 +2581,12 @@
+@@ -2452,7 +2696,12 @@
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -215,7 +337,7 @@
  
  		totalNotesHit += daRating.ratingMod;
  		note.ratingMod = daRating.ratingMod;
-@@ -3015,6 +3149,8 @@
+@@ -3015,6 +3264,8 @@
  	}
  
  	override function destroy() {

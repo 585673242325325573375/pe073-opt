@@ -8,16 +8,12 @@ import sys.io.File;
 import sys.FileSystem;
 
 /**
- * 谱面二进制缓存（HCC1）—— 把千万级 note 的 JSON 谱面，
- * 从「解析后的 Dynamic 树（10GB 级）」变成「定长整型表（约 12B/note）」，
- * 并让 PlayState 按时间窗口懒实例化 Note 对象。
+ * 谱面二进制缓存（HCC1 v2）
+ * - 把千万级 note 的谱面 JSON 转成定长整型表（约 12B/note），配合 PlayState 的时间窗口懒实例化
+ * - 支持多份“档案”（label），可重命名 / 切换 / 删除
+ * - 记录每个 note 所属分节，长条长度用该分节的 stepCrochet，BPM 变化谱不会变形
  *
- * 内存账（2500 万 note）：
- *   整型表 3 × Int32 × 25.3M ≈ 303MB
- *   Note 对象只保留前后几秒窗口，约 200–400MB
- *   → 稳态 1GB 上下（原版会为每一个 note 建 FlxSprite，10GB+）
- *
- * 文件位置：mods/cache/<folder>_<song>.hcc
+ * 目录：mods/cache/<folder>__<song>/<label>.hcc
  */
 class ChartCache
 {
@@ -25,14 +21,16 @@ class ChartCache
 
 	public static var times:Vector<Int>;   // strumTime（毫秒）
 	public static var susLens:Vector<Int>; // 长条长度（毫秒）
-	public static var packs:Vector<Int>;  // data | type<<3 | mustPress<<13 | gfNote<<14
+	public static var packs:Vector<Int>;  // data(3) | type(10)<<3 | mustPress<<13 | gfNote<<14 | section(10)<<15
 
 	public static var total:Int = 0;
-	public static var cursor:Int = 0; // 下一个待实例化的 note
+	public static var cursor:Int = 0;
 	public static var types:Array<String> = [];
 
 	public static var sectionCount:Int = 0;
-	public static var sections:Array<Dynamic> = null; // {startTime, lengthInSteps, bpm, flags}
+	public static var sections:Array<Dynamic> = null;   // {startTime,lengthInSteps,bpm,flags...}
+	public static var sectionSteps:Array<Float> = [];   // 每个分节的 stepCrochet（毫秒）
+
 	public static var metaSong:String = '';
 	public static var metaBpm:Float = 0;
 	public static var metaSpeed:Float = 1;
@@ -43,28 +41,157 @@ class ChartCache
 	public static var metaVoices:Bool = true;
 	public static var metaRGB:Bool = false;
 
-	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
-	static inline var VERSION:Int = 1;
+	public static var key:String = '';      // 当前 cacheKey（'folder/song'）
+	public static var label:String = '';    // 当前档案名
 
-	// 0.1–0.3.2 旧谱面的数字型 noteType，与 ChartingState.noteTypeList 保持一致（不 import 编辑器，避免循环依赖）
+	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
+	static inline var VERSION:Int = 2;
+	static inline var CACHE_DIR:String = 'mods/cache';
+
 	static var oldNoteTypeList:Array<String> = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation'];
 
-	// ---------------------------------------------------------------- 路径
+	// ---------------------------------------------------------------- 路径 / 档案管理
 
-	public static function cachePath(key:String):String
+	public static function safeName(s:String):String
 	{
-		var safe:String = key.split('/').join('_');
+		var out = new StringBuf();
+		for (i in 0...s.length)
+		{
+			var c = s.charAt(i);
+			if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.')
+				out.add(c);
+			else
+				out.add('_');
+		}
+		return out.toString();
+	}
+
+	public static function songDir(key:String):String
+	{
+		return CACHE_DIR + '/' + safeName(key.split('/').join('__'));
+	}
+
+	public static function pathFor(key:String, lab:String):String
+	{
+		var l:String = (lab == null || lab.length < 1) ? 'auto' : safeName(lab);
+		return songDir(key) + '/' + l + '.hcc';
+	}
+
+	/** 该谱面已有的档案名列表（按文件名排序） */
+	public static function labelsFor(key:String):Array<String>
+	{
+		var out:Array<String> = [];
 		#if MODS_ALLOWED
-		return Paths.mods('cache/' + safe + '.hcc');
+		var d:String = songDir(key);
+		try
+		{
+			if (FileSystem.exists(d) && FileSystem.isDirectory(d))
+			{
+				for (f in FileSystem.readDirectory(d))
+					if (f.length > 4 && f.substr(f.length - 4) == '.hcc')
+						out.push(f.substr(0, f.length - 4));
+			}
+		}
+		catch (e:Dynamic) {}
+		#end
+		return out;
+	}
+
+	/** 全部谱面的档案名并集（设置页下拉用） */
+	public static function allLabels():Array<String>
+	{
+		var out:Array<String> = [];
+		#if MODS_ALLOWED
+		try
+		{
+			if (FileSystem.exists(CACHE_DIR))
+			{
+				for (d in FileSystem.readDirectory(CACHE_DIR))
+				{
+					var p = CACHE_DIR + '/' + d;
+					if (!FileSystem.isDirectory(p)) continue;
+					for (f in FileSystem.readDirectory(p))
+						if (f.length > 4 && f.substr(f.length - 4) == '.hcc')
+						{
+							var l = f.substr(0, f.length - 4);
+							if (out.indexOf(l) < 0) out.push(l);
+						}
+				}
+			}
+		}
+		catch (e:Dynamic) {}
+		#end
+		return out;
+	}
+
+	/** 决定这次要读哪一份档案：设置里的优先，其次 auto，其次随便一份 */
+	public static function resolveLabel(k:String):String
+	{
+		var want:String = ClientPrefs.data.cacheLabel;
+		var labs:Array<String> = labelsFor(k);
+		if (want != null && want.length > 0 && labs.indexOf(want) >= 0) return want;
+		if (labs.indexOf('auto') >= 0) return 'auto';
+		return labs.length > 0 ? labs[0] : '';
+	}
+
+	public static function exists(key:String, ?lab:String):Bool
+	{
+		#if MODS_ALLOWED
+		if (lab != null) return FileSystem.exists(pathFor(key, lab));
+		return resolveLabel(key).length > 0;
 		#else
-		return 'cache/' + safe + '.hcc';
+		return false;
 		#end
 	}
 
-	public static function exists(key:String):Bool
+	public static function snapshot(key:String, newLabel:String):Bool
 	{
 		#if MODS_ALLOWED
-		return FileSystem.exists(cachePath(key));
+		try
+		{
+			var src:String = pathFor(key, label);
+			if (!FileSystem.exists(src)) return false;
+			var dst:String = pathFor(key, newLabel);
+			var dd:String = songDir(key);
+			if (!FileSystem.exists(dd)) FileSystem.createDirectory(dd);
+			File.saveBytes(dst, File.getBytes(src));
+			trace('[ChartCache] snapshot ' + newLabel);
+			return true;
+		}
+		catch (e:Dynamic) { trace('[ChartCache] snapshot failed: ' + e); return false; }
+		#else
+		return false;
+		#end
+	}
+
+	public static function rename(key:String, oldLabel:String, newLabel:String):Bool
+	{
+		#if MODS_ALLOWED
+		try
+		{
+			var src:String = pathFor(key, oldLabel);
+			var dst:String = pathFor(key, newLabel);
+			if (!FileSystem.exists(src) || FileSystem.exists(dst)) return false;
+			File.saveBytes(dst, File.getBytes(src));
+			FileSystem.deleteFile(src);
+			return true;
+		}
+		catch (e:Dynamic) { trace('[ChartCache] rename failed: ' + e); return false; }
+		#else
+		return false;
+		#end
+	}
+
+	public static function remove(key:String, lab:String):Bool
+	{
+		#if MODS_ALLOWED
+		try
+		{
+			var p:String = pathFor(key, lab);
+			if (FileSystem.exists(p)) FileSystem.deleteFile(p);
+			return true;
+		}
+		catch (e:Dynamic) { trace('[ChartCache] delete failed: ' + e); return false; }
 		#else
 		return false;
 		#end
@@ -72,13 +199,13 @@ class ChartCache
 
 	// ---------------------------------------------------------------- 写
 
-	public static function saveFrom(key:String, songJson:Dynamic):Void
+	public static function saveFrom(k:String, songJson:Dynamic, ?lab:String):Void
 	{
 		#if MODS_ALLOWED
 		try
 		{
-			var path:String = cachePath(key);
-			var dir:String = 'mods/cache';
+			var path:String = pathFor(k, lab == null ? 'auto' : lab);
+			var dir:String = songDir(k);
 			if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
 
 			var secs:Array<Dynamic> = songJson.notes;
@@ -86,7 +213,6 @@ class ChartCache
 			var typeTable:Array<String> = [];
 			var typeIndex:Map<String, Int> = new Map<String, Int>();
 
-			// 第一遍：统计 + 收集 noteType
 			for (sec in secs)
 			{
 				var sn:Array<Dynamic> = sec.sectionNotes;
@@ -119,11 +245,9 @@ class ChartCache
 			out.writeByte(songJson.needsVoices == null ? 1 : (songJson.needsVoices ? 1 : 0));
 			out.writeByte(songJson.disableNoteRGB == null ? 0 : (songJson.disableNoteRGB ? 1 : 0));
 
-			// 类型表
 			out.writeInt32(typeTable.length);
 			for (t in typeTable) writeStr(out, t);
 
-			// 分节表
 			out.writeInt32(secs.length);
 			for (sec in secs)
 			{
@@ -141,18 +265,19 @@ class ChartCache
 
 			out.writeInt32(noteTotal);
 
-			// 第二遍：扁平表
 			var timeArr:Vector<Int> = new Vector<Int>(noteTotal);
 			var susArr:Vector<Int> = new Vector<Int>(noteTotal);
 			var packArr:Vector<Int> = new Vector<Int>(noteTotal);
 			var idx:Int = 0;
+			var secIdx:Int = 0;
 
 			for (sec in secs)
 			{
 				var sn:Array<Dynamic> = sec.sectionNotes;
-				if (sn == null) continue;
+				if (sn == null) { secIdx++; continue; }
 				var mustHit:Bool = sec.mustHitSection == true;
 				var gfSec:Bool = sec.gfSection == true;
+				var sBit:Int = ((secIdx > 1023 ? 1023 : secIdx) & 1023) << 15;
 				for (n in sn)
 				{
 					var d:Int = Std.int(n[1]);
@@ -168,9 +293,10 @@ class ChartCache
 
 					timeArr[idx] = Std.int(n[0]);
 					susArr[idx] = Std.int(n[2] == null ? 0 : n[2]);
-					packArr[idx] = (noteData & 7) | ((ti & 1023) << 3) | (mustPress ? (1 << 13) : 0) | (gfNote ? (1 << 14) : 0);
+					packArr[idx] = (noteData & 7) | ((ti & 1023) << 3) | (mustPress ? (1 << 13) : 0) | (gfNote ? (1 << 14) : 0) | sBit;
 					idx++;
 				}
+				secIdx++;
 			}
 
 			for (i in 0...noteTotal)
@@ -204,20 +330,20 @@ class ChartCache
 
 	// ---------------------------------------------------------------- 读
 
-	/**
-	 * 载入缓存并构造骨架 SwagSong（分节表保留，sectionNotes 为空）。
-	 * 成功返回可用于 SONG 的对象；失败返回 null。
-	 */
-	public static function boot(key:String):Dynamic
+	public static function boot(k:String, lab:String):Dynamic
 	{
 		#if MODS_ALLOWED
 		try
 		{
-			var bytes = File.getBytes(cachePath(key));
+			var path:String = pathFor(k, lab);
+			var bytes = File.getBytes(path);
 			var input = new BytesInput(bytes, 0, bytes.length);
 
 			if (input.readInt32() != MAGIC) throw 'bad magic';
 			if (input.readInt32() != VERSION) throw 'bad version';
+
+			key = k;
+			label = lab;
 
 			metaSong = readStr(input);
 			metaBpm = input.readFloat();
@@ -235,6 +361,7 @@ class ChartCache
 
 			sectionCount = input.readInt32();
 			sections = [];
+			sectionSteps = [];
 			for (i in 0...sectionCount)
 			{
 				var st:Float = input.readFloat();
@@ -251,6 +378,8 @@ class ChartCache
 					gfSection: (flags & 8) != 0,
 					typeOfSection: (flags >> 4) & 15
 				});
+				var useBpm:Float = (bpm > 0) ? bpm : metaBpm;
+				sectionSteps.push(useBpm > 0 ? ((60 / useBpm) * 1000) / 4 : 0);
 			}
 
 			total = input.readInt32();
@@ -268,7 +397,7 @@ class ChartCache
 			bytes = null;
 			cursor = 0;
 			active = total > 0;
-			trace('[ChartCache] loaded ' + total + ' notes from cache');
+			trace('[ChartCache] loaded ' + total + ' notes from ' + path);
 
 			return buildSwag();
 		}
@@ -282,6 +411,13 @@ class ChartCache
 		#else
 		return null;
 		#end
+	}
+
+	public static function stepFor(secIdx:Int):Float
+	{
+		if (sectionSteps != null && secIdx >= 0 && secIdx < sectionSteps.length && sectionSteps[secIdx] > 0)
+			return sectionSteps[secIdx];
+		return Conductor.stepCrochet;
 	}
 
 	static function buildSwag():Dynamic
@@ -325,6 +461,7 @@ class ChartCache
 		susLens = null;
 		packs = null;
 		sections = null;
+		sectionSteps = [];
 		types = [];
 	}
 }

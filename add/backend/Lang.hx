@@ -27,6 +27,10 @@ class Lang
 			case 'opt_hide_overlap_desc':
 				en ? 'Notes closer than this (px) to the nearest note in the same lane are not drawn. 0 = off.'
 				   : '同一轨道内距离最近音符小于该像素值的音符不绘制。0 = 关闭。';
+			case 'opt_cache_label':      en ? 'Cache profile' : '缓存档案';
+			case 'opt_cache_label_desc':
+				en ? 'Which saved profile to load for a chart. Empty / auto = default. In-game: F7 save new profile, F8 cycle+reload, F9 rename, Delete remove.'
+				   : '进入谱面时优先读取哪份缓存档案。选 auto 或留空即默认。游戏内热键：F7 另存为新档案、F8 循环切换并重载、F9 重命名、Delete 删除当前档案。';
 			case 'opt_cache':            en ? 'Chart Cache (low RAM)' : '谱面二进制缓存（省内存）';
 			case 'opt_cache_desc':
 				en ? 'First run converts the chart to a compact binary (mods/cache/*.hcc), later runs spawn notes lazily. Cuts RAM from 10GB to ~1GB on huge charts.'

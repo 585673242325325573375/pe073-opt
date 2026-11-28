@@ -19,6 +19,11 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_cache'), Lang.t('opt_cache_desc'), 'cacheCharts', 'bool');
 		addOption(option);
 
+		var labels:Array<String> = ChartCache.allLabels();
+		if (labels.length < 1) labels.push('auto');
+		var option:Option = new Option(Lang.t('opt_cache_label'), Lang.t('opt_cache_label_desc'), 'cacheLabel', 'string', labels);
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_no_gc'), Lang.t('opt_no_gc_desc'), 'disableGC', 'bool');
 		addOption(option);
 

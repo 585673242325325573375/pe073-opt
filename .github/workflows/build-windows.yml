@@ -30,6 +30,7 @@ jobs:
           copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
           copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
+          copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
         shell: cmd
 
       - uses: krdlab/setup-haxe@master
@@ -64,24 +65,3 @@ jobs:
           cd engine
           haxelib run lime build windows --app-version="0.7.3-opt"
         shell: cmd
-
-      - name: Package release zip
-        run: |
-          cd engine\export\release\windows
-          powershell -Command "Compress-Archive -Path * -DestinationPath Psych073-Optimized-windows.zip -Force"
-          dir Psych073-Optimized-windows.zip
-        shell: cmd
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Psych073-Optimized-windows
-          path: engine/export/release/windows/Psych073-Optimized-windows.zip
-
-      - name: Publish to Release (public download)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: Psych073-Optimized-windows build ${{ github.run_number }}
-          body: "Psych Engine 0.7.3 + 优化补丁（Disable GC / 重叠音符隐藏 / bot 不算偏差 / bot 不播动画 / 中英双语设置）"
-          files: engine/export/release/windows/Psych073-Optimized-windows.zip
