@@ -1,5 +1,5 @@
---- a/source/backend/ClientPrefs.hx	2026-11-28 10:15:27.473789891 +0800
-+++ b/source/backend/ClientPrefs.hx	2026-11-28 10:15:27.484790012 +0800
+--- a/source/backend/ClientPrefs.hx
++++ b/source/backend/ClientPrefs.hx
 @@ -12,6 +12,11 @@
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;

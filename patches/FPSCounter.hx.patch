@@ -1,5 +1,5 @@
---- a/source/debug/FPSCounter.hx	2026-11-28 10:15:27.474789902 +0800
-+++ b/source/debug/FPSCounter.hx	2026-11-28 10:15:27.485790023 +0800
+--- a/source/debug/FPSCounter.hx
++++ b/source/debug/FPSCounter.hx
 @@ -1,5 +1,7 @@
  package debug;
  
