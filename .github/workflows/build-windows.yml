@@ -65,3 +65,23 @@ jobs:
           cd engine
           haxelib run lime build windows --app-version="0.7.3-opt"
         shell: cmd
+
+      - name: Package bin only
+        run: |
+          cd engine\export\release\windows
+          powershell -Command "Compress-Archive -Path bin -DestinationPath Psych073-CacheTest-bin.zip -Force"
+        shell: cmd
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Psych073-CacheTest-bin
+          path: engine/export/release/windows/Psych073-CacheTest-bin.zip
+
+      - name: Publish to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cachetest-${{ github.run_number }}
+          name: Psych073 CacheTest build ${{ github.run_number }}
+          body: "0.7.3 + 谱面二进制缓存 v2（多档案 / F7 F8 F9 Del / bot 固定 Sick 0）"
+          files: engine/export/release/windows/Psych073-CacheTest-bin.zip
