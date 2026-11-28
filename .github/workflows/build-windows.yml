@@ -82,10 +82,17 @@ jobs:
           restore-keys: |
             hxcppcache-
 
+      - name: Enable hxcpp compile cache
+        run: |
+          $xml = Get-Content engine/Project.xml -Raw
+          $xml = $xml -replace '</project>', '<define name="HXCPP_COMPILE_CACHE" value="C:/hxcppcache" /></project>'
+          Set-Content engine/Project.xml $xml
+        shell: pwsh
+
       - name: Compile
         run: |
           cd engine
-          haxelib run lime build windows --app-version="0.7.3-opt" -D HXCPP_COMPILE_CACHE=C:/hxcppcache
+          haxelib run lime build windows --app-version="0.7.3-opt"
         shell: cmd
 
       - name: Package bin
