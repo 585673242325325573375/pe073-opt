@@ -51,6 +51,8 @@ class ChartCache
 
 	public static var key:String = '';      // 当前 cacheKey（'folder/song'）
 	public static var label:String = '';    // 当前档案名
+	public static var stubJson:String = '';  // 上次从缓存载入时的 json 名（重开用）
+	public static var stubFolder:String = ''; // 上次从缓存载入时的目录名
 
 	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
 	static inline var VERSION:Int = 3;
