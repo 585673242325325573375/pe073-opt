@@ -28,12 +28,24 @@
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -139,6 +153,8 @@
+@@ -139,6 +153,20 @@
  		var songJson:Dynamic = parseJSONshit(rawJson);
  		if(jsonInput != 'events') StageData.loadDirectory(songJson);
  		onLoadJson(songJson);
 +		if (jsonInput != 'events' && ClientPrefs.data.cacheCharts)
-+			ChartCache.saveFrom(cacheKey, songJson, cacheLabel.length > 0 ? cacheLabel : 'auto');
++		{
++			var writeLabel:String = cacheLabel.length > 0 ? cacheLabel : 'auto';
++			ChartCache.saveFrom(cacheKey, songJson, writeLabel);
++
++			// 转换完立刻改用二进制表：首次进谱也走懒实例化，不再为每个 note 建 FlxSprite
++			var freshChart:SwagSong = cast ChartCache.boot(cacheKey, writeLabel);
++			if (freshChart != null)
++			{
++				songJson = null;
++				StageData.loadDirectory(freshChart);
++				return freshChart;
++			}
++		}
  		return songJson;
  	}
  

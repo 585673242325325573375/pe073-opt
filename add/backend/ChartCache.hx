@@ -5,6 +5,7 @@ import haxe.io.Bytes;
 import haxe.io.BytesInput;
 import haxe.io.BytesOutput;
 import sys.io.File;
+import haxe.Json;
 import sys.FileSystem;
 
 /**
@@ -40,12 +41,19 @@ class ChartCache
 	public static var metaStage:String = '';
 	public static var metaVoices:Bool = true;
 	public static var metaRGB:Bool = false;
+	public static var metaArrow:String = '';
+	public static var metaSplash:String = '';
+	public static var metaGoChar:String = '';
+	public static var metaGoSound:String = '';
+	public static var metaGoLoop:String = '';
+	public static var metaGoEnd:String = '';
+	public static var events:Array<Dynamic> = [];
 
 	public static var key:String = '';      // 当前 cacheKey（'folder/song'）
 	public static var label:String = '';    // 当前档案名
 
 	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
-	static inline var VERSION:Int = 2;
+	static inline var VERSION:Int = 3;
 	static inline var CACHE_DIR:String = 'mods/cache';
 
 	static var oldNoteTypeList:Array<String> = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation'];
@@ -245,6 +253,14 @@ class ChartCache
 			out.writeByte(songJson.needsVoices == null ? 1 : (songJson.needsVoices ? 1 : 0));
 			out.writeByte(songJson.disableNoteRGB == null ? 0 : (songJson.disableNoteRGB ? 1 : 0));
 
+			writeStr(out, songJson.arrowSkin == null ? '' : Std.string(songJson.arrowSkin));
+			writeStr(out, songJson.splashSkin == null ? '' : Std.string(songJson.splashSkin));
+			writeStr(out, songJson.gameOverChar == null ? '' : Std.string(songJson.gameOverChar));
+			writeStr(out, songJson.gameOverSound == null ? '' : Std.string(songJson.gameOverSound));
+			writeStr(out, songJson.gameOverLoop == null ? '' : Std.string(songJson.gameOverLoop));
+			writeStr(out, songJson.gameOverEnd == null ? '' : Std.string(songJson.gameOverEnd));
+			writeStr(out, songJson.events == null ? '[]' : Json.stringify(songJson.events));
+
 			out.writeInt32(typeTable.length);
 			for (t in typeTable) writeStr(out, t);
 
@@ -355,6 +371,20 @@ class ChartCache
 			metaVoices = input.readByte() == 1;
 			metaRGB = input.readByte() == 1;
 
+			metaArrow = readStr(input);
+			metaSplash = readStr(input);
+			metaGoChar = readStr(input);
+			metaGoSound = readStr(input);
+			metaGoLoop = readStr(input);
+			metaGoEnd = readStr(input);
+			var eventsStr:String = readStr(input);
+			try
+			{
+				var ev:Dynamic = (eventsStr == null || eventsStr.length < 1) ? null : Json.parse(eventsStr);
+				events = (ev == null) ? [] : cast ev;
+			}
+			catch (e:Dynamic) { events = []; }
+
 			var typeCount:Int = input.readInt32();
 			types = [];
 			for (i in 0...typeCount) types.push(readStr(input));
@@ -440,7 +470,7 @@ class ChartCache
 		return {
 			song: metaSong,
 			notes: secArray,
-			events: [],
+			events: events == null ? [] : events,
 			bpm: metaBpm,
 			needsVoices: metaVoices,
 			speed: metaSpeed,
@@ -448,7 +478,13 @@ class ChartCache
 			player2: metaPlayer2,
 			gfVersion: metaGF,
 			stage: metaStage,
-			disableNoteRGB: metaRGB
+			disableNoteRGB: metaRGB,
+			arrowSkin: metaArrow.length > 0 ? metaArrow : null,
+			splashSkin: metaSplash.length > 0 ? metaSplash : null,
+			gameOverChar: metaGoChar.length > 0 ? metaGoChar : null,
+			gameOverSound: metaGoSound.length > 0 ? metaGoSound : null,
+			gameOverLoop: metaGoLoop.length > 0 ? metaGoLoop : null,
+			gameOverEnd: metaGoEnd.length > 0 ? metaGoEnd : null
 		};
 	}
 
