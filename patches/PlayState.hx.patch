@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..46909a5 100644
+index 9c5903c..f163c51 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -781,7 +781,22 @@ index 9c5903c..46909a5 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2872,6 +3376,8 @@ class PlayState extends MusicBeatState
+@@ -2615,8 +3119,12 @@ class PlayState extends MusicBeatState
+ 
+ 		// obtain notes that the player can hit
+ 		var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool {
+-			var canHit:Bool = !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
+-			return n != null && canHit && !n.isSustainNote && n.noteData == key;
++			if (n == null) return false;
++			// canBeHit 依赖 Note.update 每帧刷新，帧时间一长（高物量掉帧）就会整段错过。
++			// 这里补一条时间窗口兜底：只要落在 Bad 窗口内就算可打，避免"只有 0ms 才判得上"。
++			var inWindow:Bool = Math.abs(n.strumTime - Conductor.songPosition) <= ClientPrefs.data.badWindow;
++			var canHit:Bool = !strumsBlocked[n.noteData] && (n.canBeHit || inWindow) && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
++			return canHit && !n.isSustainNote && n.noteData == key;
+ 		});
+ 		plrInputNotes.sort(sortHitNotes);
+ 
+@@ -2872,6 +3380,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -790,7 +805,7 @@ index 9c5903c..46909a5 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3487,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3491,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -798,7 +813,7 @@ index 9c5903c..46909a5 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3520,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3524,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
