@@ -36,7 +36,18 @@
  		startCallback = startCountdown;
  		endCallback = endSong;
  
-@@ -1415,6 +1430,198 @@
+@@ -1411,10 +1426,202 @@
+ 			for (i in 0...event[1].length)
+ 				makeEvent(event, i);
+ 
++		// 缓存模式：把二进制表里出现过的所有 noteType 提前登记，供贴图预加载
++		if (ChartCache.active && noteTypes != null)
++		{
++			for (t in ChartCache.types)
++				if (t != null && !noteTypes.contains(t)) noteTypes.push(t);
++		}
++
+ 		unspawnNotes.sort(sortByTime);
  		generatedMusic = true;
  	}
  
@@ -224,13 +235,6 @@
 +
 +		if(noteTypes != null && !noteTypes.contains(swagNote.noteType)) noteTypes.push(swagNote.noteType);
 +	}
-+
-+		// 缓存模式：把二进制表里出现过的所有 noteType 提前登记，供贴图预加载
-+		if (ChartCache.active && noteTypes != null)
-+		{
-+			for (t in ChartCache.types)
-+				if (t != null && !noteTypes.contains(t)) noteTypes.push(t);
-+		}
 +
  	// called only once per different event (Used for precaching)
  	function eventPushed(event:EventNote) {
