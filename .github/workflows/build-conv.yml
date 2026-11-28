@@ -1,0 +1,29 @@
+name: build-hcc-converter
+
+on: push
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pyinstaller
+        run: pip install pyinstaller
+      - name: Build exe
+        run: pyinstaller --onefile --name HccConverter --console tools/hcc_conv.py
+      - name: Show size
+        run: dir dist
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HccConverter
+          path: dist/HccConverter.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: conv-${{ github.run_number }}
+          name: HccConverter build ${{ github.run_number }}
+          body: "FNF 谱面 JSON → HCC1 v3 二进制缓存 转换器（中文）"
+          files: dist/HccConverter.exe
