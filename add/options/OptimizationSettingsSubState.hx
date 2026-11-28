@@ -1,6 +1,7 @@
 package options;
 
 import backend.Lang;
+import backend.ChartCache;
 
 /**
  * 优化设置页（从 H-Slice 的 OptimizeSettingsSubState 移植的精简版）
