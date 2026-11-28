@@ -1,5 +1,5 @@
 diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
-index 4cb62d6..0d85eb4 100644
+index 4cb62d6..46ca423 100644
 --- a/source/options/GameplaySettingsSubState.hx
 +++ b/source/options/GameplaySettingsSubState.hx
 @@ -67,14 +67,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
@@ -42,7 +42,7 @@ index 4cb62d6..0d85eb4 100644
  		addOption(option);
  
  		var option:Option = new Option('Bad Hit Window',
-@@ -92,9 +102,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -92,9 +102,27 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  			'badWindow',
  			'int');
  		option.displayFormat = '%vms';
@@ -52,6 +52,24 @@ index 4cb62d6..0d85eb4 100644
 +		option.scrollSpeed = 50;
 +		option.minValue = 65;
 +		option.maxValue = 180;
++		addOption(option);
++
++		var option:Option = new Option('Rating Popup',
++			'Toggle the rating popup ("PERFECT" etc).\nOn = show, Off = hide.',
++			'showRatingPopup',
++			'bool');
++		addOption(option);
++
++		var option:Option = new Option('Combo Text',
++			'Toggle the combo art and the combo number.\nOn = show, Off = hide.',
++			'showComboText',
++			'bool');
++		addOption(option);
++
++		var option:Option = new Option('All Notes',
++			'Toggle drawing all notes (arrows).\nOn = show, Off = hide everything.',
++			'showNotes',
++			'bool');
  		addOption(option);
  
  		var option:Option = new Option('Safe Frames',
