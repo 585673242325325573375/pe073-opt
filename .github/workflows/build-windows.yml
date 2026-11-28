@@ -32,6 +32,11 @@ jobs:
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
           copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
+          if not exist assets\images mkdir assets\images
+          if not exist assets\shared\images mkdir assets\shared\images
+          copy /Y ..\images\perfect.png assets\images\perfect.png
+          copy /Y ..\images\perfect-pixel.png assets\images\perfect-pixel.png
+          copy /Y ..\images\perfect.png assets\shared\images\perfect-pixel.png
         shell: cmd
 
       - uses: krdlab/setup-haxe@master
