@@ -78,26 +78,19 @@
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2944,7 +2980,7 @@
- 			return;
- 		}
+@@ -2437,7 +2473,10 @@
  
--		if(!note.noAnimation) {
-+		if(!note.noAnimation && !cpuControlled) {
- 			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];
+ 	private function popUpScore(note:Note = null):Void
+ 	{
+-		var noteDiff:Float = Math.abs(note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset);
++		// ===== Optimization Pack: bot 下偏移固定 0（显示 Sick），不做差值计算 =====
++		var noteDiff:Float = 0;
++		if (!cpuControlled)
++			noteDiff = Math.abs(note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset);
+ 		vocals.volume = 1;
  
- 			var char:Character = boyfriend;
-@@ -2982,7 +3018,8 @@
- 		{
- 			combo++;
- 			if(combo > 9999) combo = 9999;
--			popUpScore(note);
-+			// ===== Optimization Pack: bot 下不算判定偏差，省掉 popUpScore =====
-+			if (!cpuControlled) popUpScore(note);
- 		}
- 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
- 		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
-@@ -3015,6 +3052,7 @@
+ 		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
+@@ -3015,6 +3054,7 @@
  	}
  
  	override function destroy() {
