@@ -358,21 +358,26 @@ def w_str(f, s):
         f.write(bytes(ord(c) & 0xFF for c in s))
 
 
-def convert(json_path, out_path, label='auto'):
-    print('读取谱面：%s' % json_path)
+def convert(json_path, out_path, label='auto', log=None, progress=None):
+    def p(msg):
+        if log is not None:
+            log(msg)
+        else:
+            print(msg)
+    p('读取谱面：%s' % json_path)
     with open(json_path, 'rb') as fp:
         data = fp.read()
-    print('文件大小：%.1f MB' % (len(data) / 1048576.0))
+    p('文件大小：%.1f MB' % (len(data) / 1048576.0))
 
-    print('第一遍扫描：统计音符数 / noteType / 分节表 …')
+    p('第一遍扫描：统计音符数 / noteType / 分节表 …')
     counter = Counter()
     meta1, events1 = parse(data, counter.on_section, counter.on_note)
     total = counter.total
     sections = counter.sections
     types = counter.types
-    print('  音符总数：%d' % total)
-    print('  分节数：%d' % len(sections))
-    print('  noteType 数：%d' % len(types))
+    p('  音符总数：%d' % total)
+    p('  分节数：%d' % len(sections))
+    p('  noteType 数：%d' % len(types))
     if total < 1:
         raise ValueError('没有读到任何音符，请确认这是 Psych 谱面 JSON')
 
@@ -389,7 +394,7 @@ def convert(json_path, out_path, label='auto'):
 
     bpm = num('bpm', 0.0)
 
-    print('第二遍扫描：写入 .hcc …')
+    p('第二遍扫描：写入 .hcc …')
     tpath = out_path + '.part'
     f = open(tpath, 'wb')
     try:
@@ -455,6 +460,8 @@ def convert(json_path, out_path, label='auto'):
             pack |= sec_bit << 15
             f.write(struct.pack('<iii', int(t), int(sus), pack))
             written[0] += 1
+            if progress is not None and (written[0] % 200000) == 0:
+                progress(written[0] / float(total))
 
         parse(data, lambda idx, sec: None, on_note)
         if written[0] != total:
@@ -468,10 +475,10 @@ def convert(json_path, out_path, label='auto'):
         raise
 
     size = os.path.getsize(out_path)
-    print('完成：%s' % out_path)
-    print('  音符 %d 个，文件 %.1f MB' % (total, size / 1048576.0))
+    p('完成：%s' % out_path)
+    p('  音符 %d 个，文件 %.1f MB' % (total, size / 1048576.0))
     if abs(size - (total * 12)) > 4096 * 1024:
-        print('  （提示：文件比“音符×12字节”大一些，说明 events/分节表较大，属正常）')
+        p('  （提示：文件比“音符×12字节”大一些，说明 events/分节表较大，属正常）')
     return total
 
 
