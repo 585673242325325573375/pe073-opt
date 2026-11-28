@@ -98,6 +98,16 @@ class Scanner:
         self.ws()
         d, n = self.d, self.n
         i = self.i
+        # 容错：有些导出器会在这里写 null / true / false
+        if d.startswith(b'null', i):
+            self.i = i + 4
+            return 0.0
+        if d.startswith(b'true', i):
+            self.i = i + 4
+            return 1.0
+        if d.startswith(b'false', i):
+            self.i = i + 5
+            return 0.0
         start = i
         while i < n and d[i] in b'-+0123456789.eE':
             i += 1
@@ -211,27 +221,13 @@ def parse_section(sc, sec_idx, on_note):
                 if b != 91:
                     sc.skip_value()
                     continue
-                # 单个音符数组 [time, data, sus, type, ...]
+                # 单个音符数组 [time, data, sus, type, ...]，字段可缺、可为 null
                 sc.expect(91)
-                t = sc.number()
-                sc.expect(44)
-                nd = sc.number()
-                sc.expect(44)
-                sus = sc.number()
-                typ = ''
-                b2 = sc.peek()
-                if b2 == 44:
-                    sc.i += 1
-                    b3 = sc.peek()
-                    if b3 == 34:
-                        typ = sc.string()
-                    elif b3 == 93:
-                        pass
-                    else:
-                        num = sc.number()
-                        tno = int(num)
-                        typ = OLD_TYPES[tno] if 0 <= tno < len(OLD_TYPES) else ''
-                # 跳过剩余元素直到 ]
+                var_t = 0.0
+                var_d = 0.0
+                var_s = 0.0
+                var_typ = ''
+                slot = 0
                 while True:
                     b4 = sc.peek()
                     if b4 == 93:
@@ -240,8 +236,25 @@ def parse_section(sc, sec_idx, on_note):
                     if b4 == 44:
                         sc.i += 1
                         continue
-                    sc.skip_value()
-                on_note(sec_idx, t, nd, sus, typ)
+                    v = sc.value()
+                    if slot == 0:
+                        if isinstance(v, float):
+                            var_t = v
+                    elif slot == 1:
+                        if isinstance(v, float):
+                            var_d = v
+                    elif slot == 2:
+                        if isinstance(v, float):
+                            var_s = v
+                    elif slot == 3:
+                        if isinstance(v, str):
+                            var_typ = v
+                        elif type(v) is float:
+                            tno = int(v)
+                            var_typ = OLD_TYPES[tno] if 0 <= tno < len(OLD_TYPES) else ''
+                    # 其余字段（mustHit 布尔等）忽略
+                    slot += 1
+                on_note(sec_idx, var_t, var_d, var_s, var_typ)
         else:
             v = sc.value()
             if key == 'startTime':
@@ -262,6 +275,24 @@ def parse_section(sc, sec_idx, on_note):
                 sec['typeOfSection'] = int(v) if isinstance(v, float) else 0
 
 
+def parse_sections(sc, on_section, on_note):
+    """读取一个分节数组 [ {sectionNotes...}, ... ]"""
+    sc.expect(91)
+    sec_idx = 0
+    while True:
+        b = sc.peek()
+        if b == 93:
+            sc.i += 1
+            break
+        if b == 44:
+            sc.i += 1
+            continue
+        sec = parse_section(sc, sec_idx, on_note)
+        on_section(sec_idx, sec)
+        sec_idx += 1
+    return sec_idx
+
+
 def parse(data, on_section, on_note):
     """两遍扫描共用：遍历顶层 song 对象。"""
     sc = Scanner(data)
@@ -278,7 +309,10 @@ def parse(data, on_section, on_note):
             continue
         key = sc.string()
         sc.expect(58)
-        if key == 'song':
+        if key == 'song' and sc.peek() == 34:
+            # 顶层直接就是 song 数据、且 song 字段是歌名（不是嵌套对象）
+            meta[key] = sc.value()
+        elif key == 'song':
             sc.expect(123)
             while True:
                 b2 = sc.peek()
@@ -291,27 +325,22 @@ def parse(data, on_section, on_note):
                 k = sc.string()
                 sc.expect(58)
                 if k == 'notes':
-                    sc.expect(91)
-                    sec_idx = 0
-                    while True:
-                        b3 = sc.peek()
-                        if b3 == 93:
-                            sc.i += 1
-                            break
-                        if b3 == 44:
-                            sc.i += 1
-                            continue
-                        sec = parse_section(sc, sec_idx, on_note)
-                        on_section(sec_idx, sec)
-                        sec_idx += 1
+                    parse_sections(sc, on_section, on_note)
                 elif k == 'events':
                     start = sc.i
                     sc.skip_value()
                     events_raw = data[start:sc.i]
                 else:
                     meta[k] = sc.value()
-        else:
+        elif key == 'notes' and sc.peek() == 91:
+            # 少数导出器不带 song 包裹，直接把分节数组挂在顶层
+            parse_sections(sc, on_section, on_note)
+        elif key == 'events':
+            start = sc.i
             sc.skip_value()
+            events_raw = data[start:sc.i]
+        else:
+            meta[key] = sc.value()
     return meta, events_raw
 
 
@@ -367,6 +396,15 @@ def convert(json_path, out_path, label='auto', log=None, progress=None):
     p('读取谱面：%s' % json_path)
     with open(json_path, 'rb') as fp:
         data = fp.read()
+    if data.startswith(b'\xef\xbb\xbf'):          # UTF-8 BOM
+        data = data[3:]
+        p('检测到 UTF-8 BOM，已去除')
+    elif data.startswith(b'\xff\xfe') or data.startswith(b'\xfe\xff'):
+        p('检测到 UTF-16 编码，先转成 UTF-8 再扫描（会额外占一份内存）')
+        try:
+            data = data.decode('utf-16').encode('utf-8')
+        except Exception as e:
+            raise ValueError('UTF-16 解码失败：%s' % e)
     p('文件大小：%.1f MB' % (len(data) / 1048576.0))
 
     p('第一遍扫描：统计音符数 / noteType / 分节表 …')
