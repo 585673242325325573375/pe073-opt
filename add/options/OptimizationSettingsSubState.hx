@@ -16,6 +16,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_language'), Lang.t('opt_language_desc'), 'lang', 'string', ['中文', 'English']);
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_cache'), Lang.t('opt_cache_desc'), 'cacheCharts', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_no_gc'), Lang.t('opt_no_gc_desc'), 'disableGC', 'bool');
 		addOption(option);
 
