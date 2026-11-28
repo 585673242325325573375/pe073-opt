@@ -9,6 +9,8 @@ jobs:
   buildWindows:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Clone Psych Engine 0.7.3
         run: git clone --depth 1 --branch 0.7.3 https://github.com/ShadowMario/FNF-PsychEngine.git engine
         shell: cmd
