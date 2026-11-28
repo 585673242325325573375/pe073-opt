@@ -63,7 +63,7 @@ haxelib run lime build windows -release
 |---|---|---|
 | 禁用垃圾回收 | 进谱时 `MemoryUtil.disable()`，`endSong`/`destroy` 里 `enable(true)` 恢复；FPS 显示 `[No GC]` | Options → Optimizations 勾选 |
 | 重叠音符隐藏 | 同轨道、与上一个已绘制音符的 y 距离小于阈值则不绘制；0 = 关闭；按 24 槽的轨道索引，最大支持到 12 键也不越界 | 同页滑条 0–50px |
-| bot 判定偏移记 0 | botplay 时 `noteDiff` 直接取 0，跳过 `strumTime - songPosition` 的差值计算，`judgeNote(0)` 自然落到 Sick；**飘字、Sick 显示、Combo 全部保留** | 自动（`cpuControlled` 为真时） |
+| bot 不做误差计量 | botplay 时**完全不计算** `strumTime - songPosition`，也不调用 `judgeNote`，直接取 `ratingsData[0]`（Sick，偏移 0）；飘字、Sick 显示、Combo 全部保留 | 自动（`cpuControlled` 为真时） |
 | 中英双语 | 仅翻译本设置页的标题与描述，默认中文 | 同页第一项 |
 | 角色动画 | **保持原版**，botplay 也照常播放唱歌动画 | — |
 

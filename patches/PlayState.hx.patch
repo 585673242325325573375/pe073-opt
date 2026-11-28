@@ -90,7 +90,21 @@
  		vocals.volume = 1;
  
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
-@@ -3015,6 +3054,7 @@
+@@ -2452,7 +2491,12 @@
+ 		var score:Int = 350;
+ 
+ 		//tryna do MS based judgment due to popular demand
+-		var daRating:Rating = Conductor.judgeNote(ratingsData, noteDiff / playbackRate);
++		// ===== Optimization Pack: bot 下不做误差计量，直接给 Sick（偏移 0）=====
++		var daRating:Rating;
++		if (cpuControlled && ratingsData.length > 0)
++			daRating = ratingsData[0];
++		else
++			daRating = Conductor.judgeNote(ratingsData, noteDiff / playbackRate);
+ 
+ 		totalNotesHit += daRating.ratingMod;
+ 		note.ratingMod = daRating.ratingMod;
+@@ -3015,6 +3059,7 @@
  	}
  
  	override function destroy() {
