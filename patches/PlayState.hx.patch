@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..63db056 100644
+index 9c5903c..6b6d780 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -365,7 +365,7 @@ index 9c5903c..63db056 100644
  
  		totalNotesHit += daRating.ratingMod;
  		note.ratingMod = daRating.ratingMod;
-@@ -2525,12 +2796,16 @@ class PlayState extends MusicBeatState
+@@ -2525,12 +2796,15 @@ class PlayState extends MusicBeatState
  
  		var seperatedScore:Array<Int> = [];
  
@@ -377,18 +377,17 @@ index 9c5903c..63db056 100644
 -		seperatedScore.push(combo % 10);
 +		// ===== Optimization Pack: 连击数字不再限制 4 位（原来最高 9999）=====
 +		var comboStr:String = Std.string(combo < 0 ? -combo : combo);
-+		if (comboStr.length < 2) comboStr = '0' + comboStr; // 个位数补前导 0，和原版一致
 +		for (ci in 0...comboStr.length)
 +			seperatedScore.push(Std.parseInt(comboStr.charAt(ci)));
 +
-+		// 4 位以内保持原版位置，超出的往左延伸，保证整串数字视觉居中
-+		var startOff:Float = -90;
++		// 右对齐：个位数只画一位，位数变多时前面的数往左延伸
++		var startOff:Float = -90 + 43 * (4 - seperatedScore.length);
 +		if (seperatedScore.length > 4)
-+			startOff -= 43 * (seperatedScore.length - 4);
++			startOff = -90 - 43 * (seperatedScore.length - 4);
  
  		var daLoop:Int = 0;
  		var xThing:Float = 0;
-@@ -2541,7 +2816,7 @@ class PlayState extends MusicBeatState
+@@ -2541,7 +2815,7 @@ class PlayState extends MusicBeatState
  		{
  			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
  			numScore.screenCenter();
@@ -397,7 +396,15 @@ index 9c5903c..63db056 100644
  			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
  
  			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-@@ -3015,6 +3290,8 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3255,6 @@ class PlayState extends MusicBeatState
+ 		if (!note.isSustainNote)
+ 		{
+ 			combo++;
+-			if(combo > 9999) combo = 9999;
+ 			popUpScore(note);
+ 		}
+ 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
+@@ -3015,6 +3288,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
