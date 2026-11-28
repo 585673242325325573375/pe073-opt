@@ -39,6 +39,14 @@ jobs:
           copy /Y ..\images\perfect-pixel.png assets\shared\images\perfect-pixel.png
         shell: cmd
 
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: C:/haxelib
+          key: haxelib-073-${{ hashFiles('.github/workflows/build-windows.yml') }}
+          restore-keys: |
+            haxelib-073-
+
       - uses: krdlab/setup-haxe@master
         with:
           haxe-version: 4.3.2
@@ -66,10 +74,18 @@ jobs:
         run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> %USERPROFILE%/settings.cocoa
         shell: cmd
 
+      - name: Cache hxcpp objects
+        uses: actions/cache@v4
+        with:
+          path: C:/hxcppcache
+          key: hxcppcache-${{ hashFiles('patches/**', 'add/**', '.github/workflows/build-windows.yml') }}
+          restore-keys: |
+            hxcppcache-
+
       - name: Compile
         run: |
           cd engine
-          haxelib run lime build windows --app-version="0.7.3-opt"
+          haxelib run lime build windows --app-version="0.7.3-opt" -D HXCPP_COMPILE_CACHE=C:/hxcppcache
         shell: cmd
 
       - name: Package bin
