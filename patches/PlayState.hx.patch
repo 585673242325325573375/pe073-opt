@@ -348,7 +348,39 @@
  
  		totalNotesHit += daRating.ratingMod;
  		note.ratingMod = daRating.ratingMod;
-@@ -3015,6 +3271,8 @@
+@@ -2525,12 +2781,16 @@
+ 
+ 		var seperatedScore:Array<Int> = [];
+ 
+-		if(combo >= 1000) {
+-			seperatedScore.push(Math.floor(combo / 1000) % 10);
+-		}
+-		seperatedScore.push(Math.floor(combo / 100) % 10);
+-		seperatedScore.push(Math.floor(combo / 10) % 10);
+-		seperatedScore.push(combo % 10);
++		// ===== Optimization Pack: 连击数字不再限制 4 位（原来最高 9999）=====
++		var comboStr:String = Std.string(combo < 0 ? -combo : combo);
++		if (comboStr.length < 2) comboStr = '0' + comboStr; // 个位数补前导 0，和原版一致
++		for (ci in 0...comboStr.length)
++			seperatedScore.push(Std.parseInt(comboStr.charAt(ci)));
++
++		// 4 位以内保持原版位置，超出的往左延伸，保证整串数字视觉居中
++		var startOff:Float = -90;
++		if (seperatedScore.length > 4)
++			startOff -= 43 * (seperatedScore.length - 4);
+ 
+ 		var daLoop:Int = 0;
+ 		var xThing:Float = 0;
+@@ -2541,7 +2801,7 @@
+ 		{
+ 			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
+ 			numScore.screenCenter();
+-			numScore.x = placement + (43 * daLoop) - 90 + ClientPrefs.data.comboOffset[2];
++			numScore.x = placement + (43 * daLoop) + startOff + ClientPrefs.data.comboOffset[2];
+ 			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
+ 
+ 			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
+@@ -3015,6 +3275,8 @@
  	}
  
  	override function destroy() {
