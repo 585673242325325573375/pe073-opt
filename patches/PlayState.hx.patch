@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..6528553 100644
+index 9c5903c..6f973cb 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -811,7 +811,7 @@ index 9c5903c..6528553 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2615,8 +3140,12 @@ class PlayState extends MusicBeatState
+@@ -2615,8 +3140,14 @@ class PlayState extends MusicBeatState
  
  		// obtain notes that the player can hit
  		var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool {
@@ -819,14 +819,27 @@ index 9c5903c..6528553 100644
 -			return n != null && canHit && !n.isSustainNote && n.noteData == key;
 +			if (n == null) return false;
 +			// canBeHit 依赖 Note.update 每帧刷新，帧时间一长（高物量掉帧）就会整段错过。
-+			// 这里补一条时间窗口兜底：只要落在 Bad 窗口内就算可打，避免"只有 0ms 才判得上"。
-+			var inWindow:Bool = Math.abs(n.strumTime - Conductor.songPosition) <= ClientPrefs.data.badWindow;
-+			var canHit:Bool = !strumsBlocked[n.noteData] && (n.canBeHit || inWindow) && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
++			// 兜底只补「已经到点/刚过去」的情况：绝不提前打，否则判定特效会先于箭头出、
++			// 长条头被提前吃掉，起手长条会当场被剪没。
++			var lateBy:Float = Conductor.songPosition - n.strumTime;
++			var overdue:Bool = lateBy >= -12 && lateBy <= ClientPrefs.data.badWindow;
++			var canHit:Bool = !strumsBlocked[n.noteData] && (n.canBeHit || overdue) && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
 +			return canHit && !n.isSustainNote && n.noteData == key;
  		});
  		plrInputNotes.sort(sortHitNotes);
  
-@@ -2844,9 +3373,9 @@ class PlayState extends MusicBeatState
+@@ -2745,6 +3276,10 @@ class PlayState extends MusicBeatState
+ 						canHit = canHit && n.parent != null && n.parent.wasGoodHit;
+ 
+ 					if (canHit && n.isSustainNote) {
++						// 长条段只允许「到点或刚过」才吃，别把还没走到判定线的段提前消耗掉
++						if (n.strumTime > Conductor.songPosition + 12) continue;
++						// 头没打中就不要吃尾巴（避免空气长条）
++						if (n.parent != null && !n.parent.wasGoodHit && n.parent.strumTime > Conductor.songPosition + 12) continue;
+ 						var released:Bool = !holdArray[n.noteData];
+ 
+ 						if (!released)
+@@ -2844,9 +3379,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -837,7 +850,7 @@ index 9c5903c..6528553 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,6 +3401,8 @@ class PlayState extends MusicBeatState
+@@ -2872,6 +3407,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -846,7 +859,7 @@ index 9c5903c..6528553 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3512,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3518,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -854,7 +867,7 @@ index 9c5903c..6528553 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3545,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3551,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
