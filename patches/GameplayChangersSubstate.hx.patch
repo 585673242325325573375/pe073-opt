@@ -1,0 +1,68 @@
+diff --git a/source/substates/GameplayChangersSubstate.hx b/source/substates/GameplayChangersSubstate.hx
+index a71b8e3..1a606ff 100644
+--- a/source/substates/GameplayChangersSubstate.hx
++++ b/source/substates/GameplayChangersSubstate.hx
+@@ -20,27 +20,19 @@ class GameplayChangersSubstate extends MusicBeatSubstate
+ 
+ 		var option:GameplayOption = new GameplayOption('Scroll Speed', 'scrollspeed', 'float', 1);
+ 		option.scrollSpeed = 2.0;
+-		option.minValue = 0.35;
+-		option.changeValue = 0.05;
++		option.minValue = 0.1;
++		option.maxValue = 100;
++		option.changeValue = 0.01;
+ 		option.decimals = 2;
+-		if (goption.getValue() != "constant")
+-		{
+-			option.displayFormat = '%vX';
+-			option.maxValue = 3;
+-		}
+-		else
+-		{
+-			option.displayFormat = "%v";
+-			option.maxValue = 6;
+-		}
++		option.displayFormat = '%vX';
+ 		optionsArray.push(option);
+ 
+ 		#if FLX_PITCH
+ 		var option:GameplayOption = new GameplayOption('Playback Rate', 'songspeed', 'float', 1);
+ 		option.scrollSpeed = 1;
+-		option.minValue = 0.5;
+-		option.maxValue = 3.0;
+-		option.changeValue = 0.05;
++		option.minValue = 0.1;
++		option.maxValue = 100;
++		option.changeValue = 0.01;
+ 		option.displayFormat = '%vX';
+ 		option.decimals = 2;
+ 		optionsArray.push(option);
+@@ -219,14 +211,10 @@ class GameplayChangersSubstate extends MusicBeatSubstate
+ 											if (curOption.getValue() == "constant")
+ 											{
+ 												oOption.displayFormat = "%v";
+-												oOption.maxValue = 6;
+ 											}
+ 											else
+-											{
+ 												oOption.displayFormat = "%vX";
+-												oOption.maxValue = 3;
+-												if(oOption.getValue() > 3) oOption.setValue(3);
+-											}
++											oOption.maxValue = 100;
+ 											updateTextFrom(oOption);
+ 										}
+ 									}
+@@ -278,11 +266,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
+ 					if(leOption.name == 'Scroll Speed')
+ 					{
+ 						leOption.displayFormat = "%vX";
+-						leOption.maxValue = 3;
+-						if(leOption.getValue() > 3)
+-						{
+-							leOption.setValue(3);
+-						}
++						leOption.maxValue = 100;
+ 						updateTextFrom(leOption);
+ 					}
+ 					leOption.change();

@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..e81fe7c 100644
+index 9c5903c..3919c34 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -100,7 +100,7 @@ index 9c5903c..e81fe7c 100644
 +	// ===== Native HUD =====
 +	private function createNativeHUD():Void
 +	{
-+		var labels:Array<String> = ['Total Notes Hit:', 'Max Combo:', 'Perfects:', 'Sicks:', 'Goods:', 'Bads:', 'Shits:', 'Miss:', 'NPS:', 'Opponent Notes Hit:', 'Opponent NPS:'];
++		var labels:Array<String> = ['Total Notes Hit:', 'Max Combo:', 'Perfects:', 'Sicks:', 'Goods:', 'Bads:', 'Shits:', 'Miss:', 'NPS:', '', 'Opponent Notes Hit:', 'Opponent NPS:'];
 +		hudTexts = [];
 +		for (i in 0...labels.length)
 +		{
@@ -169,7 +169,7 @@ index 9c5903c..e81fe7c 100644
 +		if (hudOppNps > hudOppNpsMax) hudOppNpsMax = hudOppNps;
 +		if (combo > maxComboSeen) maxComboSeen = combo;
 +
-+		if (hudTexts.length < 11) return;
++		if (hudTexts.length < 12) return;
 +
 +		var sicks:Int = ratingsData[1].hits;
 +		var goods:Int = ratingsData[2].hits;
@@ -181,13 +181,13 @@ index 9c5903c..e81fe7c 100644
 +			var pct:Float = notesPlayerTotal > 0 ? (songHits / notesPlayerTotal) * 100 : 0;
 +			var opct:Float = notesOppTotal > 0 ? (oppHits / notesOppTotal) * 100 : 0;
 +			setHudLine(0, 'Total Notes Hit: ' + songHits + '/' + notesPlayerTotal + ' (' + fmtPct(pct) + '%)');
-+			setHudLine(9, 'Opponent Notes Hit: ' + oppHits + '/' + notesOppTotal + ' (' + fmtPct(opct) + '%)');
++			setHudLine(10, 'Opponent Notes Hit: ' + oppHits + '/' + notesOppTotal + ' (' + fmtPct(opct) + '%)');
 +		}
 +		else
 +		{
 +			var prog:Int = ChartCache.total > 0 ? Std.int(hudCountPtr / ChartCache.total * 100) : 0;
 +			setHudLine(0, 'Total Notes Hit: ' + songHits + '/counting ' + prog + '%');
-+			setHudLine(9, 'Opponent Notes Hit: ' + oppHits + '/counting ' + prog + '%');
++			setHudLine(10, 'Opponent Notes Hit: ' + oppHits + '/counting ' + prog + '%');
 +		}
 +		setHudLine(1, 'Max Combo: ' + maxComboSeen);
 +		setHudLine(2, 'Perfects: ' + (cpuControlled ? combo : perfects));
@@ -197,7 +197,7 @@ index 9c5903c..e81fe7c 100644
 +		setHudLine(6, 'Shits: ' + shits);
 +		setHudLine(7, 'Miss: ' + songMisses);
 +		setHudLine(8, 'NPS: ' + hudNps + '/' + hudNpsMax);
-+		setHudLine(10, 'Opponent NPS: ' + hudOppNps + '/' + hudOppNpsMax);
++		setHudLine(11, 'Opponent NPS: ' + hudOppNps + '/' + hudOppNpsMax);
 +
 +		var txt:String;
 +		if (cpuControlled)
@@ -654,7 +654,7 @@ index 9c5903c..e81fe7c 100644
 +		// ===== Optimization Pack: bot 下不做误差计量，直接给 Sick（偏移 0）=====
 +		var daRating:Rating;
 +		if (cpuControlled && ratingsData.length > 0)
-+			daRating = ratingsData[1]; // 0 现在是 perfect，bot 固定 Sick
++			daRating = Conductor.judgeNote(ratingsData, 0); // bot 也吃判定：偏移 0 天然落 Perfect
 +		else
 +			daRating = Conductor.judgeNote(ratingsData, noteDiff / playbackRate);
  

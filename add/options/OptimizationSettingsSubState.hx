@@ -33,7 +33,7 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.scrollSpeed = 400.0;
 		option.minValue = 0.0;
 		option.maxValue = 6000.0;
-		option.changeValue = 100.0;
+		option.changeValue = 1.0;
 		option.decimals = 0;
 		addOption(option);
 

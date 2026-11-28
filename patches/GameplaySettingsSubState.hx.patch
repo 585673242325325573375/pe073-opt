@@ -1,0 +1,57 @@
+diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
+index 4cb62d6..0d85eb4 100644
+--- a/source/options/GameplaySettingsSubState.hx
++++ b/source/options/GameplaySettingsSubState.hx
+@@ -67,14 +67,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 		option.maxValue = 30;
+ 		addOption(option);
+ 
++		var option:Option = new Option('Perfect Hit Window',
++			'Changes the amount of time you have\nfor hitting a "Perfect" in milliseconds.\nKeep it below Sick or Sick becomes unreachable.',
++			'perfectWindow',
++			'int');
++		option.displayFormat = '%vms';
++		option.scrollSpeed = 10;
++		option.minValue = 5;
++		option.maxValue = 45;
++		addOption(option);
++
+ 		var option:Option = new Option('Sick! Hit Window',
+ 			'Changes the amount of time you have\nfor hitting a "Sick!" in milliseconds.',
+ 			'sickWindow',
+ 			'int');
+ 		option.displayFormat = '%vms';
+-		option.scrollSpeed = 15;
++		option.scrollSpeed = 25;
+ 		option.minValue = 15;
+-		option.maxValue = 45;
++		option.maxValue = 90;
+ 		addOption(option);
+ 
+ 		var option:Option = new Option('Good Hit Window',
+@@ -82,9 +92,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 			'goodWindow',
+ 			'int');
+ 		option.displayFormat = '%vms';
+-		option.scrollSpeed = 30;
+-		option.minValue = 15;
+-		option.maxValue = 90;
++		option.scrollSpeed = 40;
++		option.minValue = 35;
++		option.maxValue = 140;
+ 		addOption(option);
+ 
+ 		var option:Option = new Option('Bad Hit Window',
+@@ -92,9 +102,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 			'badWindow',
+ 			'int');
+ 		option.displayFormat = '%vms';
+-		option.scrollSpeed = 60;
+-		option.minValue = 15;
+-		option.maxValue = 135;
++		option.scrollSpeed = 50;
++		option.minValue = 65;
++		option.maxValue = 180;
+ 		addOption(option);
+ 
+ 		var option:Option = new Option('Safe Frames',
