@@ -24,6 +24,7 @@ jobs:
           git apply --whitespace=nowarn ..\patches\ClientPrefs.hx.patch
           git apply --whitespace=nowarn ..\patches\OptionsState.hx.patch
           git apply --whitespace=nowarn ..\patches\Song.hx.patch
+          git apply --whitespace=nowarn ..\patches\Rating.hx.patch
           git apply --whitespace=nowarn ..\patches\PlayState.hx.patch
           git apply --whitespace=nowarn ..\patches\FPSCounter.hx.patch
           copy /Y ..\add\backend\MemoryUtil.hx source\backend\MemoryUtil.hx

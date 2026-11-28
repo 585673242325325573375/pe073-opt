@@ -1,0 +1,16 @@
+diff --git a/source/backend/Rating.hx b/source/backend/Rating.hx
+index b379056..e4a9c71 100644
+--- a/source/backend/Rating.hx
++++ b/source/backend/Rating.hx
+@@ -28,7 +28,10 @@ class Rating
+ 
+ 	public static function loadDefault():Array<Rating>
+ 	{
+-		var ratingsData:Array<Rating> = [new Rating('sick')]; //highest rating goes first
++		// Perfect 排最前：窗口最小（ClientPrefs.perfectWindow，默认 15ms）
++		var perfectRating:Rating = new Rating('perfect');
++		perfectRating.score = 500;
++		var ratingsData:Array<Rating> = [perfectRating, new Rating('sick')]; //highest rating goes first
+ 
+ 		var rating:Rating = new Rating('good');
+ 		rating.ratingMod = 0.67;
