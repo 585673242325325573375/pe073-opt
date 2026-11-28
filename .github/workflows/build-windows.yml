@@ -65,3 +65,22 @@ jobs:
           cd engine
           haxelib run lime build windows --app-version="0.7.3-opt"
         shell: cmd
+
+      - name: Package bin
+        run: |
+          cd engine
+          7z a -tzip ..\Psych073_NoteLimit_bin.zip export\release\windows\bin\*
+          dir ..\Psych073_NoteLimit_bin.zip
+        shell: cmd
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Psych073_NoteLimit_bin
+          path: Psych073_NoteLimit_bin.zip
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: note-limit-${{ github.run_number }}
+          name: Psych073 NoteLimit build ${{ github.run_number }}
+          body: "Psych 0.7.3 + 谱面缓存 v3 + 同屏物量上限"
+          files: Psych073_NoteLimit_bin.zip
