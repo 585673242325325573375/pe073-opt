@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..6b6d780 100644
+index 9c5903c..f0b2be1 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -38,7 +38,7 @@ index 9c5903c..6b6d780 100644
  		startCallback = startCountdown;
  		endCallback = endSong;
  
-@@ -1411,10 +1426,217 @@ class PlayState extends MusicBeatState
+@@ -1411,10 +1426,224 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
@@ -161,11 +161,18 @@ index 9c5903c..6b6d780 100644
 +		}
 +		while (ChartCache.cursor < ChartCache.total)
 +		{
-+			if (ChartCache.times[ChartCache.cursor] - Conductor.songPosition >= limit) break;
++			var ahead:Float = ChartCache.times[ChartCache.cursor] - Conductor.songPosition;
++			if (ahead >= limit) break;
 +			if (cap > 0)
 +			{
-+				if (notes.length + unspawnNotes.length >= cap) break;
-+				if (budget <= 0) break;
++				// 只统计「已经实例化、正在渲染」的 note。
++				// 旧版把 unspawnNotes 也算进去，远景音符会把预算吃光，导致该出现的箭头永远生成不出来。
++				// 已到期（30ms 内）的音符永远放行：宁可短暂超一点上限，也不能让箭头凭空消失。
++				if (ahead > 30)
++				{
++					if (notes.length >= cap) break;
++					if (budget <= 0) break;
++				}
 +				budget--;
 +			}
 +			buildCacheNote(ChartCache.cursor);
@@ -256,7 +263,7 @@ index 9c5903c..6b6d780 100644
  	// called only once per different event (Used for precaching)
  	function eventPushed(event:EventNote) {
  		eventPushedUnique(event);
-@@ -1638,6 +1860,22 @@ class PlayState extends MusicBeatState
+@@ -1638,6 +1867,22 @@ class PlayState extends MusicBeatState
  			}
  		}
  		else FlxG.camera.followLerp = 0;
@@ -279,7 +286,7 @@ index 9c5903c..6b6d780 100644
  		callOnScripts('onUpdate', [elapsed]);
  
  		super.update(elapsed);
-@@ -1715,11 +1953,12 @@ class PlayState extends MusicBeatState
+@@ -1715,11 +1960,12 @@ class PlayState extends MusicBeatState
  		}
  		doDeathCheck();
  
@@ -294,7 +301,7 @@ index 9c5903c..6b6d780 100644
  
  			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
  			{
-@@ -1749,6 +1988,10 @@ class PlayState extends MusicBeatState
+@@ -1749,6 +1995,10 @@ class PlayState extends MusicBeatState
  					if(startedCountdown)
  					{
  						var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
@@ -305,7 +312,7 @@ index 9c5903c..6b6d780 100644
  						notes.forEachAlive(function(daNote:Note)
  						{
  							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-@@ -1757,6 +2000,25 @@ class PlayState extends MusicBeatState
+@@ -1757,6 +2007,25 @@ class PlayState extends MusicBeatState
  							var strum:StrumNote = strumGroup.members[daNote.noteData];
  							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
  
@@ -331,7 +338,7 @@ index 9c5903c..6b6d780 100644
  							if(daNote.mustPress)
  							{
  								if(cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
-@@ -2287,6 +2549,7 @@ class PlayState extends MusicBeatState
+@@ -2287,6 +2556,7 @@ class PlayState extends MusicBeatState
  	public var transitioning = false;
  	public function endSong()
  	{
@@ -339,7 +346,7 @@ index 9c5903c..6b6d780 100644
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2437,7 +2700,10 @@ class PlayState extends MusicBeatState
+@@ -2437,7 +2707,10 @@ class PlayState extends MusicBeatState
  
  	private function popUpScore(note:Note = null):Void
  	{
@@ -351,7 +358,7 @@ index 9c5903c..6b6d780 100644
  		vocals.volume = 1;
  
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
-@@ -2452,7 +2718,12 @@ class PlayState extends MusicBeatState
+@@ -2452,7 +2725,12 @@ class PlayState extends MusicBeatState
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -365,29 +372,31 @@ index 9c5903c..6b6d780 100644
  
  		totalNotesHit += daRating.ratingMod;
  		note.ratingMod = daRating.ratingMod;
-@@ -2525,12 +2796,15 @@ class PlayState extends MusicBeatState
+@@ -2525,12 +2803,18 @@ class PlayState extends MusicBeatState
  
  		var seperatedScore:Array<Int> = [];
  
 -		if(combo >= 1000) {
 -			seperatedScore.push(Math.floor(combo / 1000) % 10);
--		}
++		// ===== Optimization Pack: 连击数字按实际位数画，不补前导零、不封顶 9999 =====
++		var comboVal:Int = Std.int(combo < 0 ? -combo : combo);
++		var comboStr:String = Std.string(comboVal);
++		for (ci in 0...comboStr.length)
++		{
++			var digit:Null<Int> = Std.parseInt(comboStr.charAt(ci));
++			if (digit != null) seperatedScore.push(digit);
+ 		}
 -		seperatedScore.push(Math.floor(combo / 100) % 10);
 -		seperatedScore.push(Math.floor(combo / 10) % 10);
 -		seperatedScore.push(combo % 10);
-+		// ===== Optimization Pack: 连击数字不再限制 4 位（原来最高 9999）=====
-+		var comboStr:String = Std.string(combo < 0 ? -combo : combo);
-+		for (ci in 0...comboStr.length)
-+			seperatedScore.push(Std.parseInt(comboStr.charAt(ci)));
++		if (seperatedScore.length < 1) seperatedScore.push(0);
 +
-+		// 右对齐：个位数只画一位，位数变多时前面的数往左延伸
-+		var startOff:Float = -90 + 43 * (4 - seperatedScore.length);
-+		if (seperatedScore.length > 4)
-+			startOff = -90 - 43 * (seperatedScore.length - 4);
++		// 居中：整串数字以 x=0 为轴线平均摊开
++		var startOff:Float = -43 * (seperatedScore.length - 1) * 0.5;
  
  		var daLoop:Int = 0;
  		var xThing:Float = 0;
-@@ -2541,7 +2815,7 @@ class PlayState extends MusicBeatState
+@@ -2541,7 +2825,7 @@ class PlayState extends MusicBeatState
  		{
  			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
  			numScore.screenCenter();
@@ -396,7 +405,7 @@ index 9c5903c..6b6d780 100644
  			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
  
  			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-@@ -2981,7 +3255,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3265,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -404,7 +413,7 @@ index 9c5903c..6b6d780 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3288,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3298,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
