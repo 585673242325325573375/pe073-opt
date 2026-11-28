@@ -1,6 +1,8 @@
+diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
+index 9c5903c..63db056 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
-@@ -6,6 +6,10 @@
+@@ -6,6 +6,10 @@ import backend.WeekData;
  import backend.Song;
  import backend.Section;
  import backend.Rating;
@@ -11,7 +13,7 @@
  
  import flixel.FlxBasic;
  import flixel.FlxObject;
-@@ -158,6 +162,10 @@
+@@ -158,6 +162,10 @@ class PlayState extends MusicBeatState
  
  	public var notes:FlxTypedGroup<Note>;
  	public var unspawnNotes:Array<Note> = [];
@@ -22,7 +24,7 @@
  	public var eventNotes:Array<EventNote> = [];
  
  	public var camFollow:FlxObject;
-@@ -269,6 +277,13 @@
+@@ -269,6 +277,13 @@ class PlayState extends MusicBeatState
  		//trace('Playback Rate: ' + playbackRate);
  		Paths.clearStoredMemory();
  
@@ -36,7 +38,7 @@
  		startCallback = startCountdown;
  		endCallback = endSong;
  
-@@ -1411,10 +1426,202 @@
+@@ -1411,10 +1426,217 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
@@ -149,8 +151,23 @@
 +	private function spawnCacheNotes(limit:Float):Void
 +	{
 +		var built:Bool = false;
-+		while (ChartCache.cursor < ChartCache.total && ChartCache.times[ChartCache.cursor] - Conductor.songPosition < limit)
++		// ===== 同屏物量上限 =====
++		var cap:Int = Std.int(ClientPrefs.data.noteLimit);
++		var budget:Int = 0;
++		if (cap > 0)
 +		{
++			budget = Std.int(cap * 0.25);
++			if (budget < 1) budget = 1;
++		}
++		while (ChartCache.cursor < ChartCache.total)
++		{
++			if (ChartCache.times[ChartCache.cursor] - Conductor.songPosition >= limit) break;
++			if (cap > 0)
++			{
++				if (notes.length + unspawnNotes.length >= cap) break;
++				if (budget <= 0) break;
++				budget--;
++			}
 +			buildCacheNote(ChartCache.cursor);
 +			ChartCache.cursor++;
 +			built = true;
@@ -239,7 +256,7 @@
  	// called only once per different event (Used for precaching)
  	function eventPushed(event:EventNote) {
  		eventPushedUnique(event);
-@@ -1638,6 +1845,22 @@
+@@ -1638,6 +1860,22 @@ class PlayState extends MusicBeatState
  			}
  		}
  		else FlxG.camera.followLerp = 0;
@@ -262,7 +279,7 @@
  		callOnScripts('onUpdate', [elapsed]);
  
  		super.update(elapsed);
-@@ -1715,11 +1938,12 @@
+@@ -1715,11 +1953,12 @@ class PlayState extends MusicBeatState
  		}
  		doDeathCheck();
  
@@ -277,7 +294,7 @@
  
  			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
  			{
-@@ -1749,6 +1973,10 @@
+@@ -1749,6 +1988,10 @@ class PlayState extends MusicBeatState
  					if(startedCountdown)
  					{
  						var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
@@ -288,7 +305,7 @@
  						notes.forEachAlive(function(daNote:Note)
  						{
  							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-@@ -1757,6 +1985,25 @@
+@@ -1757,6 +2000,25 @@ class PlayState extends MusicBeatState
  							var strum:StrumNote = strumGroup.members[daNote.noteData];
  							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
  
@@ -314,7 +331,7 @@
  							if(daNote.mustPress)
  							{
  								if(cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
-@@ -2287,6 +2534,7 @@
+@@ -2287,6 +2549,7 @@ class PlayState extends MusicBeatState
  	public var transitioning = false;
  	public function endSong()
  	{
@@ -322,7 +339,7 @@
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2437,7 +2685,10 @@
+@@ -2437,7 +2700,10 @@ class PlayState extends MusicBeatState
  
  	private function popUpScore(note:Note = null):Void
  	{
@@ -334,7 +351,7 @@
  		vocals.volume = 1;
  
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
-@@ -2452,7 +2703,12 @@
+@@ -2452,7 +2718,12 @@ class PlayState extends MusicBeatState
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -348,7 +365,7 @@
  
  		totalNotesHit += daRating.ratingMod;
  		note.ratingMod = daRating.ratingMod;
-@@ -2525,12 +2781,16 @@
+@@ -2525,12 +2796,16 @@ class PlayState extends MusicBeatState
  
  		var seperatedScore:Array<Int> = [];
  
@@ -371,7 +388,7 @@
  
  		var daLoop:Int = 0;
  		var xThing:Float = 0;
-@@ -2541,7 +2801,7 @@
+@@ -2541,7 +2816,7 @@ class PlayState extends MusicBeatState
  		{
  			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
  			numScore.screenCenter();
@@ -380,7 +397,7 @@
  			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
  
  			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-@@ -3015,6 +3275,8 @@
+@@ -3015,6 +3290,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {

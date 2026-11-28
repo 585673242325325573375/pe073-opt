@@ -28,6 +28,15 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_no_gc'), Lang.t('opt_no_gc_desc'), 'disableGC', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_note_limit'), Lang.t('opt_note_limit_desc'), 'noteLimit', 'float');
+		option.displayFormat = '%v 颗';
+		option.scrollSpeed = 400.0;
+		option.minValue = 0.0;
+		option.maxValue = 6000.0;
+		option.changeValue = 100.0;
+		option.decimals = 0;
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_hide_overlap'), Lang.t('opt_hide_overlap_desc'), 'hideOverlapped', 'float');
 		option.displayFormat = '%v px';
 		option.scrollSpeed = 10.0;

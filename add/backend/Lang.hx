@@ -27,6 +27,10 @@ class Lang
 			case 'opt_hide_overlap_desc':
 				en ? 'Notes closer than this (px) to the nearest note in the same lane are not drawn. 0 = off.'
 				   : '同一轨道内距离最近音符小于该像素值的音符不绘制。0 = 关闭。';
+			case 'opt_note_limit':       en ? 'On-screen note limit:' : '同屏物量上限：';
+			case 'opt_note_limit_desc':
+				en ? 'Stop spawning new notes once this many exist at once. 0 = off. Too low makes notes arrive late.'
+				   : '同时存在的音符超过这个数就不再生成新的。0 = 关闭。设得太低音符会迟到（明显漏键）。';
 			case 'opt_cache_label':      en ? 'Cache profile' : '缓存档案';
 			case 'opt_cache_label_desc':
 				en ? 'Which saved profile to load for a chart. Empty / auto = default. In-game: F7 save new profile, F8 cycle+reload, F9 rename, Delete remove.'

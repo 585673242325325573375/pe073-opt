@@ -1,6 +1,8 @@
+diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
+index 3af5dae..92b6833 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,13 @@
+@@ -12,6 +12,14 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -11,6 +13,7 @@
 +	public var lang:String = '中文';           // 仅 中文 / English
 +	public var cacheCharts:Bool = false;
 +	public var cacheLabel:String = '';        // 优先使用的谱面缓存档案（空=auto/自动）
++	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
