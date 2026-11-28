@@ -1,0 +1,20 @@
+--- a/source/options/OptionsState.hx	2026-11-28 10:15:27.475789913 +0800
++++ b/source/options/OptionsState.hx	2026-11-28 10:15:27.486790034 +0800
+@@ -5,7 +5,7 @@
+ 
+ class OptionsState extends MusicBeatState
+ {
+-	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'];
++	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations'];
+ 	private var grpOptions:FlxTypedGroup<Alphabet>;
+ 	private static var curSelected:Int = 0;
+ 	public static var menuBG:FlxSprite;
+@@ -23,6 +23,8 @@
+ 				openSubState(new options.VisualsUISubState());
+ 			case 'Gameplay':
+ 				openSubState(new options.GameplaySettingsSubState());
++			case 'Optimizations':
++				openSubState(new options.OptimizationSettingsSubState());
+ 			case 'Adjust Delay and Combo':
+ 				MusicBeatState.switchState(new options.NoteOffsetState());
+ 		}

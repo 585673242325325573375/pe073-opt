@@ -1,0 +1,14 @@
+--- a/source/backend/ClientPrefs.hx	2026-11-28 10:15:27.473789891 +0800
++++ b/source/backend/ClientPrefs.hx	2026-11-28 10:15:27.484790012 +0800
+@@ -12,6 +12,11 @@
+ 	public var middleScroll:Bool = false;
+ 	public var opponentStrums:Bool = true;
+ 	public var showFPS:Bool = true;
++
++	// ===== Optimization Pack =====
++	public var disableGC:Bool = false;        // 关闭垃圾回收（H-Slice 移植）
++	public var hideOverlapped:Float = 0.0;    // 重叠音符隐藏距离(px)，0 = 关闭
++	public var lang:String = '中文';           // 仅 中文 / English
+ 	public var flashing:Bool = true;
+ 	public var autoPause:Bool = true;
+ 	public var antialiasing:Bool = true;

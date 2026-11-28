@@ -1,0 +1,35 @@
+package backend;
+
+/**
+ * 极简双语（中文 / English），只服务本优化包的设置项。
+ * 默认中文，设置里把 ClientPrefs.data.lang 改成 'English' 即切换。
+ */
+class Lang
+{
+	public static inline function isEn():Bool
+	{
+		return ClientPrefs.data != null && ClientPrefs.data.lang == 'English';
+	}
+
+	public static function t(key:String):String
+	{
+		var en:Bool = isEn();
+		return switch (key)
+		{
+			case 'opt_title':            en ? 'Optimizations' : '优化设置';
+			case 'opt_language':         en ? 'Language' : '语言';
+			case 'opt_language_desc':    en ? 'Chinese / English only.' : '仅中文 / English 两种。';
+			case 'opt_no_gc':            en ? 'Disable Garbage Collector' : '禁用垃圾回收（提升帧率，占内存）';
+			case 'opt_no_gc_desc':
+				en ? 'No GC stutter, but memory never goes down. Watch RAM usage on big charts.'
+				   : '关掉 GC 停顿，但内存只增不减，大谱面要盯着占用，接近物理内存会闪退。';
+			case 'opt_hide_overlap':     en ? 'Invisible overlapped notes:' : '重叠音符隐藏距离：';
+			case 'opt_hide_overlap_desc':
+				en ? 'Notes closer than this (px) to the nearest note in the same lane are not drawn. 0 = off.'
+				   : '同一轨道内距离最近音符小于该像素值的音符不绘制。0 = 关闭。';
+			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
+			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
+			default: key;
+		}
+	}
+}

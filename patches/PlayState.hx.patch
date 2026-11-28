@@ -1,0 +1,101 @@
+--- a/source/states/PlayState.hx	2026-11-28 10:15:27.477789935 +0800
++++ b/source/states/PlayState.hx	2026-11-28 10:15:27.488790056 +0800
+@@ -6,6 +6,7 @@
+ import backend.Song;
+ import backend.Section;
+ import backend.Rating;
++import backend.MemoryUtil;
+ 
+ import flixel.FlxBasic;
+ import flixel.FlxObject;
+@@ -158,6 +159,10 @@
+ 
+ 	public var notes:FlxTypedGroup<Note>;
+ 	public var unspawnNotes:Array<Note> = [];
++
++	// ===== Optimization Pack =====
++	var hideOverlapped:Float = 0.0;
++	var _overlapLastY:Array<Float> = [];
+ 	public var eventNotes:Array<EventNote> = [];
+ 
+ 	public var camFollow:FlxObject;
+@@ -269,6 +274,12 @@
+ 		//trace('Playback Rate: ' + playbackRate);
+ 		Paths.clearStoredMemory();
+ 
++		// ===== Optimization Pack: 进入谱面时关 GC（按设置）=====
++		if (ClientPrefs.data.disableGC) MemoryUtil.disable();
++
++		hideOverlapped = ClientPrefs.data.hideOverlapped;
++		_overlapLastY.resize(16);
++
+ 		startCallback = startCountdown;
+ 		endCallback = endSong;
+ 
+@@ -1749,6 +1760,10 @@
+ 					if(startedCountdown)
+ 					{
+ 						var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
++						if (hideOverlapped > 0)
++						{
++							for (i in 0..._overlapLastY.length) _overlapLastY[i] = -1e9;
++						}
+ 						notes.forEachAlive(function(daNote:Note)
+ 						{
+ 							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
+@@ -1757,6 +1772,20 @@
+ 							var strum:StrumNote = strumGroup.members[daNote.noteData];
+ 							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
+ 
++							// ===== Optimization Pack: 重叠音符不绘制 =====
++							if (hideOverlapped > 0)
++							{
++								var laneKey:Int = (daNote.mustPress ? 8 : 0) + (daNote.noteData & 7);
++								var prevY:Float = _overlapLastY[laneKey];
++								if (prevY > -1e8 && Math.abs(daNote.y - prevY) < hideOverlapped)
++									daNote.visible = false;
++								else
++								{
++									daNote.visible = true;
++									_overlapLastY[laneKey] = daNote.y;
++								}
++							}
++
+ 							if(daNote.mustPress)
+ 							{
+ 								if(cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
+@@ -2287,6 +2316,7 @@
+ 	public var transitioning = false;
+ 	public function endSong()
+ 	{
++		MemoryUtil.enable(true);
+ 		//Should kill you if you tried to cheat
+ 		if(!startingSong) {
+ 			notes.forEach(function(daNote:Note) {
+@@ -2944,7 +2974,7 @@
+ 			return;
+ 		}
+ 
+-		if(!note.noAnimation) {
++		if(!note.noAnimation && !cpuControlled) {
+ 			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];
+ 
+ 			var char:Character = boyfriend;
+@@ -2982,7 +3012,8 @@
+ 		{
+ 			combo++;
+ 			if(combo > 9999) combo = 9999;
+-			popUpScore(note);
++			// ===== Optimization Pack: bot 下不算判定偏差，省掉 popUpScore =====
++			if (!cpuControlled) popUpScore(note);
+ 		}
+ 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
+ 		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
+@@ -3015,6 +3046,7 @@
+ 	}
+ 
+ 	override function destroy() {
++		MemoryUtil.enable();
+ 		#if LUA_ALLOWED
+ 		for (lua in luaArray)
+ 		{

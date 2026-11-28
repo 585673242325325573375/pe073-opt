@@ -1,0 +1,54 @@
+name: build-windows-patched
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout this repo (patches only)
+        uses: actions/checkout@v4
+
+      - name: Clone Psych Engine 0.7.3
+        run: git clone --depth 1 --branch 0.7.3 https://github.com/ShadowMario/FNF-PsychEngine.git engine
+        shell: cmd
+
+      - name: Apply optimization patches
+        run: |
+          cd engine
+          git apply --whitespace=nowarn ..\patches\ClientPrefs.hx.patch
+          git apply --whitespace=nowarn ..\patches\OptionsState.hx.patch
+          git apply --whitespace=nowarn ..\patches\PlayState.hx.patch
+          git apply --whitespace=nowarn ..\patches\FPSCounter.hx.patch
+          copy /Y ..\add\backend\MemoryUtil.hx source\backend\MemoryUtil.hx
+          copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
+          copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
+        shell: cmd
+
+      - name: Setup Haxe 4.3.2
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.2
+
+      - name: Install libraries (official setup script)
+        run: |
+          cd engine
+          haxelib setup C:\haxelib
+          haxelib install hxcpp --quiet
+          haxe -cp ./setup -D analyzer-optimize -main Main --interp
+        shell: cmd
+
+      - name: Build Windows release
+        run: |
+          cd engine
+          haxelib run lime build windows -release --app-version="0.7.3-opt"
+        shell: cmd
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Psych073-Optimized-windows
+          path: engine/export/release/windows

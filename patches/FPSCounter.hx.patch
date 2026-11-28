@@ -1,0 +1,18 @@
+--- a/source/debug/FPSCounter.hx	2026-11-28 10:15:27.474789902 +0800
++++ b/source/debug/FPSCounter.hx	2026-11-28 10:15:27.485790023 +0800
+@@ -1,5 +1,7 @@
+ package debug;
+ 
++import backend.MemoryUtil;
++
+ import flixel.FlxG;
+ import openfl.text.TextField;
+ import openfl.text.TextFormat;
+@@ -63,6 +65,7 @@
+ 
+ 	public dynamic function updateText():Void { // so people can override it in hscript
+ 		text = 'FPS: ${currentFPS}'
++		+ (MemoryUtil.isGcEnabled ? '' : '  [No GC]')
+ 		+ '\nMemory: ${flixel.util.FlxStringUtil.formatBytes(memoryMegas)}';
+ 
+ 		textColor = 0xFFFFFFFF;

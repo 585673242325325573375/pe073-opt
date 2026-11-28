@@ -1,0 +1,33 @@
+package options;
+
+import backend.Lang;
+
+/**
+ * 优化设置页（从 H-Slice 的 OptimizeSettingsSubState 移植的精简版）
+ * 只保留在 0.7.3 上不需要重写 note 生成系统就能生效的项。
+ */
+class OptimizationSettingsSubState extends BaseOptionsMenu
+{
+	public function new()
+	{
+		title = Lang.t('opt_title');
+		rpcTitle = 'Optimization Settings Menu';
+
+		var option:Option = new Option(Lang.t('opt_language'), Lang.t('opt_language_desc'), 'lang', 'string', ['中文', 'English']);
+		addOption(option);
+
+		var option:Option = new Option(Lang.t('opt_no_gc'), Lang.t('opt_no_gc_desc'), 'disableGC', 'bool');
+		addOption(option);
+
+		var option:Option = new Option(Lang.t('opt_hide_overlap'), Lang.t('opt_hide_overlap_desc'), 'hideOverlapped', 'float');
+		option.displayFormat = '%v px';
+		option.scrollSpeed = 10.0;
+		option.minValue = 0.0;
+		option.maxValue = 50.0;
+		option.changeValue = 1.0;
+		option.decimals = 0;
+		addOption(option);
+
+		super();
+	}
+}
