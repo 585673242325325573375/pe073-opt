@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..6f973cb 100644
+index 9c5903c..5e5c2b7 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -811,7 +811,23 @@ index 9c5903c..6f973cb 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2615,8 +3140,14 @@ class PlayState extends MusicBeatState
+@@ -2609,14 +3134,28 @@ class PlayState extends MusicBeatState
+ 		var ret:Dynamic = callOnScripts('onKeyPressPre', [key]);
+ 		if(ret == LuaUtils.Function_Stop) return;
+ 
+-		// more accurate hit time for the ratings?
++		// 判定必须和「画面上的箭头位置」用同一个时钟。
++		// 以前这里直接取 FlxG.sound.music.time：高 NPS 掉帧时画面上的箭头还落后一帧以上，
++		// 音频钟已经走到前面，于是按键先判中、特效先出，箭头才飘到判定线，起手长条尤其明显。
++		// 现在只允许最多领先 33ms（约两帧），保证判定与看到的箭头一致。
+ 		var lastTime:Float = Conductor.songPosition;
+-		if(Conductor.songPosition >= 0) Conductor.songPosition = FlxG.sound.music.time;
++		if(Conductor.songPosition >= 0 && FlxG.sound.music != null)
++		{
++			var mt:Float = FlxG.sound.music.time;
++			if (mt > Conductor.songPosition + 33) Conductor.songPosition += 33;
++			else Conductor.songPosition = mt;
++		}
  
  		// obtain notes that the player can hit
  		var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool {
@@ -828,7 +844,7 @@ index 9c5903c..6f973cb 100644
  		});
  		plrInputNotes.sort(sortHitNotes);
  
-@@ -2745,6 +3276,10 @@ class PlayState extends MusicBeatState
+@@ -2745,6 +3284,10 @@ class PlayState extends MusicBeatState
  						canHit = canHit && n.parent != null && n.parent.wasGoodHit;
  
  					if (canHit && n.isSustainNote) {
@@ -839,7 +855,7 @@ index 9c5903c..6f973cb 100644
  						var released:Bool = !holdArray[n.noteData];
  
  						if (!released)
-@@ -2844,9 +3379,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +3387,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -850,7 +866,7 @@ index 9c5903c..6f973cb 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,6 +3407,8 @@ class PlayState extends MusicBeatState
+@@ -2872,6 +3415,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -859,7 +875,7 @@ index 9c5903c..6f973cb 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3518,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3526,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -867,7 +883,7 @@ index 9c5903c..6f973cb 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3551,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3559,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
