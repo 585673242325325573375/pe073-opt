@@ -36,7 +36,7 @@
  		startCallback = startCountdown;
  		endCallback = endSong;
  
-@@ -1415,6 +1430,191 @@
+@@ -1415,6 +1430,198 @@
  		generatedMusic = true;
  	}
  
@@ -222,13 +222,20 @@
 +			if(daNoteData > 1) swagNote.x += FlxG.width / 2 + 25;
 +		}
 +
-+		if(!noteTypes.contains(swagNote.noteType)) noteTypes.push(swagNote.noteType);
++		if(noteTypes != null && !noteTypes.contains(swagNote.noteType)) noteTypes.push(swagNote.noteType);
 +	}
++
++		// 缓存模式：把二进制表里出现过的所有 noteType 提前登记，供贴图预加载
++		if (ChartCache.active && noteTypes != null)
++		{
++			for (t in ChartCache.types)
++				if (t != null && !noteTypes.contains(t)) noteTypes.push(t);
++		}
 +
  	// called only once per different event (Used for precaching)
  	function eventPushed(event:EventNote) {
  		eventPushedUnique(event);
-@@ -1638,6 +1838,22 @@
+@@ -1638,6 +1845,22 @@
  			}
  		}
  		else FlxG.camera.followLerp = 0;
@@ -251,7 +258,7 @@
  		callOnScripts('onUpdate', [elapsed]);
  
  		super.update(elapsed);
-@@ -1715,11 +1931,12 @@
+@@ -1715,11 +1938,12 @@
  		}
  		doDeathCheck();
  
@@ -266,7 +273,7 @@
  
  			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
  			{
-@@ -1749,6 +1966,10 @@
+@@ -1749,6 +1973,10 @@
  					if(startedCountdown)
  					{
  						var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
@@ -277,7 +284,7 @@
  						notes.forEachAlive(function(daNote:Note)
  						{
  							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-@@ -1757,6 +1978,25 @@
+@@ -1757,6 +1985,25 @@
  							var strum:StrumNote = strumGroup.members[daNote.noteData];
  							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
  
@@ -303,7 +310,7 @@
  							if(daNote.mustPress)
  							{
  								if(cpuControlled && !daNote.blockHit && daNote.canBeHit && (daNote.isSustainNote || daNote.strumTime <= Conductor.songPosition))
-@@ -2287,6 +2527,7 @@
+@@ -2287,6 +2534,7 @@
  	public var transitioning = false;
  	public function endSong()
  	{
@@ -311,7 +318,7 @@
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2437,7 +2678,10 @@
+@@ -2437,7 +2685,10 @@
  
  	private function popUpScore(note:Note = null):Void
  	{
@@ -323,7 +330,7 @@
  		vocals.volume = 1;
  
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
-@@ -2452,7 +2696,12 @@
+@@ -2452,7 +2703,12 @@
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -337,7 +344,7 @@
  
  		totalNotesHit += daRating.ratingMod;
  		note.ratingMod = daRating.ratingMod;
-@@ -3015,6 +3264,8 @@
+@@ -3015,6 +3271,8 @@
  	}
  
  	override function destroy() {
