@@ -527,7 +527,7 @@ class ChartCache
 			var lane:Int = (p & 7) & 3;
 			var side:Int = ((p & (1 << 13)) != 0) ? 1 : 0;
 			perLane[side][lane]++;
-			var bk:Int = tms / bucketMs;
+			var bk:Int = Std.int(tms / bucketMs);
 			var arr:Array<Int> = buckets.get(bk);
 			if (arr == null)
 			{
