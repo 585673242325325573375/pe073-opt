@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..558a209 100644
+index 9c5903c..fb72e97 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -822,7 +822,7 @@ index 9c5903c..558a209 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2711,6 +3234,115 @@ class PlayState extends MusicBeatState
+@@ -2711,6 +3234,109 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
@@ -838,7 +838,6 @@ index 9c5903c..558a209 100644
 +		if (cnt < 1) return;
 +
 +		var laneNeed:Array<Bool> = [false, false, false, false];
-+		var addCombo:Int = 0;
 +		var addHealth:Float = 0;
 +		var anyHit:Bool = false;
 +
@@ -857,9 +856,6 @@ index 9c5903c..558a209 100644
 +
 +			if (!n.isSustainNote)
 +			{
-+				addCombo++;
-+				songHits++;
-+				totalPlayed++;
 +				var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, n.noteData)))];
 +
 +				if (!n.noAnimation && boyfriend != null)
@@ -889,7 +885,11 @@ index 9c5903c..558a209 100644
 +				}
 +
 +				if (n.noteData >= 0 && n.noteData < laneNeed.length) laneNeed[n.noteData] = true;
-+				songNotes++;
++
++				// 判定艺术字 + 连击艺术字：直接走引擎原来的弹图逻辑（bot 固定 Perfect）
++				combo++;
++				if (combo > maxComboSeen) maxComboSeen = combo;
++				popUpScore(n);
 +
 +				var hh:Float = n.hitHealth;
 +				if (hh < 0.023) hh = 0.023;
@@ -908,12 +908,6 @@ index 9c5903c..558a209 100644
 +
 +		if (!anyHit) return;
 +
-+		if (addCombo > 0)
-+		{
-+			combo += addCombo;
-+			if (combo > maxComboSeen) maxComboSeen = combo;
-+			recalcSongScore();
-+		}
 +		if (addHealth > 0)
 +		{
 +			var h:Float = health + addHealth;
@@ -938,7 +932,7 @@ index 9c5903c..558a209 100644
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2844,9 +3476,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +3470,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -949,7 +943,7 @@ index 9c5903c..558a209 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,6 +3504,8 @@ class PlayState extends MusicBeatState
+@@ -2872,6 +3498,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -958,7 +952,7 @@ index 9c5903c..558a209 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3615,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3609,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -966,7 +960,7 @@ index 9c5903c..558a209 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3648,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3642,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
