@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..e1b27aa 100644
+index 9c5903c..7969e01 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -822,7 +822,7 @@ index 9c5903c..e1b27aa 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2711,6 +3234,109 @@ class PlayState extends MusicBeatState
+@@ -2711,6 +3234,111 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
@@ -851,10 +851,19 @@ index 9c5903c..e1b27aa 100644
 +			if (n.strumTime > songPos + 1) continue;      // V1.5：notetime = 0，到点或刚过才打
 +			if (n.ignoreNote || n.hitCausesMiss) continue; // V1.5 withoutnoteway = 2
 +
++			if (n.isSustainNote)
++			{
++				// 长条段：走引擎原本的 goodNoteHit（和原版 bot 一样）。
++				// 每段到点才算命中，判定线一直处于「按住」状态，尾段逐段被 clip 吃掉，
++				// 一直到尾巴全部过线才结束——不是只在开头打一下就当作打完。
++				goodNoteHit(n);
++				anyHit = true;
++				continue;
++			}
++
 +			n.wasGoodHit = true;
 +			anyHit = true;
 +
-+			if (!n.isSustainNote)
 +			{
 +				var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, n.noteData)))];
 +
@@ -897,13 +906,6 @@ index 9c5903c..e1b27aa 100644
 +
 +				invalidateNote(n);
 +			}
-+			else
-+			{
-+				// 长条段：标成已打，交给原本的「超时回收」分支清掉，避免动 prevNote 链
-+				var hh:Float = n.hitHealth;
-+				if (hh < 0.023) hh = 0.023;
-+				addHealth += hh * healthGain;
-+			}
 +		}
 +
 +		if (!anyHit) return;
@@ -932,21 +934,7 @@ index 9c5903c..e1b27aa 100644
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2738,7 +3364,12 @@ class PlayState extends MusicBeatState
- 		{
- 			if (notes.length > 0) {
- 				for (n in notes) { // I can't do a filter here, that's kinda awesome
--					var canHit:Bool = (n != null && !strumsBlocked[n.noteData] && n.canBeHit
-+					// canBeHit 只在 Note.update 里每帧刷新；高物量掉帧时，长条段整段跳过窗口，
-+					// 于是到点后 canBeHit 一直是 false，尾段吃不到 → 长条按不到底。
-+					// 这里给「已经到点/刚过去」的长条补一条时间兜底（绝不提前吃还没到的段）。
-+					var lateBy:Float = n != null ? Conductor.songPosition - n.strumTime : -1e9;
-+					var dueNow:Bool = lateBy >= 0 && lateBy <= ClientPrefs.data.badWindow;
-+					var canHit:Bool = (n != null && !strumsBlocked[n.noteData] && (n.canBeHit || dueNow)
- 						&& n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit);
- 
- 					if (guitarHeroSustains)
-@@ -2844,9 +3475,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +3472,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -957,7 +945,7 @@ index 9c5903c..e1b27aa 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,6 +3503,8 @@ class PlayState extends MusicBeatState
+@@ -2872,6 +3500,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -966,7 +954,7 @@ index 9c5903c..e1b27aa 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3614,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3611,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -974,7 +962,7 @@ index 9c5903c..e1b27aa 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3647,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3644,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
