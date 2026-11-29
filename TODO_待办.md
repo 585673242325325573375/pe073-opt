@@ -29,3 +29,10 @@ Psych073 性能改版 —— 已记录但暂不处理的待办
    - SE：1000 万 ≈ 1 GB；3 亿 ≈ 6 GB（约 20 B/颗）
    - HRK + JS Engine（H-Slice）：9.99 亿 note / 峰值 ~2200 万 NPS / 60 帧；20 亿 note ≈ 50 GB（约 25 B/颗）
    - 原版 Psych 0.7.3：1275 万 → 10.07 GB（约 790 B/颗）
+
+5) Android 触摸层（B 方案，暂缓）
+   - 决定：先修完 Windows 端 bug 再动，避免两套代码和双倍编译时间。
+   - 方案：抽一层「触摸事件 → keyPressed/keyReleased」，Android 用真实触摸，桌面用鼠标左键模拟；
+     全部用 #if android / #if desktop_debug 包住，Windows 正式包不受影响。
+   - 已确认：0.7.3 桌面仓库没有 source/mobile/，触摸层需自建（不是漏搬）。
+   - 待办前置：README_android.md 已在 38457262369361922/PE073_android/ 里。
