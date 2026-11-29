@@ -516,9 +516,8 @@ class ChartCache
 	{
 		if (total < 1) return;
 		var sb:StringBuf = new StringBuf();
-		var perLane:Array<Array<Int>> = [[0, 0, 0, 0], [0, 0, 0, 0]]; // [side][lane]
-		var bucketMs:Int = 100;
-		var buckets:Map<Int, Array<Int>> = new Map<Int, Array<Int>>(); // bucket -> [P0..P3, O0..O3]
+		var perLane:Array<Array<Int>> = [[0, 0, 0, 0], [0, 0, 0, 0]];
+		var maxT:Int = 0;
 		var i:Int = 0;
 		while (i < total)
 		{
@@ -527,14 +526,27 @@ class ChartCache
 			var lane:Int = (p & 7) & 3;
 			var side:Int = ((p & (1 << 13)) != 0) ? 1 : 0;
 			perLane[side][lane]++;
-			var bk:Int = Std.int(tms / bucketMs);
-			var arr:Array<Int> = buckets.get(bk);
-			if (arr == null)
-			{
-				arr = [0, 0, 0, 0, 0, 0, 0, 0];
-				buckets.set(bk, arr);
-			}
-			arr[side * 4 + lane]++;
+			if (tms > maxT) maxT = tms;
+			i++;
+		}
+
+		var bucketMs:Int = 100;
+		var nb:Int = Std.int(maxT / bucketMs) + 2;
+		var buckets:Array<Array<Int>> = [];
+		var b:Int = 0;
+		while (b < nb)
+		{
+			buckets.push([0, 0, 0, 0, 0, 0, 0, 0]);
+			b++;
+		}
+		i = 0;
+		while (i < total)
+		{
+			var p:Int = packs[i];
+			var lane:Int = (p & 7) & 3;
+			var side:Int = ((p & (1 << 13)) != 0) ? 1 : 0;
+			var bk:Int = Std.int(times[i] / bucketMs);
+			if (bk >= 0 && bk < nb) buckets[bk][side * 4 + lane]++;
 			i++;
 		}
 
@@ -542,37 +554,39 @@ class ChartCache
 		sb.add('player   lane0=' + perLane[1][0] + ' lane1=' + perLane[1][1] + ' lane2=' + perLane[1][2] + ' lane3=' + perLane[1][3] + '\n');
 		sb.add('opponent lane0=' + perLane[0][0] + ' lane1=' + perLane[0][1] + ' lane2=' + perLane[0][2] + ' lane3=' + perLane[0][3] + '\n');
 
-		sb.add('--- per 100ms buckets (P=player lanes0123, O=opponent lanes0123) ---\n');
-		var keys:Array<Int> = [];
-		for (k in buckets.keys()) keys.push(k);
-		keys.sort(function(a:Int, b:Int) return a - b);
+		sb.add('--- per 100ms buckets (P=player 0123, O=opponent 0123) ---\n');
+		b = 0;
 		var printed:Int = 0;
-        for (bk in keys)
+		while (b < nb)
 		{
-			var a:Array<Int> = buckets.get(bk);
+			var a:Array<Int> = buckets[b];
 			var totP:Int = a[0] + a[1] + a[2] + a[3];
 			var totO:Int = a[4] + a[5] + a[6] + a[7];
-			if (totP + totO < 20) continue;
-			if (printed >= 3000) break;
-			printed++;
-			sb.add('t=' + (bk * bucketMs) + ' P=' + a[0] + a[1] + a[2] + a[3] + ' O=' + a[4] + a[5] + a[6] + a[7]
-				+ ' (Ptot=' + totP + ' Otot=' + totO + ')\n');
+			if (totP + totO >= 20 && printed < 3000)
+			{
+				printed++;
+				sb.add('t=' + (b * bucketMs) + ' P=' + a[0] + ',' + a[1] + ',' + a[2] + ',' + a[3]
+					+ ' O=' + a[4] + ',' + a[5] + ',' + a[6] + ',' + a[7]
+					+ ' Ptot=' + totP + ' Otot=' + totO + '\n');
+			}
+			b++;
 		}
 
-		sb.add('--- raw samples (every ~' + Std.int(total / 40) + ' notes) ---\n');
 		var step:Int = Std.int(total / 40);
 		if (step < 1) step = 1;
+		sb.add('--- raw samples every ' + step + ' notes ---\n');
 		var k:Int = 0;
 		while (k < total)
 		{
 			var p:Int = packs[k];
-			sb.add('#' + k + ' t=' + times[k] + ' lane=' + ((p & 7) & 3) + ' side=' + (((p & (1 << 13)) != 0) ? 'P' : 'O')
+			var laneTxt:String = ((p & (1 << 13)) != 0) ? 'P' : 'O';
+			sb.add('#' + k + ' t=' + times[k] + ' lane=' + ((p & 7) & 3) + ' side=' + laneTxt
 				+ ' type=' + ((p >> 3) & 1023) + ' sus=' + susLens[k] + '\n');
 			k += step;
 		}
 
 		sb.add('--- summary ---\n');
-		sb.add('totalNotes=' + total + '\n');
+		sb.add('totalNotes=' + total + ' maxT=' + maxT + '\n');
 		File.saveContent('diag_clusters.txt', sb.toString());
 		trace('[ChartCache] diag written, notes=' + total);
 	}
