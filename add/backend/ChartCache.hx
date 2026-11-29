@@ -429,6 +429,10 @@ class ChartCache
 			bytes = null;
 			cursor = 0;
 			active = total > 0;
+			if (ClientPrefs.data.diagClusters)
+			{
+				try { diagClusters(); } catch (e:Dynamic) { trace('[ChartCache] diag failed: ' + e); }
+			}
 			trace('[ChartCache] loaded ' + total + ' notes from ' + path);
 
 			return buildSwag();
@@ -501,5 +505,79 @@ class ChartCache
 		sections = null;
 		sectionSteps = [];
 		types = [];
+	}
+
+	/**
+	 * 和弦完整性诊断：扫描「同一毫秒」的簇，看同一侧（玩家/对手）的 4 条 lane 有没有重复/缺格。
+	 * 只在簇大小 2~8 颗时判定（更大的是密集段的正常堆叠，不是和弦）。
+	 * 结果写到游戏根目录 diag_clusters.txt（很小，几十行）。
+	 */
+	public static function diagClusters():Void
+	{
+		if (total < 1) return;
+		var sb:StringBuf = new StringBuf();
+		var clusters:Int = 0;
+		var chordLike:Int = 0;
+		var bad:Int = 0;
+		var dupOnly:Int = 0;
+		var missingOnly:Int = 0;
+		var samples:Int = 0;
+		var i:Int = 0;
+		var p4:Int = 0; var p3:Int = 0; var p2:Int = 0; var p1:Int = 0;
+		while (i < total)
+		{
+			var tms:Int = times[i];
+			var j:Int = i;
+			var lanes:Array<Array<Int>> = [[0, 0, 0, 0], [0, 0, 0, 0]];
+			var cnt:Int = 0;
+			var dup:Int = 0;
+			while (j < total && times[j] == tms)
+			{
+				var p:Int = packs[j];
+				var lane:Int = (p & 7) & 3;
+				var side:Int = ((p & (1 << 13)) != 0) ? 1 : 0;
+				lanes[side][lane]++;
+				if (lanes[side][lane] > 1) dup++;
+				cnt++;
+				j++;
+			}
+			clusters++;
+			if (cnt >= 2 && cnt <= 8)
+			{
+				chordLike++;
+				var occP:Int = 0; var occO:Int = 0;
+				for (k in 0...4)
+				{
+					if (lanes[1][k] > 0) occP++;
+					if (lanes[0][k] > 0) occO++;
+				}
+				if (occP == 4) p4++;
+				else if (occP == 3) p3++;
+				else if (occP == 2) p2++;
+				else if (occP == 1) p1++;
+				if (dup > 0) dupOnly++;
+				if (occP + occO < cnt) missingOnly++;
+				if (dup > 0 || occP + occO < cnt)
+				{
+					bad++;
+					if (samples < 120)
+					{
+						samples++;
+						sb.add('t=' + tms + ' cnt=' + cnt + ' playerLanes=' + occP + '/4 oppLanes=' + occO + '/4 dup=' + dup + ' map=');
+						for (k in 0...4) sb.add(Std.string(lanes[1][k]));
+						sb.add('|');
+						for (k in 0...4) sb.add(Std.string(lanes[0][k]));
+						sb.add('\n');
+					}
+				}
+			}
+			i = j;
+		}
+		sb.add('--- summary ---\n');
+		sb.add('totalNotes=' + total + ' msClusters=' + clusters + ' chordLike(2..8)=' + chordLike + '\n');
+		sb.add('playerLanes: 4=' + p4 + ' 3=' + p3 + ' 2=' + p2 + ' 1=' + p1 + '\n');
+		sb.add('badClusters=' + bad + ' (dup=' + dupOnly + ', missing=' + missingOnly + ')\n');
+		File.saveContent('diag_clusters.txt', sb.toString());
+		trace('[ChartCache] diag written: bad=' + bad + ' / chordLike=' + chordLike);
 	}
 }

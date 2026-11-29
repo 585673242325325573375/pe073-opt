@@ -39,6 +39,10 @@ class Lang
 			case 'opt_cache_desc':
 				en ? 'First run converts the chart to a compact binary (mods/cache/*.hcc), later runs spawn notes lazily. Cuts RAM from 10GB to ~1GB on huge charts.'
 				   : '首次进谱会转成紧凑二进制（mods/cache/*.hcc），之后直接读表并按时间窗口懒生成音符。超大谱面内存从 10GB 级降到 1GB 级。';
+			case 'opt_diag_clusters':    en ? 'Chord integrity diagnostic' : '和弦完整性诊断';
+			case 'opt_diag_clusters_desc':
+				en ? 'ON: when a cached chart loads, scan the note table and write diag_clusters.txt (ms-cluster lane occupancy / duplicate lanes). Off by default; costs one extra pass over the table.'
+				   : '开：进谱（走缓存）时扫描音符表，写出 diag_clusters.txt（同一毫秒内各 lane 的占用/重复统计）。默认关；开启后进谱会多扫一遍表。';
 			case 'opt_throttle':         en ? 'Settle & HUD throttle' : '结算与HUD节流';
 			case 'opt_throttle_desc':
 				en ? 'ON: rating/HUD refresh at most every 33ms (fastest). OFF: settle every note exactly like vanilla.'
