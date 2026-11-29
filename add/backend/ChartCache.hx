@@ -516,68 +516,65 @@ class ChartCache
 	{
 		if (total < 1) return;
 		var sb:StringBuf = new StringBuf();
-		var clusters:Int = 0;
-		var chordLike:Int = 0;
-		var bad:Int = 0;
-		var dupOnly:Int = 0;
-		var missingOnly:Int = 0;
-		var samples:Int = 0;
+		var perLane:Array<Array<Int>> = [[0, 0, 0, 0], [0, 0, 0, 0]]; // [side][lane]
+		var bucketMs:Int = 100;
+		var buckets:Map<Int, Array<Int>> = new Map<Int, Array<Int>>(); // bucket -> [P0..P3, O0..O3]
 		var i:Int = 0;
-		var p4:Int = 0; var p3:Int = 0; var p2:Int = 0; var p1:Int = 0;
 		while (i < total)
 		{
 			var tms:Int = times[i];
-			var j:Int = i;
-			var lanes:Array<Array<Int>> = [[0, 0, 0, 0], [0, 0, 0, 0]];
-			var cnt:Int = 0;
-			var dup:Int = 0;
-			while (j < total && times[j] == tms)
+			var p:Int = packs[i];
+			var lane:Int = (p & 7) & 3;
+			var side:Int = ((p & (1 << 13)) != 0) ? 1 : 0;
+			perLane[side][lane]++;
+			var bk:Int = tms / bucketMs;
+			var arr:Array<Int> = buckets.get(bk);
+			if (arr == null)
 			{
-				var p:Int = packs[j];
-				var lane:Int = (p & 7) & 3;
-				var side:Int = ((p & (1 << 13)) != 0) ? 1 : 0;
-				lanes[side][lane]++;
-				if (lanes[side][lane] > 1) dup++;
-				cnt++;
-				j++;
+				arr = [0, 0, 0, 0, 0, 0, 0, 0];
+				buckets.set(bk, arr);
 			}
-			clusters++;
-			if (cnt >= 2 && cnt <= 8)
-			{
-				chordLike++;
-				var occP:Int = 0; var occO:Int = 0;
-				for (k in 0...4)
-				{
-					if (lanes[1][k] > 0) occP++;
-					if (lanes[0][k] > 0) occO++;
-				}
-				if (occP == 4) p4++;
-				else if (occP == 3) p3++;
-				else if (occP == 2) p2++;
-				else if (occP == 1) p1++;
-				if (dup > 0) dupOnly++;
-				if (occP + occO < cnt) missingOnly++;
-				if (dup > 0 || occP + occO < cnt)
-				{
-					bad++;
-					if (samples < 120)
-					{
-						samples++;
-						sb.add('t=' + tms + ' cnt=' + cnt + ' playerLanes=' + occP + '/4 oppLanes=' + occO + '/4 dup=' + dup + ' map=');
-						for (k in 0...4) sb.add(Std.string(lanes[1][k]));
-						sb.add('|');
-						for (k in 0...4) sb.add(Std.string(lanes[0][k]));
-						sb.add('\n');
-					}
-				}
-			}
-			i = j;
+			arr[side * 4 + lane]++;
+			i++;
 		}
+
+		sb.add('--- overall lane histogram ---\n');
+		sb.add('player   lane0=' + perLane[1][0] + ' lane1=' + perLane[1][1] + ' lane2=' + perLane[1][2] + ' lane3=' + perLane[1][3] + '\n');
+		sb.add('opponent lane0=' + perLane[0][0] + ' lane1=' + perLane[0][1] + ' lane2=' + perLane[0][2] + ' lane3=' + perLane[0][3] + '\n');
+
+		sb.add('--- per 100ms buckets (P=player lanes0123, O=opponent lanes0123) ---\n');
+		var keys:Array<Int> = [];
+		for (k in buckets.keys()) keys.push(k);
+		keys.sort(function(a:Int, b:Int) return a - b);
+		var printed:Int = 0;
+        for (bk in keys)
+		{
+			var a:Array<Int> = buckets.get(bk);
+			var totP:Int = a[0] + a[1] + a[2] + a[3];
+			var totO:Int = a[4] + a[5] + a[6] + a[7];
+			if (totP + totO < 20) continue;
+			if (printed >= 3000) break;
+			printed++;
+			sb.add('t=' + (bk * bucketMs) + ' P=' + a[0] + a[1] + a[2] + a[3] + ' O=' + a[4] + a[5] + a[6] + a[7]
+				+ ' (Ptot=' + totP + ' Otot=' + totO + ')\n');
+		}
+
+		sb.add('--- raw samples (every ~' + Std.int(total / 40) + ' notes) ---\n');
+		var step:Int = Std.int(total / 40);
+		if (step < 1) step = 1;
+		var k:Int = 0;
+		while (k < total)
+		{
+			var p:Int = packs[k];
+			sb.add('#' + k + ' t=' + times[k] + ' lane=' + ((p & 7) & 3) + ' side=' + (((p & (1 << 13)) != 0) ? 'P' : 'O')
+				+ ' type=' + ((p >> 3) & 1023) + ' sus=' + susLens[k] + '\n');
+			k += step;
+		}
+
 		sb.add('--- summary ---\n');
-		sb.add('totalNotes=' + total + ' msClusters=' + clusters + ' chordLike(2..8)=' + chordLike + '\n');
-		sb.add('playerLanes: 4=' + p4 + ' 3=' + p3 + ' 2=' + p2 + ' 1=' + p1 + '\n');
-		sb.add('badClusters=' + bad + ' (dup=' + dupOnly + ', missing=' + missingOnly + ')\n');
+		sb.add('totalNotes=' + total + '\n');
 		File.saveContent('diag_clusters.txt', sb.toString());
-		trace('[ChartCache] diag written: bad=' + bad + ' / chordLike=' + chordLike);
+		trace('[ChartCache] diag written, notes=' + total);
 	}
+
 }
