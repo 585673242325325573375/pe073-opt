@@ -52,6 +52,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_art_limit'), Lang.t('opt_art_limit_desc'), 'artRateLimit', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_combo_opp'), Lang.t('opt_combo_opp_desc'), 'comboWithOpponent', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_hide_overlap'), Lang.t('opt_hide_overlap_desc'), 'hideOverlapped', 'float');
 		option.displayFormat = '%v px';
 		option.scrollSpeed = 10.0;

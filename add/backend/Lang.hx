@@ -59,6 +59,10 @@ class Lang
 			case 'opt_art_limit_desc':
 				en ? 'ON: judgement/combo popups fire at most 60 times per second (super perf mode). OFF: no limit, fires every frame (costs more).'
 				   : '开：判定图与连击字最多每秒弹 60 次（超级性能模式下生效）。关：不限速，每帧都弹（性能开销更大）。';
+			case 'opt_combo_opp':        en ? 'Combo counts opponent notes' : '连击含对手物量';
+			case 'opt_combo_opp_desc':
+				en ? 'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.'
+				   : '开（仅自动播放生效）：连击数 = 自己物量 + 对方物量，对手侧只弹连击数字、不弹评级图标。关：原版口径（连击只算自己的音符）。手打永远不受影响。';
 			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
 			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
 			default: key;
