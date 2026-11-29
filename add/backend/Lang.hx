@@ -47,6 +47,10 @@ class Lang
 			case 'opt_sort_spawn_desc':
 				en ? 'ON: sort pending notes every frame before spawning (WARNING: extra cost at huge note counts). OFF: trust chart order.'
 				   : '开：每帧生成前对未生成的音符排序（物量极大时是额外开销）。关：直接信任谱面原有顺序。';
+			case 'opt_nps':              en ? 'Show & compute NPS' : '显示并计算 NPS';
+			case 'opt_nps_desc':
+				en ? 'OFF: NPS is neither computed nor shown (HUD and score line drop the NPS part). ON: normal.'
+				   : '关：完全不统计 NPS 也不显示（HUD 与成绩行都去掉 NPS 段）。开：正常显示并统计。';
 			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
 			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
 			default: key;
