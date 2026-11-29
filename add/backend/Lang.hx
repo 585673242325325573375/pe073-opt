@@ -51,6 +51,10 @@ class Lang
 			case 'opt_nps_desc':
 				en ? 'OFF: NPS is neither computed nor shown (HUD and score line drop the NPS part). ON: normal.'
 				   : '关：完全不统计 NPS 也不显示（HUD 与成绩行都去掉 NPS 段）。开：正常显示并统计。';
+			case 'opt_super':            en ? 'SUPER PERFORMANCE MODE' : '超级性能模式';
+			case 'opt_super_desc':
+				en ? 'No note objects judged: scores settle in bulk from the chart cache, dense sections draw only 96 fake notes, no arrow/strum animation. Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'
+				   : '不判真实音符：按时间轴批量结算，密集段只画 96 个假 Note，不播箭头与打击动画。自动全 Perfect，手打不可用。必须走谱面缓存（.hcc）。';
 			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
 			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
 			default: key;
