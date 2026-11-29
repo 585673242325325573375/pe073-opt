@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..3c9b766 100644
+index 9c5903c..23ccce6 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -343,7 +343,7 @@ index 9c5903c..3c9b766 100644
  
  				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
  				final floorSus:Int = Math.floor(susLength);
-@@ -1411,10 +1634,234 @@ class PlayState extends MusicBeatState
+@@ -1411,10 +1634,258 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
@@ -455,42 +455,66 @@ index 9c5903c..3c9b766 100644
 +
 +	private function spawnCacheNotes(limit:Float):Void
 +	{
++		if (ChartCache.cursor >= ChartCache.total) return;
 +		var built:Bool = false;
++		var builtCnt:Int = 0;
 +		// ===== 同屏物量上限 =====
 +		var cap:Int = Std.int(ClientPrefs.data.noteLimit);
-+		var budget:Int = 0;
-+		if (cap > 0)
++		var t:Float = ChartCache.times[ChartCache.cursor];
++		var ahead:Float = t - Conductor.songPosition;
++		if (ahead >= limit) return;
++
++		// ===== 物化分帧预算 =====
++		// 一帧里新生成的音符数设个上限：60fps 下 160 颗，随帧时间等比放大。
++		// 物化量原来由「时间窗」决定，密集段一帧能堆几百上千颗，这就是尖峰的来源。
++		var budget:Int = Std.int(160 * (FlxG.elapsed * 60));
++		if (budget < 48) budget = 48;
++		if (budget > 960) budget = 960;
++		// 追赶：游标已经落在可视时间窗内（ahead < 0）说明物化真的落后了，加倍预算
++		if (ahead < 0) budget *= 2;
++
++		while (ChartCache.cursor < ChartCache.total && builtCnt < budget)
 +		{
-+			budget = Std.int(cap * 0.25);
-+			if (budget < 1) budget = 1;
-+		}
-+		while (ChartCache.cursor < ChartCache.total)
-+		{
-+			var ahead:Float = ChartCache.times[ChartCache.cursor] - Conductor.songPosition;
++			ahead = ChartCache.times[ChartCache.cursor] - Conductor.songPosition;
 +			if (ahead >= limit) break;
-+			if (cap > 0 && ahead > 30)
++
++			if (cap > 0 && ahead > 30 && notes.length >= cap)
 +			{
-+				// 只统计「已经实例化、正在渲染」的 note。
-+				// 同一时间点的整组和弦必须一起放行，否则会吞箭头（同一拍只出现一颗）。
-+				if (notes.length >= cap || budget <= 0)
++				// 撞上限：把同一时间点的整组和弦一起放行（否则会吞箭头），然后收工
++				var groupTime:Float = ChartCache.times[ChartCache.cursor];
++				var end:Int = ChartCache.cursor;
++				while (end < ChartCache.total && Math.abs(ChartCache.times[end] - groupTime) < 0.5) end++;
++				while (ChartCache.cursor < end)
 +				{
-+					var groupTime:Float = ChartCache.times[ChartCache.cursor];
-+					var end:Int = ChartCache.cursor;
-+					while (end < ChartCache.total && Math.abs(ChartCache.times[end] - groupTime) < 0.5) end++;
-+					while (ChartCache.cursor < end)
-+					{
-+						buildCacheNote(ChartCache.cursor);
-+						ChartCache.cursor++;
-+						built = true;
-+					}
-+					break;
++					buildCacheNote(ChartCache.cursor);
++					ChartCache.cursor++;
++					builtCnt++;
++					built = true;
 +				}
++				break;
 +			}
-+			budget--;
++
++			var thisTime:Float = ChartCache.times[ChartCache.cursor];
 +			buildCacheNote(ChartCache.cursor);
 +			ChartCache.cursor++;
++			builtCnt++;
 +			built = true;
++
++			// 预算用完后，把当前这个时间点的整组和弦补完再收工，避免一帧只出现半组箭头
++			if (builtCnt >= budget)
++			{
++				while (ChartCache.cursor < ChartCache.total
++					&& Math.abs(ChartCache.times[ChartCache.cursor] - thisTime) < 0.5
++					&& ChartCache.times[ChartCache.cursor] - Conductor.songPosition < limit)
++				{
++					buildCacheNote(ChartCache.cursor);
++					ChartCache.cursor++;
++					built = true;
++				}
++				break;
++			}
 +		}
++
 +		// 缓存表本身按 strumTime 升序产出，顺序天然成立；排序开关在优化设置里（默认开）。
 +		// 物量极大时排序是 O(n log n) × 每帧，关掉可省一笔。
 +		if (built && ClientPrefs.data.sortSpawnNotes && unspawnNotes.length > 1)
@@ -578,7 +602,7 @@ index 9c5903c..3c9b766 100644
  	// called only once per different event (Used for precaching)
  	function eventPushed(event:EventNote) {
  		eventPushedUnique(event);
-@@ -1638,10 +2085,31 @@ class PlayState extends MusicBeatState
+@@ -1638,10 +2109,31 @@ class PlayState extends MusicBeatState
  			}
  		}
  		else FlxG.camera.followLerp = 0;
@@ -610,7 +634,7 @@ index 9c5903c..3c9b766 100644
  		setOnScripts('curDecStep', curDecStep);
  		setOnScripts('curDecBeat', curDecBeat);
  
-@@ -1673,7 +2141,19 @@ class PlayState extends MusicBeatState
+@@ -1673,7 +2165,19 @@ class PlayState extends MusicBeatState
  		updateIconsPosition();
  
  		if (startedCountdown && !paused)
@@ -631,7 +655,7 @@ index 9c5903c..3c9b766 100644
  
  		if (startingSong)
  		{
-@@ -1715,11 +2195,12 @@ class PlayState extends MusicBeatState
+@@ -1715,11 +2219,12 @@ class PlayState extends MusicBeatState
  		}
  		doDeathCheck();
  
@@ -646,7 +670,7 @@ index 9c5903c..3c9b766 100644
  
  			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
  			{
-@@ -1742,13 +2223,28 @@ class PlayState extends MusicBeatState
+@@ -1742,13 +2247,28 @@ class PlayState extends MusicBeatState
  				if(!cpuControlled)
  					keysCheck();
  				else
@@ -675,7 +699,7 @@ index 9c5903c..3c9b766 100644
  						notes.forEachAlive(function(daNote:Note)
  						{
  							var strumGroup:FlxTypedGroup<StrumNote> = playerStrums;
-@@ -1757,12 +2253,28 @@ class PlayState extends MusicBeatState
+@@ -1757,12 +2277,28 @@ class PlayState extends MusicBeatState
  							var strum:StrumNote = strumGroup.members[daNote.noteData];
  							daNote.followStrumNote(strum, fakeCrochet, songSpeed / playbackRate);
  
@@ -708,7 +732,7 @@ index 9c5903c..3c9b766 100644
  								opponentNoteHit(daNote);
  
  							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
-@@ -2287,6 +2799,7 @@ class PlayState extends MusicBeatState
+@@ -2287,6 +2823,7 @@ class PlayState extends MusicBeatState
  	public var transitioning = false;
  	public function endSong()
  	{
@@ -716,7 +740,7 @@ index 9c5903c..3c9b766 100644
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2406,6 +2919,8 @@ class PlayState extends MusicBeatState
+@@ -2406,6 +2943,8 @@ class PlayState extends MusicBeatState
  	}
  
  	public var totalPlayed:Int = 0;
@@ -725,7 +749,7 @@ index 9c5903c..3c9b766 100644
  	public var totalNotesHit:Float = 0.0;
  
  	public var showCombo:Bool = false;
-@@ -2437,9 +2952,14 @@ class PlayState extends MusicBeatState
+@@ -2437,9 +2976,14 @@ class PlayState extends MusicBeatState
  
  	private function popUpScore(note:Note = null):Void
  	{
@@ -741,7 +765,7 @@ index 9c5903c..3c9b766 100644
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
  			for (spr in comboGroup) {
  				spr.destroy();
-@@ -2452,27 +2972,43 @@ class PlayState extends MusicBeatState
+@@ -2452,27 +2996,43 @@ class PlayState extends MusicBeatState
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -789,7 +813,7 @@ index 9c5903c..3c9b766 100644
  		var uiPrefix:String = "";
  		var uiSuffix:String = '';
  		var antialias:Bool = ClientPrefs.data.antialiasing;
-@@ -2491,7 +3027,7 @@ class PlayState extends MusicBeatState
+@@ -2491,7 +3051,7 @@ class PlayState extends MusicBeatState
  		rating.acceleration.y = 550 * playbackRate * playbackRate;
  		rating.velocity.y -= FlxG.random.int(140, 175) * playbackRate;
  		rating.velocity.x -= FlxG.random.int(0, 10) * playbackRate;
@@ -798,7 +822,7 @@ index 9c5903c..3c9b766 100644
  		rating.x += ClientPrefs.data.comboOffset[0];
  		rating.y -= ClientPrefs.data.comboOffset[1];
  		rating.antialiasing = antialias;
-@@ -2501,7 +3037,7 @@ class PlayState extends MusicBeatState
+@@ -2501,7 +3061,7 @@ class PlayState extends MusicBeatState
  		comboSpr.x = placement;
  		comboSpr.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
  		comboSpr.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
@@ -807,7 +831,7 @@ index 9c5903c..3c9b766 100644
  		comboSpr.x += ClientPrefs.data.comboOffset[0];
  		comboSpr.y -= ClientPrefs.data.comboOffset[1];
  		comboSpr.antialiasing = antialias;
-@@ -2525,12 +3061,18 @@ class PlayState extends MusicBeatState
+@@ -2525,12 +3085,18 @@ class PlayState extends MusicBeatState
  
  		var seperatedScore:Array<Int> = [];
  
@@ -831,7 +855,7 @@ index 9c5903c..3c9b766 100644
  
  		var daLoop:Int = 0;
  		var xThing:Float = 0;
-@@ -2541,7 +3083,7 @@ class PlayState extends MusicBeatState
+@@ -2541,7 +3107,7 @@ class PlayState extends MusicBeatState
  		{
  			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
  			numScore.screenCenter();
@@ -840,7 +864,7 @@ index 9c5903c..3c9b766 100644
  			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
  
  			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-@@ -2551,7 +3093,7 @@ class PlayState extends MusicBeatState
+@@ -2551,7 +3117,7 @@ class PlayState extends MusicBeatState
  			numScore.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
  			numScore.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
  			numScore.velocity.x = FlxG.random.float(-5, 5) * playbackRate;
@@ -849,7 +873,7 @@ index 9c5903c..3c9b766 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2711,6 +3253,114 @@ class PlayState extends MusicBeatState
+@@ -2711,6 +3277,123 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
@@ -872,14 +896,20 @@ index 9c5903c..3c9b766 100644
 +		var addHealth:Float = 0;
 +		var anyHit:Bool = false;
 +
-+		// 倒序遍历：命中即从 notes 里摘掉，索引不会失效
-+		for (i in 0...cnt)
++		// ===== 结算分帧：每帧最多结算 SETTLE 颗，剩下的留给下一帧 =====
++		// 高物量下一帧可能有几千颗同时到点，一次性全判会直接把这一帧的时间吃掉，
++		// 表现为规律性掉帧。这里给每帧一个预算，超了就收工，欠的账下一帧接着还。
++		var settle:Int = Std.int(240 * (FlxG.elapsed * 60));   // 60fps 一帧 = 240 颗
++		if (settle < 60) settle = 60;
++		if (settle > 1200) settle = 1200;
++		var doneCount:Int = 0;
++
++		var i:Int = 0;
++		while (i < notes.length && doneCount < settle)
 +		{
-+			var idx:Int = cnt - 1 - i;
-+			if (idx >= notes.length) continue;
-+			var n:Note = notes.members[idx];
-+			if (n == null || !n.mustPress || n.wasGoodHit || n.ignoreNote) continue;
-+			if (n.strumTime > songPos + 1) continue;
++			var n:Note = notes.members[i];
++			if (n == null) { i++; continue; }
++			if (!n.mustPress || n.wasGoodHit || n.ignoreNote || n.strumTime > songPos + 1) { i++; continue; }
 +
 +			var lane:Int = n.noteData >= 0 && n.noteData < 4 ? n.noteData : -1;
 +			var hh:Float = n.hitHealth;
@@ -901,6 +931,8 @@ index 9c5903c..3c9b766 100644
 +						laneAnim[lane] = true;
 +					}
 +				}
++				doneCount++;
++				i++;
 +				continue;
 +			}
 +
@@ -937,7 +969,8 @@ index 9c5903c..3c9b766 100644
 +			if (combo > maxComboSeen) maxComboSeen = combo;
 +			popUpScore(n);
 +
-+			invalidateNote(n);
++			invalidateNote(n);   // 会从 notes 里 splice 掉，索引 i 保持在原位
++			doneCount++;
 +		}
 +
 +		if (!anyHit) return;
@@ -964,7 +997,7 @@ index 9c5903c..3c9b766 100644
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2844,9 +3494,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +3527,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -975,7 +1008,7 @@ index 9c5903c..3c9b766 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,6 +3522,8 @@ class PlayState extends MusicBeatState
+@@ -2872,6 +3555,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -984,7 +1017,7 @@ index 9c5903c..3c9b766 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3633,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3666,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -992,7 +1025,7 @@ index 9c5903c..3c9b766 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3666,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3699,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
