@@ -55,6 +55,10 @@ class Lang
 			case 'opt_super_desc':
 				en ? 'No note objects judged: scores settle in bulk from the chart cache, arrows are pure visuals limited by the note cap, characters keep still. Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'
 				   : '不判真实音符：按时间轴批量结算，箭头只作视觉并按同屏物量上限截断，角色不播动画。自动全 Perfect，手打不可用。必须走谱面缓存（.hcc）。';
+			case 'opt_adv_smooth':       en ? 'ADVANCED SMOOTH MODE' : '高级流畅模式';
+			case 'opt_adv_smooth_desc':
+				en ? 'Ports only the super mode judgement: notes are pure visuals (never judged), destroyed on crossing the line, and scores settle in bulk from the cache. Spawning stays vanilla (2s window + note cap). Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'
+				   : '只移植超级模式的判定：箭头纯视觉不判定、过判定线即销毁，分数按时间轴批量结算；生成仍是原版（2 秒时间窗 + 同屏物量上限）。自动全 Perfect，手打不可用。必须走谱面缓存（.hcc）。';
 			case 'opt_art_limit':        en ? 'Rating popup speed limit' : '判定艺术字限速';
 			case 'opt_art_limit_desc':
 				en ? 'ON: judgement/combo popups fire at most 60 times per second (super perf mode). OFF: no limit, fires every frame (costs more).'

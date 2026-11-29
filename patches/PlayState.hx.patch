@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..afa9aee 100644
+index 9c5903c..98d3e9d 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -712,7 +712,7 @@ index 9c5903c..afa9aee 100644
 +
 +			// 已经过线的音符不用建：超级性能模式下它们过线即裁，建出来下一帧就销毁，
 +			// 这是「建了又删」churn 的真正来源（二十几帧的卡顿就是它）。只推游标，不建对象。
-+			if (ClientPrefs.data.superPerf && ChartCache.times[ChartCache.cursor] < Conductor.songPosition)
++			if ((ClientPrefs.data.superPerf || ClientPrefs.data.advSmooth) && ChartCache.times[ChartCache.cursor] < Conductor.songPosition)
 +			{
 +				ChartCache.cursor++;
 +				continue;
@@ -793,7 +793,7 @@ index 9c5903c..afa9aee 100644
 +		swagNote.gfNote = gfNoteFlag;
 +		swagNote.noteType = noteTypeStr;
 +		// 超级性能模式下这些箭头只是视觉：不判、不 miss、不触发对手
-+		if (ClientPrefs.data.superPerf) swagNote.ignoreNote = true;
++		if (ClientPrefs.data.superPerf || ClientPrefs.data.advSmooth) swagNote.ignoreNote = true;
 +		swagNote.scrollFactor.set();
 +		unspawnNotes.push(swagNote);
 +
@@ -809,7 +809,7 @@ index 9c5903c..afa9aee 100644
 +				sustainNote.mustPress = gottaHitNote;
 +				sustainNote.gfNote = gfNoteFlag;
 +				sustainNote.noteType = swagNote.noteType;
-+				if (ClientPrefs.data.superPerf) sustainNote.ignoreNote = true;
++				if (ClientPrefs.data.superPerf || ClientPrefs.data.advSmooth) sustainNote.ignoreNote = true;
 +				sustainNote.scrollFactor.set();
 +				sustainNote.parent = swagNote;
 +				unspawnNotes.push(sustainNote);
@@ -920,9 +920,9 @@ index 9c5903c..afa9aee 100644
  			if(songSpeed < 1) time /= songSpeed;
 -			if(unspawnNotes[0].multSpeed < 1) time /= unspawnNotes[0].multSpeed;
 +			if(unspawnNotes[0] != null && unspawnNotes[0].multSpeed < 1) time /= unspawnNotes[0].multSpeed;
-+			if (ClientPrefs.data.superPerf && ChartCache.active)
++			if ((ClientPrefs.data.superPerf || ClientPrefs.data.advSmooth) && ChartCache.active)
 +			{
-+				// 超级性能模式：批量结算 + 稀疏段照常物化（那些箭头只做视觉，不参与判定）
++				// 超级性能模式 / 高级流畅模式：批量结算 + 稀疏段照常物化（那些箭头只做视觉，不参与判定）
 +				superPerfTick(time);
 +				spawnCacheNotes(time);
 +			}
@@ -937,7 +937,7 @@ index 9c5903c..afa9aee 100644
 -				callOnLuas('onSpawnNote', [notes.members.indexOf(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
 -				callOnHScript('onSpawnNote', [dunceNote]);
 +				// 超级性能模式下这些箭头纯视觉：跳过 lua/hscript 回调（原来每人一次 indexOf，物量大时是 O(n²) 尖峰）
-+				if (!ClientPrefs.data.superPerf)
++				if (!ClientPrefs.data.superPerf && !ClientPrefs.data.advSmooth)
 +				{
 +					callOnLuas('onSpawnNote', [notes.members.indexOf(dunceNote), dunceNote.noteData, dunceNote.noteType, dunceNote.isSustainNote, dunceNote.strumTime]);
 +					callOnHScript('onSpawnNote', [dunceNote]);
@@ -955,9 +955,9 @@ index 9c5903c..afa9aee 100644
  			if(!inCutscene)
  			{
 -				if(!cpuControlled)
-+				if (ClientPrefs.data.superPerf && ChartCache.active)
++				if ((ClientPrefs.data.superPerf || ClientPrefs.data.advSmooth) && ChartCache.active)
 +				{
-+					// 超级性能模式：没有逐颗判定 → 不按键、不打 bot、不播箭头动画与角色打击动作
++					// 超级性能模式 / 高级流畅模式：没有逐颗判定 → 不按键、不打 bot、不播箭头动画与角色打击动作
 +				}
 +				else if(!cpuControlled)
  					keysCheck();
@@ -990,7 +990,7 @@ index 9c5903c..afa9aee 100644
  							if(!daNote.mustPress) strumGroup = opponentStrums;
  
 +							// 超级性能模式：这些箭头只是视觉，碰到判定线就当场收掉，不再像原版那样多飘 350ms
-+							if (ClientPrefs.data.superPerf && daNote.ignoreNote)
++							if ((ClientPrefs.data.superPerf || ClientPrefs.data.advSmooth) && daNote.ignoreNote)
 +							{
 +								// 长条尾段按自己的时间逐格收回，不会一碰到判定线整条消失
 +								if (Conductor.songPosition >= daNote.strumTime)
