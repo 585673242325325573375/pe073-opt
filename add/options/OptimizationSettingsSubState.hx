@@ -37,6 +37,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.decimals = 0;
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_throttle'), Lang.t('opt_throttle_desc'), 'throttleSettle', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_sort_spawn'), Lang.t('opt_sort_spawn_desc'), 'sortSpawnNotes', 'bool');
 		addOption(option);
 

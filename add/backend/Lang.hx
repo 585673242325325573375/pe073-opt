@@ -39,6 +39,10 @@ class Lang
 			case 'opt_cache_desc':
 				en ? 'First run converts the chart to a compact binary (mods/cache/*.hcc), later runs spawn notes lazily. Cuts RAM from 10GB to ~1GB on huge charts.'
 				   : '首次进谱会转成紧凑二进制（mods/cache/*.hcc），之后直接读表并按时间窗口懒生成音符。超大谱面内存从 10GB 级降到 1GB 级。';
+			case 'opt_throttle':         en ? 'Settle & HUD throttle' : '结算与HUD节流';
+			case 'opt_throttle_desc':
+				en ? 'ON: rating/HUD refresh at most every 33ms (fastest). OFF: settle every note exactly like vanilla.'
+				   : '开：评级与HUD最多每 33ms 刷新一次（最省）。关：每颗音符都立刻结算，和原版一致（最准也最费）。';
 			case 'opt_sort_spawn':       en ? 'Sort unspawn notes' : '生成前排序音符';
 			case 'opt_sort_spawn_desc':
 				en ? 'ON: sort pending notes every frame before spawning (WARNING: extra cost at huge note counts). OFF: trust chart order.'
