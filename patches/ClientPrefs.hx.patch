@@ -1,8 +1,8 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..864a66b 100644
+index 3af5dae..1bcc86c 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,14 @@ import states.TitleState;
+@@ -12,6 +12,15 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -14,10 +14,11 @@ index 3af5dae..864a66b 100644
 +	public var cacheCharts:Bool = false;
 +	public var cacheLabel:String = '';        // 优先使用的谱面缓存档案（空=auto/自动）
 +	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
++	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +32,9 @@ import states.TitleState;
+@@ -24,6 +33,9 @@ import states.TitleState;
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
@@ -27,7 +28,7 @@ index 3af5dae..864a66b 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -69,6 +80,7 @@ import states.TitleState;
+@@ -69,6 +81,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;

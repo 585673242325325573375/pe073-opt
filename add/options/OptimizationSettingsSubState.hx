@@ -37,6 +37,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.decimals = 0;
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_sort_spawn'), Lang.t('opt_sort_spawn_desc'), 'sortSpawnNotes', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_hide_overlap'), Lang.t('opt_hide_overlap_desc'), 'hideOverlapped', 'float');
 		option.displayFormat = '%v px';
 		option.scrollSpeed = 10.0;

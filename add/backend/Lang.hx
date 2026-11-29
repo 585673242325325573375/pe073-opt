@@ -39,6 +39,10 @@ class Lang
 			case 'opt_cache_desc':
 				en ? 'First run converts the chart to a compact binary (mods/cache/*.hcc), later runs spawn notes lazily. Cuts RAM from 10GB to ~1GB on huge charts.'
 				   : '首次进谱会转成紧凑二进制（mods/cache/*.hcc），之后直接读表并按时间窗口懒生成音符。超大谱面内存从 10GB 级降到 1GB 级。';
+			case 'opt_sort_spawn':       en ? 'Sort unspawn notes' : '生成前排序音符';
+			case 'opt_sort_spawn_desc':
+				en ? 'ON: sort pending notes every frame before spawning (WARNING: extra cost at huge note counts). OFF: trust chart order.'
+				   : '开：每帧生成前对未生成的音符排序（物量极大时是额外开销）。关：直接信任谱面原有顺序。';
 			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
 			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
 			default: key;
