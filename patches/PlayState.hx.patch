@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..62b2b8b 100644
+index 9c5903c..9ca7a3e 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -822,95 +822,95 @@ index 9c5903c..62b2b8b 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2711,6 +3234,116 @@ class PlayState extends MusicBeatState
+@@ -2711,6 +3234,114 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
 +	/**
-+	 * Nohitnote_Lite V1.5 抬进引擎：
-+	 * 到点即打（notetime = 0），不创建任何判定图/连击字/打击特效，只加 combo、分数、血量和动作。
-+	 * 整条路径只有一个 Haxe 循环，没有跨语言调用，也没有每颗音符 new 一堆精灵。
++	 * 移植自 JSE 1.52.0（FNF-JS-Engine）`updateNote` 里的 botplay 分支，按 0.7.3 的结构改写：
++	 *  1) 判定条件只剩「到点 + 不是 ignoreNote」，没有窗口、没有 canBeHit（不会因掉帧漏打）；
++	 *  2) 角色动作每 lane 每帧最多播一次（JSE 用 strumsHit 做同样的去重），长条段只续 holdTimer，
++	 *     不重播 sing 动画 —— 这是 JSE 万级物量下不崩的关键；
++	 *  3) 判定线的「按一下 / 按住」也是每 lane 每帧一次，长条按住时用 stepCrochet 续时；
++	 *  4) 不调 goodNoteHit：省掉每颗 note 的 indexOf + 两条 lua 回调 + 打击音。
 +	 */
 +	public function botLiteHit():Void
 +	{
-+		var songPos:Float = Conductor.songPosition;
++		var songPos:Float = Conductor.songPosition - ClientPrefs.data.noteOffset;
 +		var cnt:Int = notes.length;
 +		if (cnt < 1) return;
 +
-+		var laneNeed:Array<Bool> = [false, false, false, false];
-+		var laneHold:Array<Bool> = [false, false, false, false];
++		var lanePress:Array<Bool> = [false, false, false, false];
++		var laneAnim:Array<Bool> = [false, false, false, false];
 +		var addHealth:Float = 0;
 +		var anyHit:Bool = false;
 +
-+		// 倒序遍历：命中即从 notes 里摘掉，这样索引不会失效
++		// 倒序遍历：命中即从 notes 里摘掉，索引不会失效
 +		for (i in 0...cnt)
 +		{
 +			var idx:Int = cnt - 1 - i;
 +			if (idx >= notes.length) continue;
 +			var n:Note = notes.members[idx];
-+			if (n == null || !n.mustPress || n.wasGoodHit) continue;
-+			if (n.strumTime > songPos + 1) continue;      // V1.5：notetime = 0，到点或刚过才打
-+			if (n.ignoreNote || n.hitCausesMiss) continue; // V1.5 withoutnoteway = 2
++			if (n == null || !n.mustPress || n.wasGoodHit || n.ignoreNote) continue;
++			if (n.strumTime > songPos + 1) continue;
++
++			var lane:Int = n.noteData >= 0 && n.noteData < 4 ? n.noteData : -1;
++			var hh:Float = n.hitHealth;
++			if (hh < 0.023) hh = 0.023;
++			addHealth += hh * healthGain;
 +
 +			if (n.isSustainNote)
 +			{
-+				// 长条段：只做轻量标记，不调 goodNoteHit。
-+				// goodNoteHit 每段要跑 2 次 lua 回调 + notes.members.indexOf（O(n)）+ 角色动画，
-+				// 千万物量下每秒几千段，直接把这套路径打爆 → 卡顿。
-+				// 这里只标 wasGoodHit（交给 draw 里的 clipToStrumNote 逐段吃掉），
-+				// 并给该 lane 记一个「按住中」，让判定线保持按下的姿态到尾巴结束。
-+				var hh:Float = n.hitHealth;
-+				if (hh < 0.023) hh = 0.023;
-+				addHealth += hh * healthGain;
-+				if (n.noteData >= 0 && n.noteData < 4) laneHold[n.noteData] = true;
++				// 长条段：只标已打（draw 里的 clipToStrumNote 会逐段吃掉），
++				// 角色只续 holdTimer，不重播动画；lane 记一个「按住中」。
++				n.wasGoodHit = true;
++				anyHit = true;
++				if (lane >= 0)
++				{
++					lanePress[lane] = true;
++					if (!laneAnim[lane] && boyfriend != null)
++					{
++						boyfriend.holdTimer = 0;
++						laneAnim[lane] = true;
++					}
++				}
 +				continue;
 +			}
 +
 +			n.wasGoodHit = true;
 +			anyHit = true;
++			if (lane >= 0) lanePress[lane] = true;
 +
++			if (!n.noAnimation && boyfriend != null && lane >= 0 && !laneAnim[lane])
 +			{
-+				var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, n.noteData)))];
++				laneAnim[lane] = true;
++				var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, lane)))];
++				var animSuffix:String = n.animSuffix == null ? '' : n.animSuffix;
 +
-+				if (!n.noAnimation && boyfriend != null)
++				if (n.noteType == 'Hey!' && boyfriend.animOffsets.exists('hey'))
 +				{
-+					var char:Character = boyfriend;
-+					var animSuffix:String = n.animSuffix == null ? '' : n.animSuffix;
-+
-+					if (n.noteType == 'Hey!' && char.animOffsets.exists('hey'))
-+					{
-+						char.playAnim('hey', true);
-+						char.specialAnim = true;
-+						char.heyTimer = 0.6;
-+					}
-+					else if (n.noteType == 'GF Sing' || n.gfNote)
-+					{
-+						if (gf != null)
-+						{
-+							gf.playAnim(animToPlay, true);
-+							gf.holdTimer = 0;
-+						}
-+					}
-+					else
-+					{
-+						char.playAnim(animToPlay + animSuffix, true);
-+						char.holdTimer = 0;
-+					}
++					boyfriend.playAnim('hey', true);
++					boyfriend.specialAnim = true;
++					boyfriend.heyTimer = 0.6;
 +				}
-+
-+				if (n.noteData >= 0 && n.noteData < laneNeed.length) laneNeed[n.noteData] = true;
-+
-+				// 判定艺术字 + 连击艺术字：直接走引擎原来的弹图逻辑（bot 固定 Perfect）
-+				combo++;
-+				if (combo > maxComboSeen) maxComboSeen = combo;
-+				popUpScore(n);
-+
-+				var hh:Float = n.hitHealth;
-+				if (hh < 0.023) hh = 0.023;
-+				addHealth += hh * healthGain;
-+
-+				invalidateNote(n);
++				else if ((n.noteType == 'GF Sing' || n.gfNote) && gf != null)
++				{
++					gf.playAnim(animToPlay, true);
++					gf.holdTimer = 0;
++				}
++				else
++				{
++					boyfriend.playAnim(animToPlay + animSuffix, true);
++					boyfriend.holdTimer = 0;
++				}
 +			}
++
++			// 判定艺术字 + 连击艺术字（bot 固定 Perfect）
++			combo++;
++			if (combo > maxComboSeen) maxComboSeen = combo;
++			popUpScore(n);
++
++			invalidateNote(n);
 +		}
 +
 +		if (!anyHit) return;
@@ -922,24 +922,22 @@ index 9c5903c..62b2b8b 100644
 +			health = h;
 +		}
 +		vocals.volume = 1;
++
++		var holdTime:Float = Conductor.stepCrochet * 1.25 / 1000 / playbackRate;
 +		for (l in 0...4)
 +		{
-+			if (laneNeed[l] || laneHold[l])
-+			{
-+				var spr:StrumNote = playerStrums.members[l];
-+				if (spr != null)
-+				{
-+					spr.playAnim('confirm', true);
-+					spr.resetAnim = 0.15;
-+				}
-+			}
++			if (!lanePress[l]) continue;
++			var spr:StrumNote = playerStrums.members[l];
++			if (spr == null) continue;
++			spr.playAnim('confirm', true);
++			spr.resetAnim = holdTime;
 +		}
 +	}
 +
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2844,9 +3477,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +3475,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -950,7 +948,7 @@ index 9c5903c..62b2b8b 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,6 +3505,8 @@ class PlayState extends MusicBeatState
+@@ -2872,6 +3503,8 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -959,7 +957,7 @@ index 9c5903c..62b2b8b 100644
  		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
  
-@@ -2981,7 +3616,6 @@ class PlayState extends MusicBeatState
+@@ -2981,7 +3614,6 @@ class PlayState extends MusicBeatState
  		if (!note.isSustainNote)
  		{
  			combo++;
@@ -967,7 +965,7 @@ index 9c5903c..62b2b8b 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -3015,6 +3649,8 @@ class PlayState extends MusicBeatState
+@@ -3015,6 +3647,8 @@ class PlayState extends MusicBeatState
  	}
  
  	override function destroy() {
