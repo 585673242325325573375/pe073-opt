@@ -22,7 +22,7 @@ class ChartCache
 
 	public static var times:Vector<Int>;   // strumTime（毫秒）
 	public static var susLens:Vector<Int>; // 长条长度（毫秒）
-	public static var packs:Vector<Int>;  // data(3) | type(10)<<3 | mustPress<<13 | gfNote<<14 | section(10)<<15
+	public static var packs:Vector<Int>;  // data(3) | type(10)<<3 | mustPress<<13 | gfNote<<14 | section(10)<<15 | subMs(7)<<25
 
 	public static var total:Int = 0;
 	public static var cursor:Int = 0;
@@ -55,7 +55,7 @@ class ChartCache
 	public static var stubFolder:String = ''; // 上次从缓存载入时的目录名
 
 	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
-	static inline var VERSION:Int = 4;
+	static inline var VERSION:Int = 5;
 	static inline var CACHE_DIR:String = 'mods/cache';
 
 	static var oldNoteTypeList:Array<String> = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation'];
@@ -292,6 +292,7 @@ class ChartCache
 			var swapNotes:Int = 0;
 			var laneP:Array<Int> = [0, 0, 0, 0];
 			var laneO:Array<Int> = [0, 0, 0, 0];
+			var subNotes:Int = 0;
 			var rep:StringBuf = new StringBuf();
 
 			for (sec in secs)
@@ -352,9 +353,18 @@ class ChartCache
 					var ti:Int = typeIndex.exists(t) ? typeIndex.get(t) : 0;
 
 					var susRaw:Dynamic = swapFields ? n[1] : n[2];
-					timeArr[idx] = Std.int(n[0]);
+					// 亚毫秒余数塞进 pack 的空闲位（第 25~31 位，7 bit）：
+					// 1ms 切成 128 份（≈7.8µs），表结构仍是 12B/颗，不占额外内存。
+					var tF:Float = n[0];
+					var tms:Int = Math.floor(tF);
+					var subMs:Int = Math.round((tF - tms) * 128);
+					if (subMs < 0) subMs = 0;
+					if (subMs > 127) subMs = 127;
+					if (subMs > 0) subNotes++;
+					timeArr[idx] = tms;
 					susArr[idx] = Std.int(susRaw == null ? 0 : susRaw);
-					packArr[idx] = (noteData & 7) | ((ti & 1023) << 3) | (mustPress ? (1 << 13) : 0) | (gfNote ? (1 << 14) : 0) | sBit;
+					packArr[idx] = (noteData & 7) | ((ti & 1023) << 3) | (mustPress ? (1 << 13) : 0) | (gfNote ? (1 << 14) : 0) | sBit
+						| (subMs << 25);
 					if (swapFields) swapNotes++;
 					if (mustPress) laneP[noteData]++; else laneO[noteData]++;
 					idx++;
@@ -418,7 +428,7 @@ class ChartCache
 
 			File.saveBytes(path, out.getBytes());
 			rep.add('total=' + noteTotal + ' disorder=' + disorder + ' sorted=' + sortedMode
-				+ ' swapSections=' + swapSecs + ' swapNotes=' + swapNotes + '\n');
+				+ ' swapSections=' + swapSecs + ' swapNotes=' + swapNotes + ' subMilli=' + subNotes + '\n');
 			rep.add('laneP=' + laneP.join(',') + ' laneO=' + laneO.join(',') + '\n');
 			File.saveContent('diag_convert.txt', rep.toString());
 						trace('[ChartCache] saved ' + path + ' (' + noteTotal + ' notes)');

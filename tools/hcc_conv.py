@@ -15,7 +15,7 @@ import struct
 import sys
 
 MAGIC = 0x48434331  # 'HCC1'
-VERSION = 3
+VERSION = 5
 
 # 与 ChartingState.noteTypeList 一致的旧谱面数字类型
 OLD_TYPES = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation']
@@ -496,7 +496,15 @@ def convert(json_path, out_path, label='auto', log=None, progress=None):
                 pack |= 1 << 14
             sec_bit = min(idx, 1023) & 1023
             pack |= sec_bit << 15
-            f.write(struct.pack('<iii', int(t), int(sus), pack))
+            # 亚毫秒余数：第 25~31 位（7 bit，1ms/128 ≈ 7.8µs）
+            tms = int(t // 1)
+            sub = int(round((t - tms) * 128))
+            if sub < 0:
+                sub = 0
+            if sub > 127:
+                sub = 127
+            pack |= sub << 25
+            f.write(struct.pack('<iii', tms, int(sus), pack))
             written[0] += 1
             if progress is not None and (written[0] % 200000) == 0:
                 progress(written[0] / float(total))
