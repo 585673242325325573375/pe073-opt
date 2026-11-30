@@ -1,0 +1,43 @@
+name: build-converter
+
+on:
+  push:
+    paths:
+      - 'tools/**'
+      - '.github/workflows/build-converter.yml'
+  workflow_dispatch:
+
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PyInstaller
+        run: pip install --disable-pip-version-check pyinstaller
+      - name: Build CLI exe
+        run: pyinstaller --onefile --console --name HccConverter --distpath dist --workpath build tools/hcc_conv.py
+      - name: Build GUI exe
+        run: pyinstaller --onefile --windowed --name HccConverterGUI --distpath dist --workpath build --paths tools --hidden-import hcc_conv tools/hcc_gui.py
+      - name: Pack
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pack | Out-Null
+          Copy-Item dist\HccConverter.exe pack\
+          Copy-Item dist\HccConverterGUI.exe pack\
+          Copy-Item tools\使用说明.txt pack\
+          Copy-Item tools\启动转换器.bat pack\
+          Copy-Item tools\启动命令行转换器.bat pack\
+          Compress-Archive -Path pack\* -DestinationPath HccConverter_v5_win.zip -Force
+          Get-ChildItem HccConverter_v5_win.zip | Select-Object Name,Length
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: converter-v5.${{ github.run_number }}
+          name: HccConverter v5 (${{ github.run_number }})
+          body: |
+            Psych 谱面 → .hcc v5 转换器（Windows exe，免装 Python）
+            对应引擎 #93 / #94 及之后的 v5 表
+          files: HccConverter_v5_win.zip
