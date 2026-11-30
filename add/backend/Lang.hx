@@ -63,6 +63,10 @@ class Lang
 			case 'opt_art_limit_desc':
 				en ? 'ON: judgement/combo popups fire at most 60 times per second (super perf mode). OFF: no limit, fires every frame (costs more).'
 				   : '开：判定图与连击字最多每秒弹 60 次（超级性能模式下生效）。关：不限速，每帧都弹（性能开销更大）。';
+			case 'opt_strum_fx':         en ? 'Arrow hit FX (super mode)' : '箭头打击特效（超级模式）';
+			case 'opt_strum_fx_desc':
+				en ? 'ON: both sides arrows light up when notes reach the strum line; at NPS > FPS they stay lit instead (cheap). OFF: no arrow animation at all.'
+				   : '开：双方箭头到判定线会亮/弹一下；当 NPS 超过 FPS 时改为常亮（更省）。关：箭头完全不动，最省。';
 			case 'opt_combo_opp':        en ? 'Combo counts opponent notes' : '连击含对手物量';
 			case 'opt_combo_opp_desc':
 				en ? 'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.'

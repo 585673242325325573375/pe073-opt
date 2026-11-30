@@ -52,6 +52,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_art_limit'), Lang.t('opt_art_limit_desc'), 'artRateLimit', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_strum_fx'), Lang.t('opt_strum_fx_desc'), 'strumFx', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_combo_opp'), Lang.t('opt_combo_opp_desc'), 'comboWithOpponent', 'bool');
 		addOption(option);
 
