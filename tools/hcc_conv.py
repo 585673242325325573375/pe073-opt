@@ -360,12 +360,26 @@ class Counter(object):
         self.sections = []
         self.types = []
         self.type_map = {}
+        self.nonzero1 = 0      # n[1] 不为 0 的条数
+        self.mask2 = 0         # n[2] 落在 0..3 的 lane 覆盖位
 
     def on_section(self, idx, sec):
         self.sections.append(sec)
 
     def on_note(self, idx, t, nd, sus, typ):
         self.total += 1
+        try:
+            v1 = int(nd)
+        except Exception:
+            v1 = 0
+        if v1 != 0:
+            self.nonzero1 += 1
+        try:
+            v2 = int(sus)
+        except Exception:
+            v2 = 0
+        if 0 <= v2 <= 7:
+            self.mask2 |= 1 << (v2 & 3)
         if typ not in self.type_map:
             self.type_map[typ] = len(self.types)
             self.types.append(typ)
@@ -432,6 +446,11 @@ def convert(json_path, out_path, label='auto', log=None, progress=None):
 
     bpm = num('bpm', 0.0)
 
+    swap_all = (counter.nonzero1 == 0) and (bin(counter.mask2 & 15).count('1') >= 3)
+    if swap_all:
+        p('  ！整谱 n[1] 全为 0 且 n[2] 分布像 lane：按 [time,sustain,lane,type] 读取')
+    else:
+        p('  字段顺序：[time,lane,sustain,type]（标准）')
     p('第二遍扫描：写入 .hcc …')
     tpath = out_path + '.part'
     f = open(tpath, 'wb')
@@ -481,8 +500,15 @@ def convert(json_path, out_path, label='auto', log=None, progress=None):
 
         written = [0]
 
+        import array as _array
+        buf_t = _array.array('i')
+        buf_s = _array.array('i')
+        buf_p = _array.array('I')
+
         def on_note(idx, t, nd, sus, typ):
-            ni = int(nd)
+            _lane = sus if swap_all else nd
+            _sus = nd if swap_all else sus
+            ni = int(_lane)
             note_data = ni % 4
             must_press = sections[idx]['mustHit'] if idx < len(sections) else False
             if ni > 3:
@@ -504,7 +530,13 @@ def convert(json_path, out_path, label='auto', log=None, progress=None):
             if sub > 127:
                 sub = 127
             pack |= sub << 25
-            f.write(struct.pack('<iii', tms, int(sus), pack))
+            buf_t.append(tms)
+            try:
+                _susv = int(_sus)
+            except Exception:
+                _susv = 0
+            buf_s.append(_susv)
+            buf_p.append(pack)
             written[0] += 1
             if progress is not None and (written[0] % 200000) == 0:
                 progress(written[0] / float(total))
@@ -512,6 +544,45 @@ def convert(json_path, out_path, label='auto', log=None, progress=None):
         parse(data, lambda idx, sec: None, on_note)
         if written[0] != total:
             raise ValueError('两遍计数不一致：%d vs %d' % (written[0], total))
+
+        # ---- 写盘前按时间稳定排序（游标读取依赖表有序）----
+        n = total
+        disorder = 0
+        for i in range(1, n):
+            if buf_t[i] < buf_t[i - 1]:
+                disorder += 1
+        p('  乱序处：%d' % disorder)
+        if disorder > 0 and n > 0:
+            mn = min(buf_t)
+            mx = max(buf_t)
+            span = mx - mn + 1
+            if 0 < span <= 8000000:
+                cnt = _array.array('i', bytes(4 * span))
+                for v in buf_t:
+                    cnt[v - mn] += 1
+                acc = 0
+                for b in range(span):
+                    c = cnt[b]
+                    cnt[b] = acc
+                    acc += c
+                ot = _array.array('i', bytes(4 * n))
+                osu = _array.array('i', bytes(4 * n))
+                op = _array.array('I', bytes(4 * n))
+                for i in range(n):
+                    b = buf_t[i] - mn
+                    pos = cnt[b]
+                    cnt[b] = pos + 1
+                    ot[pos] = buf_t[i]
+                    osu[pos] = buf_s[i]
+                    op[pos] = buf_p[i]
+                buf_t, buf_s, buf_p = ot, osu, op
+                p('  已按时间重排（计数排序，稳定）')
+            else:
+                p('  ！时间跨度太大（%d ms），跳过重排' % span)
+
+        rec = struct.Struct('<iiI')
+        for i in range(n):
+            f.write(rec.pack(buf_t[i], buf_s[i], buf_p[i] & 0xFFFFFFFF))
         f.close()
         os.replace(tpath, out_path)
     except Exception:

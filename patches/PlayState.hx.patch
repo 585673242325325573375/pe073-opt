@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..b4dbb40 100644
+index 9c5903c..67e3eec 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -770,7 +770,7 @@ index 9c5903c..b4dbb40 100644
 +	{
 +		var p:Int = ChartCache.packs[i];
 +		// 毫秒 + pack 里 7 bit 的亚毫秒余数（1ms/128 ≈ 7.8µs），和弦不会被毫秒截断压成一格
-+		var daStrumTime:Float = ChartCache.times[i] + ((p >> 25) & 127) / 128.0;
++		var daStrumTime:Float = ChartCache.times[i] + ((p >>> 25) & 127) / 128.0;
 +		var daNoteData:Int = p & 7;
 +		var ti:Int = (p >> 3) & 1023;
 +		var gottaHitNote:Bool = (p & (1 << 13)) != 0;
