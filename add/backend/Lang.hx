@@ -67,6 +67,14 @@ class Lang
 			case 'opt_strum_fx_desc':
 				en ? 'ON: both sides arrows light up when notes reach the strum line; at NPS > FPS they stay lit instead (cheap). OFF: no arrow animation at all.'
 				   : '开：双方箭头到判定线会亮/弹一下；当 NPS 超过 FPS 时改为常亮（更省）。关：箭头完全不动，最省。';
+			case 'opt_char_anim':        en ? 'Character sing anim (super mode)' : '角色唱歌动画（超级模式）';
+			case 'opt_char_anim_desc':
+				en ? 'ON: characters sing along with hitting lanes, throttled to one switch per 90ms per side. OFF: no singing at all, cheapest.'
+				   : '开：角色会跟着命中的轨道播唱歌动作，每侧最快 90ms 切一次（开销极小）。关：完全不播，最省。';
+			case 'opt_stage_json':       en ? 'Read stage from chart JSON' : '从谱面读取舞台';
+			case 'opt_stage_json_desc':
+				en ? 'Only matters when using .hcc cache. ON: load stage/background from the chart JSON as usual. OFF: skip it and use the default stage (faster load, less memory).'
+				   : '只在用 .hcc 缓存时生效。开：照常从谱面 JSON 读舞台与背景图。关：不读，直接用默认舞台（加载更快、省内存）。';
 			case 'opt_combo_opp':        en ? 'Combo counts opponent notes' : '连击含对手物量';
 			case 'opt_combo_opp_desc':
 				en ? 'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.'

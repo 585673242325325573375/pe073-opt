@@ -1,8 +1,8 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..8fdbe4a 100644
+index 3af5dae..51911b4 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,22 @@ import states.TitleState;
+@@ -12,6 +12,24 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -22,10 +22,12 @@ index 3af5dae..8fdbe4a 100644
 +	public var comboWithOpponent:Bool = false;  // 连击含对手物量：开=自动播放时 combo 累计对手音符、对手侧只弹连击；关=原版口径
 +	public var diagClusters:Bool = false;        // 和弦完整性诊断：进谱时扫描缓存并写 diag_clusters.txt
 +	public var strumFx:Bool = true;             // 超级性能模式下箭头/按钮打击特效（开=双方箭头会亮；关=完全不动，最省）
++	public var charAnim:Bool = true;             // 超级性能模式下角色唱歌动画（开=按命中 lane 节流播放 sing；关=完全不播，最省）
++	public var stageFromJson:Bool = true;        // 有 hcc 缓存时是否仍从 json 读舞台数据/背景图（关=用默认舞台，省加载与内存）
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +40,9 @@ import states.TitleState;
+@@ -24,6 +42,9 @@ import states.TitleState;
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
@@ -35,7 +37,7 @@ index 3af5dae..8fdbe4a 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -69,6 +88,7 @@ import states.TitleState;
+@@ -69,6 +90,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;

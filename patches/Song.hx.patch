@@ -1,6 +1,8 @@
+diff --git a/source/backend/Song.hx b/source/backend/Song.hx
+index 74d2458..05e480a 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,7 @@ import haxe.Json;
  import lime.utils.Assets;
  
  import backend.Section;
@@ -8,7 +10,7 @@
  
  typedef SwagSong =
  {
-@@ -92,6 +93,21 @@
+@@ -92,6 +93,21 @@ class Song
  
  	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
  	{
@@ -20,7 +22,7 @@
 +			var cachedChart:SwagSong = cast ChartCache.boot(cacheKey, cacheLabel);
 +			if (cachedChart != null)
 +			{
-+				if(jsonInput != 'events') StageData.loadDirectory(cachedChart);
++				if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) StageData.loadDirectory(cachedChart);
 +				ChartCache.stubJson = jsonInput;
 +				ChartCache.stubFolder = (folder == null) ? '' : folder;
 +				return cachedChart;
@@ -30,9 +32,12 @@
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -139,6 +153,22 @@
+@@ -137,8 +153,24 @@ class Song
+ 				daBpm = songData.bpm; */
+ 
  		var songJson:Dynamic = parseJSONshit(rawJson);
- 		if(jsonInput != 'events') StageData.loadDirectory(songJson);
+-		if(jsonInput != 'events') StageData.loadDirectory(songJson);
++		if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) StageData.loadDirectory(songJson);
  		onLoadJson(songJson);
 +		if (jsonInput != 'events' && ClientPrefs.data.cacheCharts)
 +		{
@@ -46,7 +51,7 @@
 +				ChartCache.stubJson = jsonInput;
 +				ChartCache.stubFolder = (folder == null) ? '' : folder;
 +				songJson = null;
-+				StageData.loadDirectory(freshChart);
++				if (ClientPrefs.data.stageFromJson) StageData.loadDirectory(freshChart);
 +				return freshChart;
 +			}
 +		}
