@@ -55,7 +55,7 @@ class ChartCache
 	public static var stubFolder:String = ''; // 上次从缓存载入时的目录名
 
 	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
-	static inline var VERSION:Int = 3;
+	static inline var VERSION:Int = 4;
 	static inline var CACHE_DIR:String = 'mods/cache';
 
 	static var oldNoteTypeList:Array<String> = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation'];
@@ -288,6 +288,11 @@ class ChartCache
 			var packArr:Vector<Int> = new Vector<Int>(noteTotal);
 			var idx:Int = 0;
 			var secIdx:Int = 0;
+			var swapSecs:Int = 0;
+			var swapNotes:Int = 0;
+			var laneP:Array<Int> = [0, 0, 0, 0];
+			var laneO:Array<Int> = [0, 0, 0, 0];
+			var rep:StringBuf = new StringBuf();
 
 			for (sec in secs)
 			{
@@ -296,10 +301,47 @@ class ChartCache
 				var mustHit:Bool = sec.mustHitSection == true;
 				var gfSec:Bool = sec.gfSection == true;
 				var sBit:Int = ((secIdx > 1023 ? 1023 : secIdx) & 1023) << 15;
+
+				// ---- 字段顺序自检 ----
+				// 正常谱面 n[1] 是 lane(0..7)、n[2] 是长条长度。若某一段 n[1] 全是 0，
+				// 而 n[2] 恰好铺满 3 条以上 lane，说明这段数组成 [time, 长条, lane, type]，
+				// 直接按 n[1] 取 lane 会把整段压成「全 lane0」——就是画面上只剩左箭头的来源。
+				var swapFields:Bool = false;
+				if (sn.length >= 8)
+				{
+					var allZero1:Bool = true;
+					var mask2:Int = 0;
+					for (n in sn)
+					{
+						var v1:Int = Std.int(n[1]);
+						if (v1 != 0) allZero1 = false;
+						var v2:Int = Std.int(n[2] == null ? 0 : n[2]);
+						if (v2 >= 0 && v2 <= 7) mask2 |= 1 << (v2 & 3);
+					}
+					var bits2:Int = 0;
+					if ((mask2 & 1) != 0) bits2++;
+					if ((mask2 & 2) != 0) bits2++;
+					if ((mask2 & 4) != 0) bits2++;
+					if ((mask2 & 8) != 0) bits2++;
+					swapFields = allZero1 && bits2 >= 3;
+				}
+				if (swapFields)
+				{
+					swapSecs++;
+					if (swapSecs <= 3)
+					{
+						rep.add('swapSection sec=' + secIdx + ' start=' + Std.string(sec.startTime) + ' count=' + sn.length);
+						var q:Int = 0;
+						for (n in sn) { if (q < 6) { rep.add(' [' + Std.string(n[0]) + ',' + Std.string(n[1]) + ',' + Std.string(n[2]) + ']'); q++; } }
+						rep.add('\n');
+					}
+				}
+
 				for (n in sn)
 				{
-					var d:Int = Std.int(n[1]);
+					var d:Int = Std.int(swapFields ? n[2] : n[1]);
 					var noteData:Int = d % 4;
+					if (noteData < 0) noteData += 4;
 					var mustPress:Bool = mustHit;
 					if (d > 3) mustPress = !mustHit;
 					var gfNote:Bool = gfSec && d < 4;
@@ -309,23 +351,77 @@ class ChartCache
 					if (t == null) t = '';
 					var ti:Int = typeIndex.exists(t) ? typeIndex.get(t) : 0;
 
+					var susRaw:Dynamic = swapFields ? n[1] : n[2];
 					timeArr[idx] = Std.int(n[0]);
-					susArr[idx] = Std.int(n[2] == null ? 0 : n[2]);
+					susArr[idx] = Std.int(susRaw == null ? 0 : susRaw);
 					packArr[idx] = (noteData & 7) | ((ti & 1023) << 3) | (mustPress ? (1 << 13) : 0) | (gfNote ? (1 << 14) : 0) | sBit;
+					if (swapFields) swapNotes++;
+					if (mustPress) laneP[noteData]++; else laneO[noteData]++;
 					idx++;
 				}
 				secIdx++;
 			}
 
-			for (i in 0...noteTotal)
+			// ---- 时间有序性 ----
+			// 表是按 section 顺序写的，不保证全局时间升序。原版 generateSong 最后会整体排序，
+			// 我们这条快捷路径依赖「表本身有序」：一旦某段乱序，游标会连续读到同一 lane 的堆，
+			// 画面就变成「只有左箭头」，过一会又恢复。这里写盘前做一次计数排序（稳定）。
+			var disorder:Int = 0;
+			var minT:Int = 0;
+			var maxT:Int = 0;
+			if (noteTotal > 0)
 			{
-				out.writeInt32(timeArr[i]);
-				out.writeInt32(susArr[i]);
-				out.writeInt32(packArr[i]);
+				minT = timeArr[0];
+				maxT = timeArr[0];
+				var prevT:Int = timeArr[0];
+				for (i in 1...noteTotal)
+				{
+					var tv:Int = timeArr[i];
+					if (tv < prevT) disorder++;
+					prevT = tv;
+					if (tv < minT) minT = tv;
+					if (tv > maxT) maxT = tv;
+				}
+			}
+			var sortedMode:String = 'none';
+			if (disorder > 0)
+			{
+				var span:Int = maxT - minT + 1;
+				if (span > 0 && span <= 6000000)
+				{
+					var cnt:Vector<Int> = new Vector<Int>(span);
+					for (i in 0...noteTotal) cnt[timeArr[i] - minT]++;
+					var sum:Int = 0;
+					for (b in 0...span) { var c:Int = cnt[b]; cnt[b] = sum; sum += c; }
+					var order:Vector<Int> = new Vector<Int>(noteTotal);
+					for (i in 0...noteTotal) { var bb:Int = timeArr[i] - minT; order[cnt[bb]] = i; cnt[bb]++; }
+					for (k in 0...noteTotal)
+					{
+						var src:Int = order[k];
+						out.writeInt32(timeArr[src]);
+						out.writeInt32(susArr[src]);
+						out.writeInt32(packArr[src]);
+					}
+					sortedMode = 'counting';
+				}
+				else sortedMode = 'skipped span=' + span;
+			}
+			else
+			{
+				for (i in 0...noteTotal)
+				{
+					out.writeInt32(timeArr[i]);
+					out.writeInt32(susArr[i]);
+					out.writeInt32(packArr[i]);
+				}
 			}
 
 			File.saveBytes(path, out.getBytes());
-			trace('[ChartCache] saved ' + path + ' (' + noteTotal + ' notes)');
+			rep.add('total=' + noteTotal + ' disorder=' + disorder + ' sorted=' + sortedMode
+				+ ' swapSections=' + swapSecs + ' swapNotes=' + swapNotes + '\n');
+			rep.add('laneP=' + laneP.join(',') + ' laneO=' + laneO.join(',') + '\n');
+			File.saveContent('diag_convert.txt', rep.toString());
+						trace('[ChartCache] saved ' + path + ' (' + noteTotal + ' notes)');
 		}
 		catch (e:Dynamic)
 			trace('[ChartCache] save failed: ' + e);
