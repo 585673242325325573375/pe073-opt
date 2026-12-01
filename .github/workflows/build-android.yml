@@ -18,6 +18,22 @@ jobs:
       - name: Clone Psych Engine 0.7.3
         run: git clone --depth 1 --branch 0.7.3 https://github.com/ShadowMario/FNF-PsychEngine.git engine
 
+      - name: Patch android-only Context usage (no android.* externs in lime)
+        run: |
+          cd engine
+          python3 - <<'PY'
+          import re
+          p = 'source/Main.hx'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace('#if android\nimport android.content.Context;\n#end\n\n', '')
+          s = s.replace('#if android\nimport android.content.Context;\n#end\n', '')
+          s = s.replace(
+              '#if android\n\t\tSys.setCwd(Path.addTrailingSlash(Context.getExternalFilesDir()));\n\t\t#elseif ios\n\t\tSys.setCwd(lime.system.System.applicationStorageDirectory);\n\t\t#end',
+              '#if (android || ios)\n\t\tSys.setCwd(lime.system.System.applicationStorageDirectory);\n\t\t#end')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('HasContext=', 'Context.getExternalFilesDir' in s, 'HasImport=', 'import android.content' in s)
+          PY
+
       - name: Apply optimization patches
         run: |
           cd engine
