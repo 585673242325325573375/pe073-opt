@@ -27,11 +27,23 @@ jobs:
           s = open(p, encoding='utf-8').read()
           s = s.replace('#if android\nimport android.content.Context;\n#end\n\n', '')
           s = s.replace('#if android\nimport android.content.Context;\n#end\n', '')
+          nb = ('#if (android || ios)\n'
+                '\t\tvar _pe073Root:String = lime.system.System.applicationStorageDirectory;\n'
+                '\t\t#if android\n'
+                "\t\t_pe073Root = '/storage/emulated/0/.pe073';\n"
+                '\t\t#end\n'
+                '\t\ttry {\n'
+                '\t\t\tif (!sys.FileSystem.exists(_pe073Root)) sys.FileSystem.createDirectory(_pe073Root);\n'
+                '\t\t\tif (sys.FileSystem.exists(_pe073Root)) Sys.setCwd(_pe073Root) else Sys.setCwd(lime.system.System.applicationStorageDirectory);\n'
+                '\t\t} catch (_pe073Ex:Dynamic) {\n'
+                '\t\t\tSys.setCwd(lime.system.System.applicationStorageDirectory);\n'
+                '\t\t}\n'
+                '\t\t#end')
           s = s.replace(
               '#if android\n\t\tSys.setCwd(Path.addTrailingSlash(Context.getExternalFilesDir()));\n\t\t#elseif ios\n\t\tSys.setCwd(lime.system.System.applicationStorageDirectory);\n\t\t#end',
-              '#if (android || ios)\n\t\tSys.setCwd(lime.system.System.applicationStorageDirectory);\n\t\t#end')
+              nb)
           open(p, 'w', encoding='utf-8').write(s)
-          print('HasContext=', 'Context.getExternalFilesDir' in s, 'HasImport=', 'import android.content' in s)
+          print('HasContext=', 'Context.getExternalFilesDir' in s, 'HasImport=', 'import android.content' in s, 'HasRoot=', '.pe073' in s)
           PY
 
       - name: Apply optimization patches
@@ -92,6 +104,20 @@ jobs:
 
       - name: Skip SScript setup mode
         run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> ~/settings.cocoa
+
+      - name: Allow writing to /sdcard/.pe073 (MANAGE_EXTERNAL_STORAGE)
+        run: |
+          cd engine
+          python3 - <<'PY'
+          p = 'Project.xml'
+          s = open(p, encoding='utf-8').read()
+          perms = ('  <config:android permission="android.permission.MANAGE_EXTERNAL_STORAGE" />\n'
+                   '  <config:android permission="android.permission.READ_EXTERNAL_STORAGE" />\n'
+                   '  <config:android permission="android.permission.WRITE_EXTERNAL_STORAGE" />\n')
+          s = s.replace('</project>', perms + '</project>')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('PERMS=', 'MANAGE_EXTERNAL_STORAGE' in s)
+          PY
 
       - name: Generate release keystore + inject certificate (avoid debuggable APK)
         run: |
@@ -203,8 +229,8 @@ jobs:
         continue-on-error: true
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: android-103
-          name: android-103
+          tag_name: android-103-root
+          name: android-103-root
           files: |
             *.apk
             build_tail.txt
