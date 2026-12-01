@@ -123,6 +123,12 @@ jobs:
           echo "--- last 40 build lines ---"
           tail -40 /tmp/build.log 2>/dev/null || true
 
+      - name: Collect log tail
+        if: always()
+        run: |
+          { echo "=== env ==="; cat /tmp/env.txt 2>/dev/null; echo "=== build tail ==="; tail -c 100000 /tmp/build.log 2>/dev/null; } > build_tail.txt
+          wc -c build_tail.txt || true
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -131,3 +137,16 @@ jobs:
             *.apk
             engine/export/android/bin/**/*.apk
           if-no-files-found: warn
+
+      - name: Publish APK + log to release (android-103)
+        if: always()
+        continue-on-error: true
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: android-103
+          name: android-103
+          files: |
+            *.apk
+            build_tail.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
