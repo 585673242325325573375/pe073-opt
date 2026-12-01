@@ -77,6 +77,19 @@ jobs:
           haxelib git linc_luajit https://github.com/superpowers04/linc_luajit master
           haxelib install hxdiscord_rpc 1.2.4 --quiet
 
+      - name: Disable Discord RPC for android (its ndll is desktop-only -> dlopen undefined symbol)
+        run: |
+          cd engine
+          python3 - <<'PY'
+          p = 'Project.xml'
+          s = open(p, encoding='utf-8').read()
+          before = s
+          s = s.replace('<define name="DISCORD_ALLOWED" />', '<define name="DISCORD_ALLOWED" if="desktop" />')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('DISCORD_DESKTOP_ONLY=', s != before)
+          PY
+          grep -n "DISCORD_ALLOWED" Project.xml | head -3
+
       - name: Skip SScript setup mode
         run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> ~/settings.cocoa
 
