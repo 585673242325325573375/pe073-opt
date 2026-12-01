@@ -83,6 +83,10 @@ jobs:
           echo "PWD=$(pwd)" > /tmp/env.txt
           ls >> /tmp/env.txt 2>&1
           cd engine && echo "ENGINE_OK" >> /tmp/env.txt || echo "NO_ENGINE_DIR" >> /tmp/env.txt
+          export ANDROID_SDK=$ANDROID_HOME
+          export ANDROID_NDK_ROOT=$(ls -d $ANDROID_HOME/ndk/21.4.7075529 2>/dev/null || ls -d $ANDROID_HOME/ndk/* 2>/dev/null | tail -1)
+          echo "SDK=$ANDROID_SDK NDK=$ANDROID_NDK_ROOT" >> /tmp/env.txt
+          ls $ANDROID_HOME/ndk >> /tmp/env.txt 2>&1 || true
           haxelib run lime --version >> /tmp/env.txt 2>&1 || true
           haxelib run lime build android 2>&1 | tee /tmp/build.log || true
 
