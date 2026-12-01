@@ -73,17 +73,20 @@ jobs:
           ls $ANDROID_HOME/platforms || true
 
       - name: Build android
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
           cd engine
-          haxelib run lime build android -Dandroid 2>&1 | tail -80
+          set -o pipefail
+          haxelib run lime --version
+          haxelib run lime build android 2>&1 | tee /tmp/build.log
 
       - name: Locate APK
+        if: always()
         run: |
-          find engine/export -name "*.apk" -print
-          find engine/export -name "*.apk" -exec cp {} ./Psych073_android_debug.apk \; || true
-          ls -l *.apk || true
+          find engine/export -name "*.apk" -print 2>/dev/null || true
+          find engine/export -name "*.apk" -exec cp {} ./Psych073_android_debug.apk \; 2>/dev/null || true
+          ls -l *.apk 2>/dev/null || true
+          echo "--- last 40 build lines ---"
+          tail -40 /tmp/build.log 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
         if: always()
