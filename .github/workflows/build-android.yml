@@ -80,6 +80,21 @@ jobs:
       - name: Skip SScript setup mode
         run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> ~/settings.cocoa
 
+      - name: Generate release keystore + inject certificate (avoid debuggable APK)
+        run: |
+          keytool -genkeypair -v -keystore "$HOME/pe073.keystore" -alias pe073 -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass pe073pe073 -keypass pe073pe073 \
+            -dname "CN=PE073, OU=Mod, O=Mod, L=Shenzhen, ST=Guangdong, C=CN" > /tmp/keytool.log 2>&1 || cat /tmp/keytool.log
+          cd engine
+          python3 - <<'PY'
+          p = 'Project.xml'
+          s = open(p, encoding='utf-8').read()
+          cert = '  <certificate path="/home/runner/pe073.keystore" password="pe073pe073" alias="pe073" alias-password="pe073pe073" />\n'
+          s = s.replace('</project>', cert + '</project>')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('CERT_INJECTED=', cert.strip() in s)
+          PY
+
       - name: Gradle mirror for Maven Central (avoid 429 throttling)
         run: |
           mkdir -p ~/.gradle
@@ -150,7 +165,7 @@ jobs:
         if: always()
         run: |
           find engine/export -name "*.apk" -print 2>/dev/null || true
-          find engine/export -name "*.apk" -exec cp {} ./Psych073_android_debug.apk \; 2>/dev/null || true
+          find engine/export -name "*.apk" -exec cp {} ./Psych073_android_v103.apk \; 2>/dev/null || true
           ls -l *.apk 2>/dev/null || true
           echo "--- last 40 build lines ---"
           tail -40 /tmp/build.log 2>/dev/null || true
