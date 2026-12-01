@@ -74,10 +74,18 @@ jobs:
 
       - name: Build android
         run: |
-          cd engine
           set -o pipefail
-          haxelib run lime --version
-          haxelib run lime build android 2>&1 | tee /tmp/build.log
+          echo "PWD=$(pwd)" > /tmp/env.txt
+          ls >> /tmp/env.txt 2>&1
+          cd engine && echo "ENGINE_OK" >> /tmp/env.txt || echo "NO_ENGINE_DIR" >> /tmp/env.txt
+          haxelib run lime --version >> /tmp/env.txt 2>&1 || true
+          haxelib run lime build android 2>&1 | tee /tmp/build.log || true
+
+      - name: Report diagnostics
+        if: always()
+        run: |
+          echo "::error::$(cat /tmp/env.txt 2>/dev/null | tr '\n' ' ' | tail -c 1500)"
+          echo "::error::$(tail -c 1500 /tmp/build.log 2>/dev/null | tr '\n' ' ')"
 
       - name: Locate APK
         if: always()
