@@ -72,10 +72,20 @@ jobs:
 
       - name: Lime setup android
         run: |
-          export ANDROID_NDK_HOME=$(ls -d $ANDROID_HOME/ndk/21.4.7075529 2>/dev/null || ls -d $ANDROID_HOME/ndk/* | tail -1)
-          echo "NDK=$ANDROID_NDK_HOME"
-          haxelib run lime setup android || true
-          cat ~/.lime/config.xml 2>/dev/null || true
+          NDK=$(ls -d $ANDROID_HOME/ndk/21.4.7075529 2>/dev/null || ls -d $ANDROID_HOME/ndk/* | tail -1)
+          mkdir -p ~/.lime
+          cat > ~/.lime/config.xml <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <lime>
+          	<section name="android">
+          		<entry key="ANDROID_SDK" value="$ANDROID_HOME" />
+          		<entry key="ANDROID_NDK_ROOT" value="$NDK" />
+          		<entry key="JAVA_HOME" value="$JAVA_HOME" />
+          	</section>
+          </lime>
+          EOF
+          cat ~/.lime/config.xml
+          echo "::error::$(ls ~/haxelib/lime/*/android 2>/dev/null | head -5 | tr '\n' ' ')" 
 
       - name: Build android
         run: |
