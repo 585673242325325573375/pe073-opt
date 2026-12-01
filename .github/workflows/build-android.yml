@@ -80,6 +80,38 @@ jobs:
       - name: Skip SScript setup mode
         run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> ~/settings.cocoa
 
+      - name: Gradle mirror for Maven Central (avoid 429 throttling)
+        run: |
+          mkdir -p ~/.gradle
+          python3 - <<'PY'
+          init = r'''
+          def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def fixRepo = { repo ->
+              try {
+                  if (repo.hasProperty('url')) {
+                      def u = repo.url.toString()
+                      if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org')) {
+                          repo.url = MIRROR
+                      }
+                  }
+              } catch (Throwable ignored) {}
+          }
+          allprojects { p ->
+              p.buildscript.repositories.all(fixRepo)
+              p.repositories.all(fixRepo)
+          }
+          settingsEvaluated { s ->
+              try {
+                  s.pluginManagement.repositories.all(fixRepo)
+                  s.dependencyResolutionManagement.repositories.all(fixRepo)
+              } catch (Throwable ignored) {}
+          }
+          '''
+          open('/home/runner/.gradle/init.gradle', 'w').write(init)
+          print(init)
+          PY
+          echo "GRADLE_INIT_OK"
+
       - name: Install NDK r21e and accept licenses
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
