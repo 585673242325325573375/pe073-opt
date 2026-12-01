@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..1ea9853 100644
+index 9c5903c..528aec3 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -6,6 +6,10 @@ import backend.WeekData;
@@ -396,7 +396,7 @@ index 9c5903c..1ea9853 100644
 +	 * - 数据来源就是 note 循环里已经记好的位掩码，零额外遍历
 +	 * - 频率上限 = 帧率：一帧里无论多少条 lane 命中，每侧只切一次，
 +	 *   所以切换次数永远不会超过 NPS 上限（NPS > FPS 时饱和在 FPS）
-+	 * - lane 没变时 playAnim 会自己 early-return，等于零成本
++	 * - 同一条轨连续命中：等当前 sing 播完再重播，不会每帧从第 0 帧重启
 +	 * - 我方靠 playerDance() 回 idle；对手由 Character.update 自己 holdTimer 到期回 idle
 +	 */
 +	private function spCharSing():Void
