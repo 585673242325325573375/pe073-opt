@@ -1,5 +1,5 @@
 diff --git a/source/options/BaseOptionsMenu.hx b/source/options/BaseOptionsMenu.hx
-index 6a0e739..8756633 100644
+index 6a0e739..1f4b78d 100644
 --- a/source/options/BaseOptionsMenu.hx
 +++ b/source/options/BaseOptionsMenu.hx
 @@ -1,5 +1,7 @@
@@ -19,3 +19,11 @@ index 6a0e739..8756633 100644
  		titleText.setScale(0.6);
  		titleText.alpha = 0.4;
  		add(titleText);
+@@ -69,6 +71,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 		descText.borderSize = 2.4;
+ 		add(descText);
+ 
++		Alphabet.zhBlackText = true; //设置子菜单里中文用黑字并下移，主菜单不受影响
+ 		for (i in 0...optionsArray.length)
+ 		{
+ 			var optionText:Alphabet = new Alphabet(290, 260, optionsArray[i].name, false);
