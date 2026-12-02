@@ -79,6 +79,20 @@ class Lang
 			case 'opt_combo_opp_desc':
 				en ? 'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.'
 				   : '开（仅自动播放生效）：连击数 = 自己物量 + 对方物量，对手侧只弹连击数字、不弹评级图标。关：原版口径（连击只算自己的音符）。手打永远不受影响。';
+			case 'gs_title':             en ? 'Gameplay Settings' : '游戏设置';
+			case 'gs_perfect_window':    en ? 'Perfect Hit Window' : 'Perfect 判定窗口';
+			case 'gs_perfect_window_desc':
+				en ? 'Changes the amount of time you have for hitting a "Perfect" in milliseconds. Keep it below Sick or Sick becomes unreachable.'
+				   : '以毫秒为单位调整 Perfect 判定的时间窗口。必须小于 Sick 窗口，否则 Sick 打不出来。';
+			case 'gs_rating_popup':      en ? 'Rating Popup' : '判定弹图';
+			case 'gs_rating_popup_desc': en ? 'Toggle the rating popup ("PERFECT" etc). On = show, Off = hide.' : '判定评级弹图开关。开 = 显示，关 = 隐藏。';
+			case 'gs_combo_text':        en ? 'Combo Text' : '连击文字';
+			case 'gs_combo_text_desc':   en ? 'Toggle the combo art and the combo number. On = show, Off = hide.' : '连击美术字与连击数字开关。开 = 显示，关 = 隐藏。';
+			case 'gs_all_notes':         en ? 'All Notes' : '全部音符';
+			case 'gs_all_notes_desc':    en ? 'Toggle drawing all notes (arrows). On = show, Off = hide everything.' : '所有音符（箭头）的绘制开关。开 = 显示，关 = 全部隐藏。';
+			case 'cn_hint':              en ? 'Enter = confirm    Esc / Back = cancel' : 'Enter 确认   Esc / 返回 取消';
+			case 'cn_save_title':        en ? 'Save as new profile (current: ' : '保存为新档案（当前 ';
+			case 'cn_rename_title':      en ? 'Rename profile ' : '重命名档案 ';
 			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
 			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
 			default: key;

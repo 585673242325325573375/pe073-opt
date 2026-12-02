@@ -1,13 +1,29 @@
 diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
-index 4cb62d6..46ca423 100644
+index 4cb62d6..7e5328b 100644
 --- a/source/options/GameplaySettingsSubState.hx
 +++ b/source/options/GameplaySettingsSubState.hx
-@@ -67,14 +67,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -1,11 +1,13 @@
+ package options;
+ 
++import backend.Lang;
++
+ class GameplaySettingsSubState extends BaseOptionsMenu
+ {
+ 	public function new()
+ 	{
+-		title = 'Gameplay Settings';
+-		rpcTitle = 'Gameplay Settings Menu'; //for Discord Rich Presence
++		title = Lang.t('gs_title');
++		rpcTitle = Lang.t('gs_title'); //for Discord Rich Presence
+ 
+ 		//I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
+ 		var option:Option = new Option('Downscroll', //Name
+@@ -67,14 +69,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  		option.maxValue = 30;
  		addOption(option);
  
-+		var option:Option = new Option('Perfect Hit Window',
-+			'Changes the amount of time you have\nfor hitting a "Perfect" in milliseconds.\nKeep it below Sick or Sick becomes unreachable.',
++		var option:Option = new Option(Lang.t('gs_perfect_window'),
++			Lang.t('gs_perfect_window_desc'),
 +			'perfectWindow',
 +			'int');
 +		option.displayFormat = '%vms';
@@ -29,7 +45,7 @@ index 4cb62d6..46ca423 100644
  		addOption(option);
  
  		var option:Option = new Option('Good Hit Window',
-@@ -82,9 +92,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -82,9 +94,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  			'goodWindow',
  			'int');
  		option.displayFormat = '%vms';
@@ -42,7 +58,7 @@ index 4cb62d6..46ca423 100644
  		addOption(option);
  
  		var option:Option = new Option('Bad Hit Window',
-@@ -92,9 +102,27 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -92,9 +104,27 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  			'badWindow',
  			'int');
  		option.displayFormat = '%vms';
@@ -54,20 +70,20 @@ index 4cb62d6..46ca423 100644
 +		option.maxValue = 180;
 +		addOption(option);
 +
-+		var option:Option = new Option('Rating Popup',
-+			'Toggle the rating popup ("PERFECT" etc).\nOn = show, Off = hide.',
++		var option:Option = new Option(Lang.t('gs_rating_popup'),
++			Lang.t('gs_rating_popup_desc'),
 +			'showRatingPopup',
 +			'bool');
 +		addOption(option);
 +
-+		var option:Option = new Option('Combo Text',
-+			'Toggle the combo art and the combo number.\nOn = show, Off = hide.',
++		var option:Option = new Option(Lang.t('gs_combo_text'),
++			Lang.t('gs_combo_text_desc'),
 +			'showComboText',
 +			'bool');
 +		addOption(option);
 +
-+		var option:Option = new Option('All Notes',
-+			'Toggle drawing all notes (arrows).\nOn = show, Off = hide everything.',
++		var option:Option = new Option(Lang.t('gs_all_notes'),
++			Lang.t('gs_all_notes_desc'),
 +			'showNotes',
 +			'bool');
  		addOption(option);

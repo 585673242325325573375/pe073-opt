@@ -7,6 +7,7 @@ import flixel.addons.ui.FlxUIInputText;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import flixel.input.keyboard.FlxKey;
+import backend.Lang;
 
 /**
  * 谱面缓存档案命名 / 重命名对话框（0.7.3 优化包）
@@ -37,7 +38,7 @@ class CacheNamingSubstate extends FlxSubState
 		add(input);
 
 		var hint:FlxText = new FlxText(box.x + 24, box.y + 132, 572,
-			'Enter 确认   Esc / 返回 取消', 16);
+			Lang.t('cn_hint'), 16);
 		hint.color = 0xFFAAAAAA;
 		add(hint);
 	}
