@@ -435,8 +435,8 @@ Separate Update/Draw mode. No threading issues." => "如果启用，移除 Updat
 允许游戏以最大速度运行更新逻辑。
 自动启用分离 Update/Draw 模式。无线程安全问题。",
 		"Left" => "左键",
-		"Down" => "减小音量",
-		"Up" => "增加音量",
+		"Down" => "下键",
+		"Up" => "上键",
 		"Right" => "右键",
 		"Reset" => "重置",
 		"Accept" => "确认",
