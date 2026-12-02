@@ -1,5 +1,5 @@
 diff --git a/source/backend/Song.hx b/source/backend/Song.hx
-index 74d2458..05e480a 100644
+index 74d2458..3e44e4d 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
 @@ -4,6 +4,7 @@ import haxe.Json;
@@ -10,7 +10,7 @@ index 74d2458..05e480a 100644
  
  typedef SwagSong =
  {
-@@ -92,6 +93,21 @@ class Song
+@@ -92,6 +93,60 @@ class Song
  
  	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
  	{
@@ -29,10 +29,49 @@ index 74d2458..05e480a 100644
 +			}
 +		}
 +
++		// ===== 大谱面：不建全谱 anon 树 =====
++		// Json.parse 会给每颗 note 建一个 anon object（150~200B），5000 万颗光树就 8GB+，
++		// 再加上整段文本，16G 机器直接 OOM —— 这就是「没有 hcc 就打不开高物量谱面」的真因。
++		// 这里直接把文本按分节切片、逐节转成 12B/颗 的定长表（等价于内存里的 hcc），再走懒实例化。
++		#if sys
++		if (jsonInput != 'events')
++		{
++			var bigPath:String = null;
++			#if MODS_ALLOWED
++			var mf:String = Paths.modsJson(Paths.formatToSongPath(folder) + '/' + Paths.formatToSongPath(jsonInput));
++			if (FileSystem.exists(mf)) bigPath = mf;
++			#end
++			if (bigPath == null)
++			{
++				var pf:String = Paths.json(Paths.formatToSongPath(folder) + '/' + Paths.formatToSongPath(jsonInput));
++				if (FileSystem.exists(pf)) bigPath = pf;
++			}
++			if (bigPath != null)
++			{
++				var fsz:Float = 0;
++				try fsz = FileSystem.stat(bigPath).size catch (e:Dynamic) {}
++				if (fsz > 8388608)
++				{
++					var bigRaw:String = File.getContent(bigPath);
++					var streamed:Dynamic = ChartCache.loadFromJsonString(cacheKey, bigRaw);
++					bigRaw = null;
++					if (streamed != null)
++					{
++						if (ClientPrefs.data.stageFromJson) StageData.loadDirectory(streamed);
++						ChartCache.stubJson = jsonInput;
++						ChartCache.stubFolder = (folder == null) ? '' : folder;
++						trace('[Song] big json (' + Std.int(fsz / 1048576) + 'MB) -> table');
++						return cast streamed;
++					}
++				}
++			}
++		}
++		#end
++
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -137,8 +153,24 @@ class Song
+@@ -137,8 +192,24 @@ class Song
  				daBpm = songData.bpm; */
  
  		var songJson:Dynamic = parseJSONshit(rawJson);

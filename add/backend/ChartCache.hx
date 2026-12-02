@@ -555,6 +555,418 @@ class ChartCache
 		#end
 	}
 
+	// ---------------------------------------------------------------- 大谱面直接吃 JSON（不建 anon 树）
+	// 为什么需要这条路径：Json.parse 会给每颗 note 建一个 anon object（150~200B/颗），
+	// 5000 万颗就是 8GB 以上的树，加上文本本身，16G 机器必 OOM —— 这就是「没有 hcc 就打不开高物量」的真正原因。
+	// 做法：不解析整棵树。按「分节对象」把 "notes" 数组切片，逐节 Json.parse（单节只有几百~几千颗），
+	// 转成 12B/颗的定长表后立刻丢掉该节的树。峰值 = 原始文本 + 单节树，而不是全谱树。
+
+	static var memTime:Vector<Int>;
+	static var memSus:Vector<Int>;
+	static var memPack:Vector<Int>;
+	static var memCap:Int = 0;
+	static var memN:Int = 0;
+	static var memTypeIdx:Map<String, Int> = null;
+
+	static function memGrow():Void
+	{
+		var nCap:Int = (memCap <= 0) ? 65536 : memCap * 2;
+		var t:Vector<Int> = new Vector<Int>(nCap);
+		var s:Vector<Int> = new Vector<Int>(nCap);
+		var p:Vector<Int> = new Vector<Int>(nCap);
+		if (memCap > 0)
+		{
+			for (i in 0...memN)
+			{
+				t[i] = memTime[i];
+				s[i] = memSus[i];
+				p[i] = memPack[i];
+			}
+		}
+		memTime = t;
+		memSus = s;
+		memPack = p;
+		memCap = nCap;
+	}
+
+	static function memPush(tv:Int, sv:Int, pv:Int):Void
+	{
+		if (memN >= memCap) memGrow();
+		memTime[memN] = tv;
+		memSus[memN] = sv;
+		memPack[memN] = pv;
+		memN++;
+	}
+
+	// 找到与 open 位置括号配对的闭合位置（跳过字符串内容与转义）
+	static function matchPair(raw:String, open:Int):Int
+	{
+		var depth:Int = 0;
+		var inStr:Bool = false;
+		var esc:Bool = false;
+		var i:Int = open;
+		var len:Int = raw.length;
+		while (i < len)
+		{
+			var c:Int = raw.charCodeAt(i);
+			if (inStr)
+			{
+				if (esc) esc = false;
+				else if (c == 92) esc = true;
+				else if (c == 34) inStr = false;
+			}
+			else
+			{
+				if (c == 34) inStr = true;
+				else if (c == 91 || c == 123) depth++;
+				else if (c == 93 || c == 125)
+				{
+					depth--;
+					if (depth == 0) return i;
+				}
+			}
+			i++;
+		}
+		return len - 1;
+	}
+
+	static function numBefore(raw:String, ky:String, limit:Int, def:Float):Float
+	{
+		var idx:Int = raw.indexOf(ky);
+		if (idx < 0 || idx > limit) return def;
+		var c:Int = raw.indexOf(':', idx);
+		if (c < 0 || c > limit) return def;
+		var i:Int = c + 1;
+		var len:Int = raw.length;
+		while (i < len && (raw.charCodeAt(i) == 32 || raw.charCodeAt(i) == 9 || raw.charCodeAt(i) == 10 || raw.charCodeAt(i) == 13)) i++;
+		var st:Int = i;
+		while (i < len)
+		{
+			var ch:Int = raw.charCodeAt(i);
+			if (ch == 44 || ch == 125 || ch == 93 || ch == 32 || ch == 10 || ch == 13 || ch == 9) break;
+			i++;
+		}
+		if (i <= st) return def;
+		var v:Float = Std.parseFloat(raw.substr(st, i - st));
+		if (Math.isNaN(v)) return def;
+		return v;
+	}
+
+	static function strBefore(raw:String, ky:String, limit:Int, def:String):String
+	{
+		var idx:Int = raw.indexOf(ky);
+		if (idx < 0 || idx > limit) return def;
+		return strAfter(raw, idx);
+	}
+
+	static function strAfter(raw:String, kyIdx:Int):String
+	{
+		var c:Int = raw.indexOf(':', kyIdx);
+		if (c < 0) return '';
+		var q:Int = raw.indexOf('"', c);
+		if (q < 0) return '';
+		var i:Int = q + 1;
+		var b = new StringBuf();
+		var len:Int = raw.length;
+		while (i < len)
+		{
+			var ch:Int = raw.charCodeAt(i);
+			if (ch == 92)
+			{
+				var nx:Int = (i + 1 < len) ? raw.charCodeAt(i + 1) : 0;
+				if (nx == 110) b.add('\n');
+				else if (nx == 116) b.add('\t');
+				else if (nx == 114) b.add('\r');
+				else b.add(String.fromCharCode(nx));
+				i += 2;
+				continue;
+			}
+			if (ch == 34) break;
+			b.add(String.fromCharCode(ch));
+			i++;
+		}
+		return b.toString();
+	}
+
+	static function boolBefore(raw:String, ky:String, limit:Int, def:Bool):Bool
+	{
+		var idx:Int = raw.indexOf(ky);
+		if (idx < 0 || idx > limit) return def;
+		var c:Int = raw.indexOf(':', idx);
+		if (c < 0) return def;
+		var t:Int = raw.indexOf('true', c);
+		var f:Int = raw.indexOf('false', c);
+		if (t >= 0 && (f < 0 || t < f)) return true;
+		if (f >= 0) return false;
+		return def;
+	}
+
+	static function memApplySection(sec:Dynamic, secIdx:Int):Void
+	{
+		var startTime:Float = (sec.startTime == null) ? 0 : sec.startTime;
+		var lis:Int = (sec.lengthInSteps == null) ? 16 : Std.int(sec.lengthInSteps);
+		var bpmV:Float = (sec.bpm == null) ? 0 : sec.bpm;
+		var mustHit:Bool = (sec.mustHitSection == true);
+		var gfSec:Bool = (sec.gfSection == true);
+		var changeBpm:Bool = (sec.changeBPM == true);
+		var altAn:Bool = (sec.altAnim == true);
+		sections.push({
+			startTime: startTime,
+			lengthInSteps: lis,
+			bpm: bpmV,
+			mustHitSection: mustHit,
+			changeBPM: changeBpm,
+			altAnim: altAn,
+			gfSection: gfSec,
+			typeOfSection: (sec.typeOfSection == null) ? 0 : Std.int(sec.typeOfSection)
+		});
+
+		var sn:Array<Dynamic> = sec.sectionNotes;
+		if (sn == null) return;
+		var sBit:Int = ((secIdx > 1023 ? 1023 : secIdx) & 1023) << 15;
+
+		// 字段顺序自检：与 saveFrom 完全一致，防止 [time, 长条, lane] 这种反序谱被压成「只有左箭头」
+		var swapFields:Bool = false;
+		if (sn.length >= 8)
+		{
+			var allZero1:Bool = true;
+			var mask2:Int = 0;
+			for (n in sn)
+			{
+				if (Std.int(n[1]) != 0) allZero1 = false;
+				var v2:Int = Std.int(n[2] == null ? 0 : n[2]);
+				if (v2 >= 0 && v2 <= 7) mask2 |= 1 << (v2 & 3);
+			}
+			var bits2:Int = 0;
+			if ((mask2 & 1) != 0) bits2++;
+			if ((mask2 & 2) != 0) bits2++;
+			if ((mask2 & 4) != 0) bits2++;
+			if ((mask2 & 8) != 0) bits2++;
+			swapFields = allZero1 && bits2 >= 3;
+		}
+
+		for (n in sn)
+		{
+			var d:Int = Std.int(swapFields ? n[2] : n[1]);
+			if (d < 0) continue; // 旧式事件行，不进 note 表
+			var noteData:Int = d % 4;
+			if (noteData < 0) noteData += 4;
+			var mustPress:Bool = mustHit;
+			if (d > 3) mustPress = !mustHit;
+			var gfNote:Bool = gfSec && d < 4;
+
+			var rawT:Dynamic = n[3];
+			var tName:String = Std.isOfType(rawT, String) ? rawT : oldNoteTypeList[Std.int(rawT)];
+			if (tName == null) tName = '';
+			var ti:Int = 0;
+			if (memTypeIdx.exists(tName)) ti = memTypeIdx.get(tName);
+			else
+			{
+				ti = types.length;
+				memTypeIdx.set(tName, ti);
+				types.push(tName);
+			}
+
+			var susRaw:Dynamic = swapFields ? n[1] : n[2];
+			var tF:Float = n[0];
+			var tms:Int = Math.floor(tF);
+			var subMs:Int = Math.round((tF - tms) * 128);
+			if (subMs < 0) subMs = 0;
+			if (subMs > 127) subMs = 127;
+
+			memPush(tms, Std.int(susRaw == null ? 0 : susRaw),
+				(noteData & 7) | ((ti & 1023) << 3) | (mustPress ? (1 << 13) : 0) | (gfNote ? (1 << 14) : 0) | sBit | (subMs << 25));
+		}
+	}
+
+	/**
+	 * 直接吃整段谱面 JSON 文本，产出与 hcc 完全同构的内存表，并返回 stub SwagSong。
+	 * 失败返回 null（调用方回落到原版 Json.parse）。
+	 */
+	public static function loadFromJsonString(k:String, raw:String):Dynamic
+	{
+		try
+		{
+			var nk:Int = raw.indexOf('"notes"');
+			if (nk < 0) return null;
+			var arrStart:Int = raw.indexOf('[', nk);
+			if (arrStart < 0) return null;
+
+			key = k;
+			label = 'stream';
+			types = [];
+			memTypeIdx = new Map<String, Int>();
+			sections = [];
+			sectionSteps = [];
+			sectionCount = 0;
+			memN = 0;
+			memCap = 0;
+			memTime = null;
+			memSus = null;
+			memPack = null;
+			memGrow();
+
+			// ---- meta：只扫 notes 之前，避免命中每节的 bpm ----
+			metaBpm = numBefore(raw, '"bpm"', nk, 150);
+			metaSpeed = numBefore(raw, '"speed"', nk, 1);
+			var s1:Int = raw.indexOf('"song"');
+			var s2:Int = (s1 >= 0) ? raw.indexOf('"song"', s1 + 6) : -1;
+			metaSong = (s2 >= 0 && s2 < nk) ? strAfter(raw, s2) : '';
+			metaPlayer1 = strBefore(raw, '"player1"', nk, 'bf');
+			metaPlayer2 = strBefore(raw, '"player2"', nk, 'dad');
+			metaGF = strBefore(raw, '"gfVersion"', nk, 'gf');
+			metaStage = strBefore(raw, '"stage"', nk, '');
+			metaVoices = boolBefore(raw, '"needsVoices"', nk, true);
+			metaRGB = boolBefore(raw, '"disableNoteRGB"', nk, false);
+			metaArrow = strBefore(raw, '"arrowSkin"', nk, '');
+			metaSplash = strBefore(raw, '"splashSkin"', nk, '');
+			metaGoChar = strBefore(raw, '"gameOverChar"', nk, '');
+			metaGoSound = strBefore(raw, '"gameOverSound"', nk, '');
+			metaGoLoop = strBefore(raw, '"gameOverLoop"', nk, '');
+			metaGoEnd = strBefore(raw, '"gameOverEnd"', nk, '');
+
+			// ---- events（一般很小，直接切片解析）----
+			events = [];
+			var ek:Int = raw.indexOf('"events"');
+			if (ek >= 0)
+			{
+				var eb:Int = raw.indexOf('[', ek);
+				if (eb >= 0)
+				{
+					var ee:Int = matchPair(raw, eb);
+					try
+					{
+						var ev:Dynamic = Json.parse(raw.substr(eb, ee - eb + 1));
+						if (ev != null) events = cast ev;
+					}
+					catch (e:Dynamic) {}
+				}
+			}
+
+			// ---- 逐节切片 ----
+			var i:Int = arrStart + 1;
+			var secIdx:Int = 0;
+			var len:Int = raw.length;
+			while (i < len)
+			{
+				var c:Int = raw.charCodeAt(i);
+				if (c == 32 || c == 9 || c == 10 || c == 13 || c == 44)
+				{
+					i++;
+					continue;
+				}
+				if (c == 93) break; // ']'
+				if (c != 123)
+				{
+					i++;
+					continue;
+				}
+				var e:Int = matchPair(raw, i);
+				var seg:String = raw.substr(i, e - i + 1);
+				try
+				{
+					var sec:Dynamic = Json.parse(seg);
+					if (sec != null) memApplySection(sec, secIdx);
+				}
+				catch (err:Dynamic)
+				{
+					trace('[ChartCache] section ' + secIdx + ' parse failed: ' + err);
+				}
+				secIdx++;
+				i = e + 1;
+			}
+
+			sectionCount = sections.length;
+			for (sec in sections)
+			{
+				var useBpm:Float = (sec.bpm > 0) ? sec.bpm : metaBpm;
+				sectionSteps.push(useBpm > 0 ? ((60 / useBpm) * 1000) / 4 : 0);
+			}
+
+			total = memN;
+			if (total <= 0)
+			{
+				active = false;
+				return null;
+			}
+
+			// 时间有序性：表按分节顺序写，不保证全局升序（与 saveFrom 同口径）
+			var disorder:Int = 0;
+			var prevT:Int = memTime[0];
+			var minT:Int = memTime[0];
+			var maxT:Int = memTime[0];
+			for (j in 1...total)
+			{
+				var tv:Int = memTime[j];
+				if (tv < prevT) disorder++;
+				prevT = tv;
+				if (tv < minT) minT = tv;
+				if (tv > maxT) maxT = tv;
+			}
+
+			if (disorder > 0)
+			{
+				var span:Int = maxT - minT + 1;
+				if (span <= 0 || span > 6000000)
+				{
+					// 时间跨度过大，计数排序会额外吃一大块内存：放弃这条路径，交回原版解析
+					active = false;
+					total = 0;
+					return null;
+				}
+				var cnt:Vector<Int> = new Vector<Int>(span);
+				for (j in 0...total) cnt[memTime[j] - minT]++;
+				var sum:Int = 0;
+				for (b in 0...span)
+				{
+					var c2:Int = cnt[b];
+					cnt[b] = sum;
+					sum += c2;
+				}
+				var order:Vector<Int> = new Vector<Int>(total);
+				for (j in 0...total)
+				{
+					var bb:Int = memTime[j] - minT;
+					order[cnt[bb]] = j;
+					cnt[bb]++;
+				}
+				var t2:Vector<Int> = new Vector<Int>(total);
+				var s2v:Vector<Int> = new Vector<Int>(total);
+				var p2:Vector<Int> = new Vector<Int>(total);
+				for (j in 0...total)
+				{
+					var src:Int = order[j];
+					t2[j] = memTime[src];
+					s2v[j] = memSus[src];
+					p2[j] = memPack[src];
+				}
+				memTime = t2;
+				memSus = s2v;
+				memPack = p2;
+			}
+
+			times = memTime;
+			susLens = memSus;
+			packs = memPack;
+			memTime = null;
+			memSus = null;
+			memPack = null;
+			memCap = 0;
+			cursor = 0;
+			active = true;
+
+			trace('[ChartCache] streamed json: ' + total + ' notes, ' + sectionCount + ' sections, types=' + types.length);
+			return buildSwag();
+		}
+		catch (e:Dynamic)
+		{
+			trace('[ChartCache] stream parse failed: ' + e);
+			active = false;
+			total = 0;
+			return null;
+		}
+	}
+
 	public static function stepFor(secIdx:Int):Float
 	{
 		if (sectionSteps != null && secIdx >= 0 && secIdx < sectionSteps.length && sectionSteps[secIdx] > 0)
