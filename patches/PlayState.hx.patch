@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..135dbc1 100644
+index 9c5903c..33c76c9 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,17 @@
@@ -157,13 +157,13 @@ index 9c5903c..135dbc1 100644
 -		if (ret == LuaUtils.Function_Stop)
 +		// 统一走原生 HUD 的同一串（hudLastTxt 由 updateNativeHUD 维护）
 +		if (hudLastTxt.length > 0) return hudLastTxt;
-+		return 'Score: ' + fmtBig(songScore) + ' | Combo: ' + combo;
++		return 'Score: ' + fmtBig(songScore) + Lang.hud('combo_cur') + combo;
 +	}
 +
 +	// ===== Native HUD =====
 +	private function createNativeHUD():Void
 +	{
-+		var labels:Array<String> = ['Total Notes Hit:', 'Max Combo:', 'Perfects:', 'Sicks:', 'Goods:', 'Bads:', 'Shits:', 'Miss:', 'NPS:', '', 'Opponent Notes Hit:', 'Opponent NPS:'];
++		var labels:Array<String> = [Lang.hud('hits'), Lang.hud('combo'), Lang.hud('perfect'), Lang.hud('sick'), Lang.hud('good'), Lang.hud('bad'), Lang.hud('shit'), Lang.hud('miss'), Lang.hud('nps'), '', Lang.hud('opp_hits'), Lang.hud('opp_nps')];
 +		hudTexts = [];
 +		for (i in 0...labels.length)
 +		{
@@ -247,26 +247,26 @@ index 9c5903c..135dbc1 100644
 +		{
 +			var pct:Float = notesPlayerTotal > 0 ? (songHits / notesPlayerTotal) * 100 : 0;
 +			var opct:Float = notesOppTotal > 0 ? (oppHits / notesOppTotal) * 100 : 0;
-+			setHudLine(0, 'Total Notes Hit: ' + songHits + '/' + notesPlayerTotal + ' (' + fmtPct(pct) + '%)');
-+			setHudLine(10, 'Opponent Notes Hit: ' + oppHits + '/' + notesOppTotal + ' (' + fmtPct(opct) + '%)');
++			setHudLine(0, Lang.hud('hits') + songHits + '/' + notesPlayerTotal + ' (' + fmtPct(pct) + '%)');
++			setHudLine(10, Lang.hud('opp_hits') + oppHits + '/' + notesOppTotal + ' (' + fmtPct(opct) + '%)');
 +		}
 +		else
 +		{
 +			var prog:Int = ChartCache.total > 0 ? Std.int(hudCountPtr / ChartCache.total * 100) : 0;
-+			setHudLine(0, 'Total Notes Hit: ' + songHits + '/counting ' + prog + '%');
-+			setHudLine(10, 'Opponent Notes Hit: ' + oppHits + '/counting ' + prog + '%');
++			setHudLine(0, Lang.hud('hits') + songHits + Lang.hud('counting') + prog + '%');
++			setHudLine(10, Lang.hud('opp_hits') + oppHits + Lang.hud('counting') + prog + '%');
 +		}
-+		setHudLine(1, 'Max Combo: ' + maxComboSeen);
-+		setHudLine(2, 'Perfects: ' + (cpuControlled ? combo : perfects));
-+		setHudLine(3, 'Sicks: ' + sicks);
-+		setHudLine(4, 'Goods: ' + goods);
-+		setHudLine(5, 'Bads: ' + bads);
-+		setHudLine(6, 'Shits: ' + shits);
-+		setHudLine(7, 'Misses: ' + songMisses);
++		setHudLine(1, Lang.hud('combo') + maxComboSeen);
++		setHudLine(2, Lang.hud('perfect') + (cpuControlled ? combo : perfects));
++		setHudLine(3, Lang.hud('sick') + sicks);
++		setHudLine(4, Lang.hud('good') + goods);
++		setHudLine(5, Lang.hud('bad') + bads);
++		setHudLine(6, Lang.hud('shit') + shits);
++		setHudLine(7, Lang.hud('miss') + songMisses);
 +		if (ClientPrefs.data.showNps)
 +		{
-+			setHudLine(8, 'NPS: ' + hudNps + '/' + hudNpsMax);
-+			setHudLine(11, 'Opponent NPS: ' + hudOppNps + '/' + hudOppNpsMax);
++			setHudLine(8, Lang.hud('nps') + hudNps + '/' + hudNpsMax);
++			setHudLine(11, Lang.hud('opp_nps') + hudOppNps + '/' + hudOppNpsMax);
 +		}
 +		else
 +		{
@@ -279,8 +279,8 @@ index 9c5903c..135dbc1 100644
 +		var txt:String;
 +		if (cpuControlled)
 +		{
-+			txt = 'Score: ' + fmtBig(songScore)
-+				+ ' | Combo: ' + combo
++			txt = Lang.hud('score') + fmtBig(songScore)
++				+ Lang.hud('combo_cur') + combo
 +				+ npsSeg
 +				+ ' | Notes: ' + oppHits + ' + ' + songHits + ' = ' + (songHits + oppHits);
 +		}
@@ -309,8 +309,8 @@ index 9c5903c..135dbc1 100644
 +				else if (songMisses <= 10) fc = 'SDCB';
 +				ratingTxt = letter + ' (' + fmtPct(acc) + '%) - ' + fc;
 +			}
-+			txt = 'Score: ' + fmtBig(songScore)
-+				+ ' | Combo: ' + combo
++			txt = Lang.hud('score') + fmtBig(songScore)
++				+ Lang.hud('combo_cur') + combo
 +				+ ' | Misses: ' + songMisses
 +				+ npsSeg
 +				+ ' | Rating: ' + ratingTxt;

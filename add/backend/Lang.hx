@@ -833,4 +833,28 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		var v:String = MAP.get(src);
 		return v == null ? src : v;
 	}
+
+	/** 游戏内 HUD 行文案（NPS 保持英文以免占位）。 */
+	public static function hud(key:String):String
+	{
+		var en:Bool = isEn();
+		return switch (key)
+		{
+			case 'hits':      en ? 'Total Notes Hit: ' : '已击中音符: ';
+			case 'opp_hits':  en ? 'Opponent Notes Hit: ' : '对手击中: ';
+			case 'combo':     en ? 'Max Combo: ' : '最大连击: ';
+			case 'perfect':   en ? 'Perfects: ' : '完美: ';
+			case 'sick':      en ? 'Sicks: ' : '很棒: ';
+			case 'good':      en ? 'Goods: ' : '很好: ';
+			case 'bad':       en ? 'Bads: ' : '不好: ';
+			case 'shit':      en ? 'Shits: ' : '很差: ';
+			case 'miss':      en ? 'Misses: ' : '失误: ';
+			case 'nps':       'NPS: ';
+			case 'opp_nps':   en ? 'Opponent NPS: ' : '对手 NPS: ';
+			case 'score':     en ? 'Score: ' : '得分: ';
+			case 'combo_cur': en ? ' | Combo: ' : ' | 连击: ';
+			case 'counting':  en ? '/counting ' : '/统计中 ';
+			default: key;
+		}
+	}
 }
