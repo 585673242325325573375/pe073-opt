@@ -1,0 +1,50 @@
+diff --git a/source/objects/Alphabet.hx b/source/objects/Alphabet.hx
+index 6ec9e58..b3b5a7a 100644
+--- a/source/objects/Alphabet.hx
++++ b/source/objects/Alphabet.hx
+@@ -13,6 +13,8 @@ class Alphabet extends FlxSpriteGroup
+ 
+ 	public var bold:Bool = false;
+ 	public var letters:Array<AlphaCharacter> = [];
++	/** 非拉丁字符（中文等）用 TTF 兜底绘制的文字块 */
++	public var zhLetters:Array<FlxText> = [];
+ 
+ 	public var isMenuItem:Bool = false;
+ 	public var targetY:Int = 0;
+@@ -103,6 +105,15 @@ class Alphabet extends FlxSpriteGroup
+ 			}
+ 		}
+ 		letters = [];
++		for (zt in zhLetters)
++		{
++			if (zt != null)
++			{
++				remove(zt);
++				zt.destroy();
++			}
++		}
++		zhLetters = [];
+ 		rows = 0;
+ 	}
+ 
+@@ -232,6 +243,20 @@ class Alphabet extends FlxSpriteGroup
+ 					add(letter);
+ 					letters.push(letter);
+ 				}
++				else if (!spaceChar)
++				{
++					// 中文等非字母字符：位图字母表里没有字形，改用带 CJK 的 TTF 直接绘制
++					var zt:FlxText = new FlxText(xPos, rows * Y_PER_ROW * scale.y, 0, character, 44);
++					zt.setFormat(Paths.font('vcr.ttf'), 44, FlxColor.WHITE);
++					zt.scale.x = scaleX;
++					zt.scale.y = scaleY;
++					zt.updateHitbox();
++					add(zt);
++					zhLetters.push(zt);
++					xPos += zt.width + 4 * scaleX;
++					rowData[rows] = xPos;
++					consecutiveSpaces = 0;
++				}
+ 			}
+ 			else
+ 			{

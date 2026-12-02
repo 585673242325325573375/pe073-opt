@@ -1,0 +1,23 @@
+diff --git a/source/options/Option.hx b/source/options/Option.hx
+index 2f7038f..7ddbab9 100644
+--- a/source/options/Option.hx
++++ b/source/options/Option.hx
+@@ -1,5 +1,7 @@
+ package options;
+ 
++import backend.Lang;
++
+ typedef Keybind = {
+ 	keyboard:String,
+ 	gamepad:String
+@@ -35,8 +37,8 @@ class Option
+ 
+ 	public function new(name:String, description:String = '', variable:String, type:String = 'bool', ?options:Array<String> = null)
+ 	{
+-		this.name = name;
+-		this.description = description;
++		this.name = Lang.tr(name);
++		this.description = Lang.tr(description);
+ 		this.variable = variable;
+ 		this.type = type;
+ 		this.options = options;

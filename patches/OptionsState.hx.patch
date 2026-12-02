@@ -1,6 +1,12 @@
+diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
+index 454c1ed..d737628 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
-@@ -5,7 +5,7 @@
+@@ -2,10 +2,11 @@ package options;
+ 
+ import states.MainMenuState;
+ import backend.StageData;
++import backend.Lang;
  
  class OptionsState extends MusicBeatState
  {
@@ -9,7 +15,7 @@
  	private var grpOptions:FlxTypedGroup<Alphabet>;
  	private static var curSelected:Int = 0;
  	public static var menuBG:FlxSprite;
-@@ -23,6 +23,8 @@
+@@ -23,6 +24,8 @@ class OptionsState extends MusicBeatState
  				openSubState(new options.VisualsUISubState());
  			case 'Gameplay':
  				openSubState(new options.GameplaySettingsSubState());
@@ -18,3 +24,12 @@
  			case 'Adjust Delay and Combo':
  				MusicBeatState.switchState(new options.NoteOffsetState());
  		}
+@@ -49,7 +52,7 @@ class OptionsState extends MusicBeatState
+ 
+ 		for (i in 0...options.length)
+ 		{
+-			var optionText:Alphabet = new Alphabet(0, 0, options[i], true);
++			var optionText:Alphabet = new Alphabet(0, 0, Lang.tr(options[i]), true);
+ 			optionText.screenCenter();
+ 			optionText.y += (100 * (i - (options.length / 2))) + 50;
+ 			grpOptions.add(optionText);

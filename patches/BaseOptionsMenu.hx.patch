@@ -1,0 +1,21 @@
+diff --git a/source/options/BaseOptionsMenu.hx b/source/options/BaseOptionsMenu.hx
+index 6a0e739..8756633 100644
+--- a/source/options/BaseOptionsMenu.hx
++++ b/source/options/BaseOptionsMenu.hx
+@@ -1,5 +1,7 @@
+ package options;
+ 
++import backend.Lang;
++
+ import flixel.input.keyboard.FlxKey;
+ import flixel.input.gamepad.FlxGamepad;
+ import flixel.input.gamepad.FlxGamepadInputID;
+@@ -58,7 +60,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 		descBox.alpha = 0.6;
+ 		add(descBox);
+ 
+-		var titleText:Alphabet = new Alphabet(75, 45, title, true);
++		var titleText:Alphabet = new Alphabet(75, 45, Lang.tr(title), true);
+ 		titleText.setScale(0.6);
+ 		titleText.alpha = 0.4;
+ 		add(titleText);
