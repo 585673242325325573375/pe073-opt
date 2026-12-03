@@ -1,5 +1,5 @@
 diff --git a/source/objects/Alphabet.hx b/source/objects/Alphabet.hx
-index 6ec9e58..d35b40c 100644
+index 6ec9e58..6bd6d82 100644
 --- a/source/objects/Alphabet.hx
 +++ b/source/objects/Alphabet.hx
 @@ -13,6 +13,10 @@ class Alphabet extends FlxSpriteGroup
@@ -47,8 +47,8 @@ index 6ec9e58..d35b40c 100644
 +					zt.scale.x = scaleX;
 +					zt.scale.y = scaleY;
 +					zt.updateHitbox();
-+					// 与英文/数字所在行垂直居中，避免高低不齐
-+					zt.y += (Y_PER_ROW * scale.y - zt.height) * 0.5 + 12 * scale.y;
++					// 只有设置子菜单里的黑字才下移对齐；主菜单保持原厂位置
++					if (zhBlackText) zt.y += (Y_PER_ROW * scale.y - zt.height) * 0.5 + 10 * scale.y;
 +					add(zt);
 +					zhLetters.push(zt);
 +					var gw:Float = zt.textField != null ? zt.textField.textWidth : zt.width;
