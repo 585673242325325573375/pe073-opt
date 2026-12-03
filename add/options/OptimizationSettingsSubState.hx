@@ -29,7 +29,7 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option(Lang.t('opt_note_limit'), Lang.t('opt_note_limit_desc'), 'noteLimit', 'float');
-		option.displayFormat = '%v 颗';
+		option.displayFormat = Lang.isEn() ? '%v' : '%v 颗';
 		option.scrollSpeed = 400.0;
 		option.minValue = 0.0;
 		option.maxValue = 6000.0;

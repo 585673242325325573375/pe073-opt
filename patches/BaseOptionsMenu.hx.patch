@@ -1,5 +1,5 @@
 diff --git a/source/options/BaseOptionsMenu.hx b/source/options/BaseOptionsMenu.hx
-index 6a0e739..1f4b78d 100644
+index 6a0e739..2c3e6e3 100644
 --- a/source/options/BaseOptionsMenu.hx
 +++ b/source/options/BaseOptionsMenu.hx
 @@ -1,5 +1,7 @@
@@ -27,3 +27,46 @@ index 6a0e739..1f4b78d 100644
  		for (i in 0...optionsArray.length)
  		{
  			var optionText:Alphabet = new Alphabet(290, 260, optionsArray[i].name, false);
+@@ -112,6 +115,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 	}
+ 
+ 	var nextAccept:Int = 5;
++	/** 语言项被改过：按回车即整页重建，立即切换到新语言，无需重启进程 */
++	var langDirty:Bool = false;
+ 	var holdTime:Float = 0;
+ 	var holdValue:Float = 0;
+ 
+@@ -130,6 +135,15 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 			return;
+ 		}
+ 
++		// 语言改过之后按一次回车：存盘 + 重建当前设置界面，立刻变成新语言
++		if(langDirty && controls.ACCEPT)
++		{
++			langDirty = false;
++			ClientPrefs.saveSettings();
++			FlxG.resetState();
++			return;
++		}
++
+ 		if (controls.UI_UP_P)
+ 		{
+ 			changeSelection(-1);
+@@ -213,7 +227,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 									}
+ 
+ 								case 'string':
+-									var num:Int = curOption.curOption; //lol
++									var oldLang:String = ClientPrefs.data.lang; //lol
++									var num:Int = curOption.curOption;
+ 									if(controls.UI_LEFT_P) --num;
+ 									else num++;
+ 
+@@ -224,6 +239,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 
+ 									curOption.curOption = num;
+ 									curOption.setValue(curOption.options[num]); //lol
++									if(ClientPrefs.data.lang != oldLang) langDirty = true;
+ 									//trace(curOption.options[num]);
+ 							}
+ 							updateTextFrom(curOption);
