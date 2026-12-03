@@ -1,5 +1,5 @@
 diff --git a/source/objects/Alphabet.hx b/source/objects/Alphabet.hx
-index 6ec9e58..02c9fe6 100644
+index 6ec9e58..d444870 100644
 --- a/source/objects/Alphabet.hx
 +++ b/source/objects/Alphabet.hx
 @@ -13,6 +13,10 @@ class Alphabet extends FlxSpriteGroup
@@ -29,14 +29,14 @@ index 6ec9e58..02c9fe6 100644
  		rows = 0;
  	}
  
-@@ -232,6 +245,27 @@ class Alphabet extends FlxSpriteGroup
+@@ -232,6 +245,29 @@ class Alphabet extends FlxSpriteGroup
  					add(letter);
  					letters.push(letter);
  				}
 +				else if (!spaceChar)
 +				{
 +					// 中文等非字母字符：位图字母表里没有字形，改用带 CJK 的 TTF 直接绘制
-+					var zt:FlxText = new FlxText(xPos, rows * Y_PER_ROW * scale.y + (zhBlackText ? 14 * scale.y : 0), 0, character, 44);
++					var zt:FlxText = new FlxText(xPos, rows * Y_PER_ROW * scale.y, 0, character, 44);
 +					zt.setFormat(Paths.font('vcr.ttf'), 44);
 +					zt.color = zhBlackText ? FlxColor.BLACK : FlxColor.WHITE;
 +					if (!zhBlackText)
@@ -47,6 +47,8 @@ index 6ec9e58..02c9fe6 100644
 +					zt.scale.x = scaleX;
 +					zt.scale.y = scaleY;
 +					zt.updateHitbox();
++					// 与英文/数字所在行垂直居中，避免高低不齐
++					zt.y += (Y_PER_ROW * scale.y - zt.height) * 0.5;
 +					add(zt);
 +					zhLetters.push(zt);
 +					var gw:Float = zt.textField != null ? zt.textField.textWidth : zt.width;
