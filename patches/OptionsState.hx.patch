@@ -1,5 +1,5 @@
 diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
-index 454c1ed..7032cbb 100644
+index 454c1ed..e83a26e 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
 @@ -2,10 +2,11 @@ package options;
@@ -24,11 +24,12 @@ index 454c1ed..7032cbb 100644
  			case 'Adjust Delay and Combo':
  				MusicBeatState.switchState(new options.NoteOffsetState());
  		}
-@@ -44,12 +47,13 @@ class OptionsState extends MusicBeatState
+@@ -44,12 +47,14 @@ class OptionsState extends MusicBeatState
  		bg.screenCenter();
  		add(bg);
  
 +		Alphabet.zhBlackText = false; //主界面保持白字
++		Alphabet.zhFontAll = true;    //中文语言下英文/数字也用中文 TTF，与中文统一字体
  		grpOptions = new FlxTypedGroup<Alphabet>();
  		add(grpOptions);
  
@@ -39,3 +40,11 @@ index 454c1ed..7032cbb 100644
  			optionText.screenCenter();
  			optionText.y += (100 * (i - (options.length / 2))) + 50;
  			grpOptions.add(optionText);
+@@ -124,6 +129,7 @@ class OptionsState extends MusicBeatState
+ 
+ 	override function destroy()
+ 	{
++		Alphabet.zhFontAll = false; //离开设置界面后恢复原位图字体
+ 		ClientPrefs.loadPrefs();
+ 		super.destroy();
+ 	}

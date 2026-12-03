@@ -15,6 +15,7 @@ class Lang
 		"Graphics" => "图像设置",
 		"Visuals and UI" => "视觉效果与界面",
 		"Gameplay" => "游玩设置",
+		"Optimizations" => "优化设置",
 		"Extra Setting" => "额外设置",
 		"Backup & Restore" => "备份与恢复",
 		"Hitsound" => "击打音效",
