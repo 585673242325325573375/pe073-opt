@@ -849,12 +849,13 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'bad':       en ? 'Bads: ' : '不好: ';
 			case 'shit':      en ? 'Shits: ' : '很差: ';
 			case 'miss':      en ? 'Misses: ' : '失误: ';
-			case 'nps':       'NPS: ';
-			case 'opp_nps':   en ? 'Opponent NPS: ' : '对手 NPS: ';
+			case 'nps':       en ? 'NPS: ' : '每秒按键: ';
+			case 'opp_nps':   en ? 'Opponent NPS: ' : '对手每秒按键: ';
 			case 'score':     en ? 'Score: ' : '得分: ';
 			case 'combo_cur': en ? ' | Combo: ' : ' | 连击: ';
 			case 'counting':  en ? '/counting ' : '/统计中 ';
-			case 'notes':     en ? ' | Notes: ' : ' | 音符: ';
+			case 'nps_seg':   en ? ' | NPS: ' : ' | 每秒按键: ';
+			case 'notes':     en ? ' | Notes: ' : ' | 音符总和: ';
 			case 'miss_cur':  en ? ' | Misses: ' : ' | 失误: ';
 			case 'rating':    en ? ' | Rating: ' : ' | 评级: ';
 			case 'clear':     en ? 'Clear' : '通关';
