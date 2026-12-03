@@ -854,6 +854,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'score':     en ? 'Score: ' : '得分: ';
 			case 'combo_cur': en ? ' | Combo: ' : ' | 连击: ';
 			case 'counting':  en ? '/counting ' : '/统计中 ';
+			case 'notes':     en ? ' | Notes: ' : ' | 音符: ';
+			case 'miss_cur':  en ? ' | Misses: ' : ' | 失误: ';
+			case 'rating':    en ? ' | Rating: ' : ' | 评级: ';
+			case 'clear':     en ? 'Clear' : '通关';
 			default: key;
 		}
 	}

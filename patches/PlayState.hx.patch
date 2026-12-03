@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..33c76c9 100644
+index 9c5903c..85fc538 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,17 @@
@@ -282,7 +282,7 @@ index 9c5903c..33c76c9 100644
 +			txt = Lang.hud('score') + fmtBig(songScore)
 +				+ Lang.hud('combo_cur') + combo
 +				+ npsSeg
-+				+ ' | Notes: ' + oppHits + ' + ' + songHits + ' = ' + (songHits + oppHits);
++				+ Lang.hud('notes') + oppHits + ' + ' + songHits + ' = ' + (songHits + oppHits);
 +		}
 +		else
 +		{
@@ -301,7 +301,7 @@ index 9c5903c..33c76c9 100644
 +				else if (acc >= 80) letter = 'B';
 +				else if (acc >= 70) letter = 'C';
 +				else if (acc >= 60) letter = 'D';
-+				var fc:String = 'Clear';
++				var fc:String = Lang.hud('clear');
 +				if (songMisses == 0 && bads == 0 && shits == 0 && goods == 0 && sicks == 0) fc = 'PP';
 +				else if (songMisses == 0 && bads == 0 && shits == 0 && goods == 0) fc = 'SFC';
 +				else if (songMisses == 0 && bads == 0 && shits == 0) fc = 'GFC';
@@ -311,9 +311,9 @@ index 9c5903c..33c76c9 100644
 +			}
 +			txt = Lang.hud('score') + fmtBig(songScore)
 +				+ Lang.hud('combo_cur') + combo
-+				+ ' | Misses: ' + songMisses
++				+ Lang.hud('miss_cur') + songMisses
 +				+ npsSeg
-+				+ ' | Rating: ' + ratingTxt;
++				+ Lang.hud('rating') + ratingTxt;
 +		}
 +
 +		if (txt != hudLastTxt)
