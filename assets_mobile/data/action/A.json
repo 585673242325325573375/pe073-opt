@@ -1,0 +1,14 @@
+{
+ "buttons": [
+  {
+   "name": "buttonA",
+   "graphic": "a",
+   "x": 1156,
+   "y": 596,
+   "color": "0xFF0000",
+   "ids": [
+    "A"
+   ]
+  }
+ ]
+}

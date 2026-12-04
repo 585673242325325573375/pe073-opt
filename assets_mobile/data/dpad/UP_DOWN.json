@@ -1,0 +1,24 @@
+{
+ "buttons": [
+  {
+   "name": "buttonUp",
+   "graphic": "up",
+   "x": 0,
+   "y": 472,
+   "color": "0xFF12FA05",
+   "ids": [
+    "UP"
+   ]
+  },
+  {
+   "name": "buttonDown",
+   "graphic": "down",
+   "x": 0,
+   "y": 596,
+   "color": "0xFF00FFFF",
+   "ids": [
+    "DOWN"
+   ]
+  }
+ ]
+}
