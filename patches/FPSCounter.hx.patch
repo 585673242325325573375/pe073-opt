@@ -1,3 +1,5 @@
+diff --git a/source/debug/FPSCounter.hx b/source/debug/FPSCounter.hx
+index 424b94c..e702077 100644
 --- a/source/debug/FPSCounter.hx
 +++ b/source/debug/FPSCounter.hx
 @@ -1,5 +1,7 @@
@@ -8,7 +10,7 @@
  import flixel.FlxG;
  import openfl.text.TextField;
  import openfl.text.TextFormat;
-@@ -63,6 +65,7 @@
+@@ -63,6 +65,7 @@ class FPSCounter extends TextField
  
  	public dynamic function updateText():Void { // so people can override it in hscript
  		text = 'FPS: ${currentFPS}'

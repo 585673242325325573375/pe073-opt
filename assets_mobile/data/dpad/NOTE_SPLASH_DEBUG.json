@@ -1,0 +1,84 @@
+{
+ "buttons": [
+  {
+   "name": "buttonUp",
+   "graphic": "up",
+   "x": 0,
+   "y": 127,
+   "color": "0xFF12FA05",
+   "ids": [
+    "UP"
+   ]
+  },
+  {
+   "name": "buttonLeft",
+   "graphic": "left",
+   "x": 0,
+   "y": 2,
+   "color": "0xFFC24B99",
+   "ids": [
+    "LEFT"
+   ]
+  },
+  {
+   "name": "buttonRight",
+   "graphic": "right",
+   "x": 127,
+   "y": 2,
+   "color": "0xFFF9393F",
+   "ids": [
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "buttonDown",
+   "graphic": "down",
+   "x": 127,
+   "y": 127,
+   "color": "0xFF00FFFF",
+   "ids": [
+    "DOWN"
+   ]
+  },
+  {
+   "name": "buttonUp2",
+   "graphic": "up",
+   "x": 127,
+   "y": 395,
+   "color": "0xFF12FA05",
+   "ids": [
+    "UP2"
+   ]
+  },
+  {
+   "name": "buttonLeft2",
+   "graphic": "left",
+   "x": 0,
+   "y": 395,
+   "color": "0xFFC24B99",
+   "ids": [
+    "LEFT2"
+   ]
+  },
+  {
+   "name": "buttonRight2",
+   "graphic": "right",
+   "x": 1156,
+   "y": 395,
+   "color": "0xFFF9393F",
+   "ids": [
+    "RIGHT2"
+   ]
+  },
+  {
+   "name": "buttonDown2",
+   "graphic": "down",
+   "x": 1030,
+   "y": 395,
+   "color": "0xFF00FFFF",
+   "ids": [
+    "DOWN2"
+   ]
+  }
+ ]
+}

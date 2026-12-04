@@ -1,0 +1,102 @@
+diff --git a/source/backend/MusicBeatState.hx b/source/backend/MusicBeatState.hx
+index c5a0bd7..43e15be 100644
+--- a/source/backend/MusicBeatState.hx
++++ b/source/backend/MusicBeatState.hx
+@@ -4,9 +4,81 @@ import flixel.addons.ui.FlxUIState;
+ import flixel.addons.transition.FlxTransitionableState;
+ import flixel.FlxState;
+ import backend.PsychCamera;
++import flixel.FlxCamera;
++import flixel.util.FlxDestroyUtil;
++import mobile.controls.MobileHitbox;
++import mobile.controls.MobileVirtualPad;
+ 
+ class MusicBeatState extends FlxUIState
+ {
++	public static var instance:MusicBeatState;
++
++	public var hitbox:MobileHitbox;
++	public var virtualPad:MobileVirtualPad;
++
++	public var virtualPadCam:FlxCamera;
++	public var hitboxCam:FlxCamera;
++
++	public function addVirtualPad(DPad:String, Action:String)
++	{
++		virtualPad = new MobileVirtualPad(DPad, Action);
++		add(virtualPad);
++	}
++
++	public function addVirtualPadCamera(DefaultDrawTarget:Bool = false)
++	{
++		if (virtualPad != null)
++		{
++			virtualPadCam = new FlxCamera();
++			virtualPadCam.bgColor.alpha = 0;
++			FlxG.cameras.add(virtualPadCam, DefaultDrawTarget);
++			virtualPad.cameras = [virtualPadCam];
++		}
++	}
++
++	public function removeVirtualPad()
++	{
++		if (virtualPad != null)
++		{
++			remove(virtualPad);
++			virtualPad = FlxDestroyUtil.destroy(virtualPad);
++		}
++
++		if(virtualPadCam != null)
++		{
++			FlxG.cameras.remove(virtualPadCam);
++			virtualPadCam = FlxDestroyUtil.destroy(virtualPadCam);
++		}
++	}
++
++	public function addMobileControls(DefaultDrawTarget:Bool = false)
++	{
++		hitbox = new MobileHitbox();
++
++		hitboxCam = new FlxCamera();
++		hitboxCam.bgColor.alpha = 0;
++		FlxG.cameras.add(hitboxCam, DefaultDrawTarget);
++
++		hitbox.cameras = [hitboxCam];
++		hitbox.visible = false;
++		add(hitbox);
++	}
++
++	public function removeMobileControls()
++	{
++		if (hitbox != null)
++		{
++			remove(hitbox);
++			hitbox = FlxDestroyUtil.destroy(hitbox);
++		}
++
++		if(hitboxCam != null)
++		{
++			FlxG.cameras.remove(hitboxCam);
++			hitboxCam = FlxDestroyUtil.destroy(hitboxCam);
++		}
++	}
++
+ 	private var curSection:Int = 0;
+ 	private var stepsToDo:Int = 0;
+ 
+@@ -23,7 +95,15 @@ class MusicBeatState extends FlxUIState
+ 
+ 	var _psychCameraInitialized:Bool = false;
+ 
++	override function destroy()
++	{
++		super.destroy();
++		removeVirtualPad();
++		removeMobileControls();
++	}
++
+ 	override function create() {
++		instance = this;
+ 		var skip:Bool = FlxTransitionableState.skipNextTransOut;
+ 		#if MODS_ALLOWED Mods.updatedOnState = false; #end
+ 

@@ -1,5 +1,5 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..51911b4 100644
+index 3af5dae..594561b 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
 @@ -12,6 +12,24 @@ import states.TitleState;
@@ -37,7 +37,17 @@ index 3af5dae..51911b4 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -69,6 +90,7 @@ import states.TitleState;
+@@ -37,6 +58,9 @@ import states.TitleState;
+ 		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
+ 
+ 	public var ghostTapping:Bool = true;
++	// ===== 手机版移植：触屏相关 =====
++	public var invisibleHitbox:Bool = false;      // 隐形判定区
++	public var invisibleButtonPause:Bool = false; // 隐形暂停键
+ 	public var timeBarType:String = 'Time Left';
+ 	public var scoreZoom:Bool = true;
+ 	public var noReset:Bool = false;
+@@ -69,6 +93,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;

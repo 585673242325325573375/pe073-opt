@@ -1,0 +1,102 @@
+diff --git a/source/backend/MusicBeatSubstate.hx b/source/backend/MusicBeatSubstate.hx
+index e26117b..97a9813 100644
+--- a/source/backend/MusicBeatSubstate.hx
++++ b/source/backend/MusicBeatSubstate.hx
+@@ -1,6 +1,10 @@
+ package backend;
+ 
+ import flixel.FlxSubState;
++import flixel.FlxCamera;
++import flixel.util.FlxDestroyUtil;
++import mobile.controls.MobileHitbox;
++import mobile.controls.MobileVirtualPad;
+ 
+ class MusicBeatSubstate extends FlxSubState
+ {
+@@ -9,6 +13,72 @@ class MusicBeatSubstate extends FlxSubState
+ 		super();
+ 	}
+ 
++	public var hitbox:MobileHitbox;
++	public var virtualPad:MobileVirtualPad;
++
++	public var virtualPadCam:FlxCamera;
++	public var hitboxCam:FlxCamera;
++
++	public function addVirtualPad(DPad:String, Action:String)
++	{
++		virtualPad = new MobileVirtualPad(DPad, Action);
++		add(virtualPad);
++	}
++
++	public function addVirtualPadCamera(DefaultDrawTarget:Bool = false)
++	{
++		if (virtualPad != null)
++		{
++			virtualPadCam = new FlxCamera();
++			virtualPadCam.bgColor.alpha = 0;
++			FlxG.cameras.add(virtualPadCam, DefaultDrawTarget);
++			virtualPad.cameras = [virtualPadCam];
++		}
++	}
++
++	public function removeVirtualPad()
++	{
++		if (virtualPad != null)
++		{
++			remove(virtualPad);
++			virtualPad = FlxDestroyUtil.destroy(virtualPad);
++		}
++
++		if(virtualPadCam != null)
++		{
++			FlxG.cameras.remove(virtualPadCam);
++			virtualPadCam = FlxDestroyUtil.destroy(virtualPadCam);
++		}
++	}
++
++	public function addMobileControls(DefaultDrawTarget:Bool = false)
++	{
++		hitbox = new MobileHitbox();
++
++		hitboxCam = new FlxCamera();
++		hitboxCam.bgColor.alpha = 0;
++		FlxG.cameras.add(hitboxCam, DefaultDrawTarget);
++
++		hitbox.cameras = [hitboxCam];
++		hitbox.visible = false;
++		add(hitbox);
++	}
++
++	public function removeMobileControls()
++	{
++		if (hitbox != null)
++		{
++			remove(hitbox);
++			hitbox = FlxDestroyUtil.destroy(hitbox);
++		}
++
++		if(hitboxCam != null)
++		{
++			FlxG.cameras.remove(hitboxCam);
++			hitboxCam = FlxDestroyUtil.destroy(hitboxCam);
++		}
++	}
++
+ 	private var curSection:Int = 0;
+ 	private var stepsToDo:Int = 0;
+ 
+@@ -114,6 +184,13 @@ class MusicBeatSubstate extends FlxSubState
+ 	{
+ 		//yep, you guessed it, nothing again, dumbass
+ 	}
++
++	override function destroy()
++	{
++		super.destroy();
++		removeVirtualPad();
++		removeMobileControls();
++	}
+ 	
+ 	function getBeatsOnSection()
+ 	{

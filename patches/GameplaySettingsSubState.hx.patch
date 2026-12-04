@@ -1,5 +1,5 @@
 diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
-index 4cb62d6..7e5328b 100644
+index 4cb62d6..36b411a 100644
 --- a/source/options/GameplaySettingsSubState.hx
 +++ b/source/options/GameplaySettingsSubState.hx
 @@ -1,11 +1,13 @@
@@ -18,7 +18,27 @@ index 4cb62d6..7e5328b 100644
  
  		//I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
  		var option:Option = new Option('Downscroll', //Name
-@@ -67,14 +69,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -26,6 +28,19 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 			'bool');
+ 		addOption(option);
+ 
++		// ===== 手机版移植：触屏设置 =====
++		var option:Option = new Option(Lang.tr('Invisible Hitbox'),
++			Lang.tr('If checked, the hitbox will become invisible.'),
++			'invisibleHitbox',
++			'bool');
++		addOption(option);
++
++		var option:Option = new Option(Lang.tr('Invisible Pause Button'),
++			Lang.tr('If checked, the pause button will become invisible.'),
++			'invisibleButtonPause',
++			'bool');
++		addOption(option);
++
+ 		var option:Option = new Option('Ghost Tapping',
+ 			"If checked, you won't get misses from pressing keys\nwhile there are no notes able to be hit.",
+ 			'ghostTapping',
+@@ -67,14 +82,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  		option.maxValue = 30;
  		addOption(option);
  
@@ -45,7 +65,7 @@ index 4cb62d6..7e5328b 100644
  		addOption(option);
  
  		var option:Option = new Option('Good Hit Window',
-@@ -82,9 +94,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -82,9 +107,9 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  			'goodWindow',
  			'int');
  		option.displayFormat = '%vms';
@@ -58,7 +78,7 @@ index 4cb62d6..7e5328b 100644
  		addOption(option);
  
  		var option:Option = new Option('Bad Hit Window',
-@@ -92,9 +104,27 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -92,9 +117,27 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  			'badWindow',
  			'int');
  		option.displayFormat = '%vms';

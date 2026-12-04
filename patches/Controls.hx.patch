@@ -1,0 +1,130 @@
+diff --git a/source/backend/Controls.hx b/source/backend/Controls.hx
+index fb558a0..8b33f6e 100644
+--- a/source/backend/Controls.hx
++++ b/source/backend/Controls.hx
+@@ -4,6 +4,14 @@ import flixel.input.gamepad.FlxGamepadButton;
+ import flixel.input.gamepad.FlxGamepadInputID;
+ import flixel.input.gamepad.mappings.FlxGamepadMapping;
+ import flixel.input.keyboard.FlxKey;
++import mobile.backend.flixel.input.TouchInputID;
++import mobile.backend.MobileUtil;
++
++private enum abstract InputMode(Int) {
++	var PRESSED = 0;
++	var JUST_PRESSED = 1;
++	var JUST_RELEASED = 2;
++}
+ 
+ class Controls
+ {
+@@ -85,12 +93,13 @@ class Controls
+ 	//Gamepad & Keyboard stuff
+ 	public var keyboardBinds:Map<String, Array<FlxKey>>;
+ 	public var gamepadBinds:Map<String, Array<FlxGamepadInputID>>;
++	public var mobileBinds:Map<String, Array<TouchInputID>>;
+ 	public function justPressed(key:String)
+ 	{
+ 		var result:Bool = (FlxG.keys.anyJustPressed(keyboardBinds[key]) == true);
+ 		if(result) controllerMode = false;
+ 
+-		return result || _myGamepadJustPressed(gamepadBinds[key]) == true;
++		return result || _myGamepadJustPressed(gamepadBinds[key]) == true || hitboxJustPressed(mobileBinds[key]) == true || mobilePadJustPressed(mobileBinds[key]) == true;
+ 	}
+ 
+ 	public function pressed(key:String)
+@@ -98,7 +107,7 @@ class Controls
+ 		var result:Bool = (FlxG.keys.anyPressed(keyboardBinds[key]) == true);
+ 		if(result) controllerMode = false;
+ 
+-		return result || _myGamepadPressed(gamepadBinds[key]) == true;
++		return result || _myGamepadPressed(gamepadBinds[key]) == true || hitboxPressed(mobileBinds[key]) == true || mobilePadPressed(mobileBinds[key]) == true;
+ 	}
+ 
+ 	public function justReleased(key:String)
+@@ -106,7 +115,7 @@ class Controls
+ 		var result:Bool = (FlxG.keys.anyJustReleased(keyboardBinds[key]) == true);
+ 		if(result) controllerMode = false;
+ 
+-		return result || _myGamepadJustReleased(gamepadBinds[key]) == true;
++		return result || _myGamepadJustReleased(gamepadBinds[key]) == true || hitboxJustReleased(mobileBinds[key]) == true || mobilePadJustReleased(mobileBinds[key]) == true;
+ 	}
+ 
+ 	public var controllerMode:Bool = false;
+@@ -156,11 +165,76 @@ class Controls
+ 		return false;
+ 	}
+ 
++	
++	// ===== 手机版触屏输入（照搬自 Psych 0.7.3 Mobile）=====
++	private var _wasInSubstate:Bool = false;
++	private var _substateCloseTime:Float = 0;
++
++	private var activePad(get, never):Dynamic;
++	@:noCompletion private function get_activePad():Dynamic {
++		var sub = FlxG.state.subState;
++		if (sub != null && Std.isOfType(sub, MusicBeatSubstate)) {
++			var mbs:MusicBeatSubstate = cast sub;
++			if (mbs.virtualPad != null) return mbs.virtualPad;
++		}
++		return (MusicBeatState.instance != null) ? MusicBeatState.instance.virtualPad : null;
++	}
++
++	private var activeHitbox(get, never):Dynamic;
++	@:noCompletion private function get_activeHitbox():Dynamic {
++		var sub = FlxG.state.subState;
++		if (sub != null && Std.isOfType(sub, MusicBeatSubstate)) {
++			var mbs:MusicBeatSubstate = cast sub;
++			if (mbs.hitbox != null) return mbs.hitbox;
++		}
++		return (MusicBeatState.instance != null) ? MusicBeatState.instance.hitbox : null;
++	}
++
++	private function processMobileInput(source:Dynamic, keys:Array<TouchInputID>, mode:InputMode):Bool {
++		if (keys == null || source == null) return false;
++
++		var sub = FlxG.state.subState;
++		var hasSubControls = false;
++		if (sub != null && Std.isOfType(sub, MusicBeatSubstate)) {
++			var mbs:MusicBeatSubstate = cast sub;
++			hasSubControls = (mbs.virtualPad != null || mbs.hitbox != null);
++		}
++
++		if (hasSubControls) {
++			_wasInSubstate = true;
++		} else if (_wasInSubstate) {
++			_wasInSubstate = false;
++			_substateCloseTime = haxe.Timer.stamp();
++		}
++
++		if (haxe.Timer.stamp() - _substateCloseTime < 0.1) return false;
++
++		var isTriggered:Bool = switch (mode) {
++			case PRESSED: source.isAnyPressed(keys);
++			case JUST_PRESSED: source.isAnyJustPressed(keys);
++			case JUST_RELEASED: source.isAnyJustReleased(keys);
++		};
++
++		if (isTriggered) {
++			controllerMode = true;
++			return true;
++		}
++		return false;
++	}
++
++	private function mobilePadPressed(keys:Array<TouchInputID>):Bool return processMobileInput(activePad, keys, PRESSED);
++	private function mobilePadJustPressed(keys:Array<TouchInputID>):Bool return processMobileInput(activePad, keys, JUST_PRESSED);
++	private function mobilePadJustReleased(keys:Array<TouchInputID>):Bool return processMobileInput(activePad, keys, JUST_RELEASED);
++	private function hitboxPressed(keys:Array<TouchInputID>):Bool return processMobileInput(activeHitbox, keys, PRESSED);
++	private function hitboxJustPressed(keys:Array<TouchInputID>):Bool return processMobileInput(activeHitbox, keys, JUST_PRESSED);
++	private function hitboxJustReleased(keys:Array<TouchInputID>):Bool return processMobileInput(activeHitbox, keys, JUST_RELEASED);
++	
+ 	// IGNORE THESE
+ 	public static var instance:Controls;
+ 	public function new()
+ 	{
+ 		keyboardBinds = ClientPrefs.keyBinds;
+ 		gamepadBinds = ClientPrefs.gamepadBinds;
++		mobileBinds = MobileUtil.mobileIDs;
+ 	}
+ }
+\ No newline at end of file

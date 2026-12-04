@@ -1,5 +1,5 @@
 diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
-index 454c1ed..e83a26e 100644
+index 454c1ed..8159964 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
 @@ -2,10 +2,11 @@ package options;
@@ -40,7 +40,27 @@ index 454c1ed..e83a26e 100644
  			optionText.screenCenter();
  			optionText.y += (100 * (i - (options.length / 2))) + 50;
  			grpOptions.add(optionText);
-@@ -124,6 +129,7 @@ class OptionsState extends MusicBeatState
+@@ -60,6 +65,9 @@ class OptionsState extends MusicBeatState
+ 		selectorRight = new Alphabet(0, 0, '<', true);
+ 		add(selectorRight);
+ 
++		// ===== 手机版移植：设置主界面虚拟键 =====
++		addVirtualPad('UP_DOWN', 'A_B');
++
+ 		changeSelection();
+ 		ClientPrefs.saveSettings();
+ 
+@@ -68,6 +76,9 @@ class OptionsState extends MusicBeatState
+ 
+ 	override function closeSubState() {
+ 		super.closeSubState();
++		// 子菜单关掉后虚拟键要重建，否则触摸输入失效
++		removeVirtualPad();
++		addVirtualPad('UP_DOWN', 'A_B');
+ 		ClientPrefs.saveSettings();
+ 		#if DISCORD_ALLOWED
+ 		DiscordClient.changePresence("Options Menu", null);
+@@ -124,6 +135,7 @@ class OptionsState extends MusicBeatState
  
  	override function destroy()
  	{
