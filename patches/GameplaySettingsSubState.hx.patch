@@ -1,8 +1,8 @@
 diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
-index 4cb62d6..36b411a 100644
+index 4cb62d6..8a2b949 100644
 --- a/source/options/GameplaySettingsSubState.hx
 +++ b/source/options/GameplaySettingsSubState.hx
-@@ -1,11 +1,13 @@
+@@ -1,13 +1,28 @@
  package options;
  
 +import backend.Lang;
@@ -17,11 +17,6 @@ index 4cb62d6..36b411a 100644
 +		rpcTitle = Lang.t('gs_title'); //for Discord Rich Presence
  
  		//I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
- 		var option:Option = new Option('Downscroll', //Name
-@@ -26,6 +28,19 @@ class GameplaySettingsSubState extends BaseOptionsMenu
- 			'bool');
- 		addOption(option);
- 
 +		// ===== 手机版移植：触屏设置 =====
 +		var option:Option = new Option(Lang.tr('Invisible Hitbox'),
 +			Lang.tr('If checked, the hitbox will become invisible.'),
@@ -35,9 +30,9 @@ index 4cb62d6..36b411a 100644
 +			'bool');
 +		addOption(option);
 +
- 		var option:Option = new Option('Ghost Tapping',
- 			"If checked, you won't get misses from pressing keys\nwhile there are no notes able to be hit.",
- 			'ghostTapping',
+ 		var option:Option = new Option('Downscroll', //Name
+ 			'If checked, notes go Down instead of Up, simple enough.', //Description
+ 			'downScroll', //Save data variable name
 @@ -67,14 +82,24 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  		option.maxValue = 30;
  		addOption(option);
