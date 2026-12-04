@@ -841,7 +841,7 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		var en:Bool = isEn();
 		return switch (key)
 		{
-			case 'hits':      en ? 'Total Notes Hit: ' : '击中Note: ';
+			case 'hits':      en ? 'Total Notes Hit: ' : '击中的Note: ';
 			case 'opp_hits':  en ? 'Opponent Notes Hit: ' : '对手击中的Note: ';
 			case 'combo':     en ? 'Max Combo: ' : '最大连击: ';
 			case 'perfect':   en ? 'Perfects: ' : '完美: ';
