@@ -841,8 +841,8 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		var en:Bool = isEn();
 		return switch (key)
 		{
-			case 'hits':      en ? 'Total Notes Hit: ' : '已击中音符: ';
-			case 'opp_hits':  en ? 'Opponent Notes Hit: ' : '对手击中: ';
+			case 'hits':      en ? 'Total Notes Hit: ' : '击中Note: ';
+			case 'opp_hits':  en ? 'Opponent Notes Hit: ' : '对手击中的Note: ';
 			case 'combo':     en ? 'Max Combo: ' : '最大连击: ';
 			case 'perfect':   en ? 'Perfects: ' : '完美: ';
 			case 'sick':      en ? 'Sicks: ' : '很棒: ';
@@ -856,7 +856,7 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'combo_cur': en ? ' | Combo: ' : ' | 连击: ';
 			case 'counting':  en ? '/counting ' : '/统计中 ';
 			case 'nps_seg':   en ? ' | NPS: ' : ' | 每秒按键: ';
-			case 'notes':     en ? ' | Notes: ' : ' | 音符总和: ';
+			case 'notes':     en ? ' | Notes: ' : ' | Note总合: ';
 			case 'miss_cur':  en ? ' | Misses: ' : ' | 失误: ';
 			case 'rating':    en ? ' | Rating: ' : ' | 评级: ';
 			case 'clear':     en ? 'Clear' : '通关';

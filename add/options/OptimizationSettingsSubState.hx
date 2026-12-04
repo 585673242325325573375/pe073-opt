@@ -32,7 +32,7 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.displayFormat = Lang.isEn() ? '%v' : '%v 颗';
 		option.scrollSpeed = 400.0;
 		option.minValue = 0.0;
-		option.maxValue = 6000.0;
+		option.maxValue = 2000000.0; // 上限放宽到 200 万物量（0 = 不限制）
 		option.changeValue = 1.0;
 		option.decimals = 0;
 		addOption(option);
