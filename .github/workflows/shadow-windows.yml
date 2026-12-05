@@ -51,13 +51,13 @@ jobs:
           set -uo pipefail
           LOG="$GITHUB_WORKSPACE/libs.log"
           : > "$LOG"
-          HP="$(haxelib config)"
-          echo "haxelib repo: $HP" | tee -a "$LOG"
-          echo "HAXELIB_PATH=$HP" >> "$GITHUB_ENV"
-          export HAXELIB_PATH="$HP"
-          mkdir -p C:/deps
+          mkdir -p C:/haxelib
+          haxelib setup C:/haxelib 2>&1 | tail -3 | tee -a "$LOG"
+          export HAXELIB_PATH="C:/haxelib"
+          echo "HAXELIB_PATH=C:/haxelib" >> "$GITHUB_ENV"
+          haxelib config 2>&1 | tee -a "$LOG"
           haxelib install tink_core 2>&1 | tail -3 | tee -a "$LOG"
-
+          mkdir -p C:/deps
           inst() {
             local name="$1" url="$2" ref="$3"
             echo "== $name @ $ref" | tee -a "$LOG"
@@ -91,6 +91,16 @@ jobs:
           inst hxcpp           https://github.com/ShadowEngineTeam/hxcpp            48c7120b7c373556dcdaca57b6d641f9115b0fe9
 
           haxelib list 2>&1 | tee -a "$LOG"
+
+      - name: Patch mobile layer for desktop
+        shell: bash
+        working-directory: C:/se
+        run: |
+          set -e
+          sed -i 's/FEATURE_MOBILE_CONTROLS.integrate(isMobile() || isWeb());/FEATURE_MOBILE_CONTROLS.integrate(isMobile() || isWeb() || isDesktop());/' project.hxp
+          grep -n "FEATURE_MOBILE_CONTROLS.integrate" project.hxp
+          perl -0pi -e 's/return FlxG\.onMobile;/return #if desktop true #else FlxG.onMobile #end;/' source/engine/mobile/backend/TouchUtil.hx
+          grep -n "onMobile\|#if desktop true" source/engine/mobile/backend/TouchUtil.hx | head -5
 
       - name: Build Windows
         shell: bash
