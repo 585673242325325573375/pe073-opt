@@ -732,7 +732,24 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 关闭：不做动画，瞬间切换。",
 		"Wipe" => "黑幕擦除",
 		"Fade" => "淡入淡出",
-	];
+			"Auto Pause" => "自动暂停",
+		"If checked, the game automatically pauses if the screen isn't on focus." => "勾选后，窗口失去焦点时游戏会自动暂停。",
+		"Good Hit Window" => "Good 判定窗口",
+		"changes the amount of time you have\nfor hitting a "Good" in milliseconds." => "调整 "Good" 判定的时间窗口（毫秒）。",
+		"Bad Hit Window" => "Bad 判定窗口",
+		"changes the amount of time you have\nfor hitting a "Bad" in milliseconds." => "调整 "Bad" 判定的时间窗口（毫秒）。",
+		"Framerate" => "帧率上限",
+		"Pretty self explanatory, isn't it?" => "顾名思义，就是帧率上限。",
+		"Note Skins:" => "音符皮肤：",
+		"Select your prefered Note skin." => "选择你喜欢的音符皮肤。",
+		"Note Splashes:" => "打击特效：",
+		"Select your prefered Note Splash variation or turn it off." => "选择你喜欢的命中特效样式，或关闭。",
+		"Note Splash Opacity" => "打击特效透明度",
+		"How much transparent should the Note Splashes be." => "设置命中特效的透明程度。",
+		"Time Bar:" => "时间条：",
+		"Health Bar Opacity" => "血条透明度",
+		"Pause Screen Song:" => "暂停界面音乐：",
+];
 
 	public static inline function isEn():Bool
 	{
