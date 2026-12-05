@@ -16,6 +16,10 @@ class Lang
 		"Visuals and UI" => "视觉效果与界面",
 		"Gameplay" => "游玩设置",
 		"Optimizations" => "优化设置",
+		"Invisible Hitbox" => "隐形判定区",
+		"If checked, the hitbox will become invisible." => "勾选后，判定区将变为不可见。",
+		"Invisible Pause Button" => "隐形暂停键",
+		"If checked, the pause button will become invisible." => "勾选后，暂停键将变为不可见。",
 		"Extra Setting" => "额外设置",
 		"Backup & Restore" => "备份与恢复",
 		"Hitsound" => "击打音效",
@@ -732,12 +736,12 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 关闭：不做动画，瞬间切换。",
 		"Wipe" => "黑幕擦除",
 		"Fade" => "淡入淡出",
-			"Auto Pause" => "自动暂停",
+		"Auto Pause" => "自动暂停",
 		"If checked, the game automatically pauses if the screen isn't on focus." => "勾选后，窗口失去焦点时游戏会自动暂停。",
 		"Good Hit Window" => "Good 判定窗口",
-		"changes the amount of time you have\nfor hitting a "Good" in milliseconds." => "调整 "Good" 判定的时间窗口（毫秒）。",
+		"Changes the amount of time you have\nfor hitting a \"Good\" in milliseconds." => "调整 \"Good\" 判定的时间窗口（毫秒）。",
 		"Bad Hit Window" => "Bad 判定窗口",
-		"changes the amount of time you have\nfor hitting a "Bad" in milliseconds." => "调整 "Bad" 判定的时间窗口（毫秒）。",
+		"Changes the amount of time you have\nfor hitting a \"Bad\" in milliseconds." => "调整 \"Bad\" 判定的时间窗口（毫秒）。",
 		"Framerate" => "帧率上限",
 		"Pretty self explanatory, isn't it?" => "顾名思义，就是帧率上限。",
 		"Note Skins:" => "音符皮肤：",
@@ -749,6 +753,8 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		"Time Bar:" => "时间条：",
 		"Health Bar Opacity" => "血条透明度",
 		"Pause Screen Song:" => "暂停界面音乐：",
+		"Discord Rich Presence" => "Discord 状态显示",
+		"Uncheck this to prevent accidental leaks, it will hide the Application from your \\\"Playing\\\" box on" => "取消勾选可防止意外泄露，会隐藏\"正在游玩\"状态。",
 ];
 
 	public static inline function isEn():Bool
@@ -840,6 +846,23 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'cn_rename_title':      en ? 'Rename profile ' : '重命名档案 ';
 			case 'opt_gc_collect':       en ? 'Force GC now' : '立即回收一次';
 			case 'opt_gc_collect_desc':  en ? 'Run a full collection immediately (debug).' : '立刻做一次完整回收（调试用）。';
+			case 'mob_title':            en ? 'Mobile Options' : '手机设置';
+			case 'mob_enable':           en ? 'Touch controls' : '触屏控件';
+			case 'mob_enable_desc':
+				en ? 'Show the virtual pad on screen. Useful on touch laptops and tablets; the keyboard still works.'
+				   : '在屏幕上显示虚拟按键。触屏笔记本/平板可用；键盘照常生效。';
+			case 'mob_mode':             en ? 'Pad layout' : '按键布局';
+			case 'mob_mode_desc':
+				en ? 'RIGHT_FULL: arrows right, actions left. LEFT_FULL: mirrored. HITBOX: four hit zones. CUSTOM: saved positions.'
+				   : 'RIGHT_FULL：方向右、动作左。LEFT_FULL：左右互换。HITBOX：判定线上四个命中区。CUSTOM：你保存的位置。';
+			case 'mob_alpha':            en ? 'Pad opacity' : '按键透明度';
+			case 'mob_alpha_desc':
+				en ? 'How solid the virtual pad is drawn. Lower keeps more of the chart visible.'
+				   : '虚拟按键的不透明程度。调低能多看到谱面。';
+			case 'mob_hide_kb':          en ? 'Hide pad when typing' : '用键盘时隐藏按键';
+			case 'mob_hide_kb_desc':
+				en ? 'ON: any keyboard press hides the pad, a touch brings it back. OFF: always shows.'
+				   : '开：一按键盘就隐藏虚拟按键，触摸叫回来。关：始终显示。';
 			default: key;
 		}
 	}

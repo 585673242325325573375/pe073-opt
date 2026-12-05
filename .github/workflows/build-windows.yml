@@ -1,4 +1,4 @@
-# v136 pure121 full-l10n no-mobile no-shrink
+# v137 pure121 + l10n(from v135 verified table) no-mobile
 name: build-windows-patched
 
 on:
