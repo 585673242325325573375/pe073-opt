@@ -220,6 +220,10 @@ class FlxTypedTouch<T:FlxSprite> extends FlxSprite implements IFlxInput
 
 	function updateButton():Void
 	{
+		#if (cpp && !android)
+		if (updateMouseButton()) return;
+		#end
+
 		var overlapFound = checkTouchOverlap();
 
 		if (currentInput != null && currentInput.justReleased && overlapFound)
@@ -393,4 +397,36 @@ private class TouchEvent implements IFlxDestroyable
 		if (sound != null) sound.play(true);
 		#end
 	}
+
+	#if (cpp && !android)
+	// 桌面端：FlxG.touches.list 永远为空，用鼠标模拟触摸按下
+	var _mouseDown:Bool = false;
+	function updateMouseButton():Bool
+	{
+		if (FlxG.mouse == null) return false;
+
+		var over:Bool = false;
+		for (camera in cameras) {
+			if (FlxG.mouse.overlaps(this, camera)) { over = true; break; }
+		}
+
+		if (over && FlxG.mouse.justPressed)
+		{
+			_mouseDown = true;
+			onDownHandler();
+		}
+		else if (_mouseDown && !FlxG.mouse.pressed)
+		{
+			_mouseDown = false;
+			onUpHandler();
+		}
+		else if (!_mouseDown)
+		{
+			if (over && status != TouchButton.PRESSED) onOverHandler();
+			else if (!over && status != TouchButton.NORMAL) onOutHandler();
+		}
+		return _mouseDown;
+	}
+	#end
+
 }
