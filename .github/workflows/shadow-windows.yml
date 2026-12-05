@@ -61,12 +61,22 @@ jobs:
             ~/haxelib
           key: se-haxelib-${{ env.SE_TAG }}-${{ env.HAXE_VERSION }}
 
+      - name: Diagnose git and haxelib
+        shell: bash
+        run: |
+          haxelib config 2>&1 | tee "$GITHUB_WORKSPACE/diag.log"
+          cd "$WORK"
+          git clone --depth 1 https://github.com/ShadowEngineTeam/lime.git /tmp/limetest 2>&1 | tail -6 | tee -a "$GITHUB_WORKSPACE/diag.log"
+          git -C /tmp/limetest checkout 4272bbf11217551b928789d2f80f887f54d6f42e 2>&1 | tail -4 | tee -a "$GITHUB_WORKSPACE/diag.log"
+          ls /tmp/limetest 2>/dev/null | head -5 | tee -a "$GITHUB_WORKSPACE/diag.log"
+          git --version | tee -a "$GITHUB_WORKSPACE/diag.log"
+
       - name: Install libraries
         shell: bash
         working-directory: C:/se
         run: |
           set -o pipefail
-          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet 2>&1 | tee "$GITHUB_WORKSPACE/libs.log"
+          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies 2>&1 | tee "$GITHUB_WORKSPACE/libs.log"
           haxelib run hmm install --quiet 2>&1 | tee -a "$GITHUB_WORKSPACE/libs.log"
           haxelib list 2>&1 | tee -a "$GITHUB_WORKSPACE/libs.log"
 
@@ -84,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > body.md
-          for f in "$GITHUB_WORKSPACE/clone.log" "$GITHUB_WORKSPACE/libs.log" "$WORK/build.log"; do
+          for f in "$GITHUB_WORKSPACE/diag.log" "$GITHUB_WORKSPACE/clone.log" "$GITHUB_WORKSPACE/libs.log" "$WORK/build.log"; do
             if [ -f "$f" ]; then
               echo "===== $f =====" >> body.md
               tail -c 30000 "$f" | tr -d '\000' >> body.md
