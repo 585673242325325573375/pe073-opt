@@ -51,6 +51,10 @@ jobs:
           set -uo pipefail
           LOG="$GITHUB_WORKSPACE/libs.log"
           : > "$LOG"
+          HP="$(haxelib config)"
+          echo "haxelib repo: $HP" | tee -a "$LOG"
+          echo "HAXELIB_PATH=$HP" >> "$GITHUB_ENV"
+          export HAXELIB_PATH="$HP"
           mkdir -p C:/deps
           haxelib install tink_core 2>&1 | tail -3 | tee -a "$LOG"
 
