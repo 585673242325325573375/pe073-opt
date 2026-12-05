@@ -32,7 +32,7 @@ jobs:
       - name: Clone Shadow Engine
         shell: bash
         run: |
-          git clone --depth 1 --branch "$SE_TAG" --recurse-submodules https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git shadow
+          git clone --depth 1 --branch "$SE_TAG" https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git shadow 2>&1 | tee clone.log
           ls shadow | head -30
 
       - name: Setup Haxe
@@ -52,9 +52,10 @@ jobs:
         shell: bash
         working-directory: shadow
         run: |
-          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
-          haxelib run hmm install --quiet
-          haxelib list
+          set -o pipefail
+          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet 2>&1 | tee ../libs.log
+          haxelib run hmm install --quiet 2>&1 | tee -a ../libs.log
+          haxelib list 2>&1 | tee -a ../libs.log
 
       - name: Build Windows
         shell: bash
@@ -77,11 +78,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BODY="build failed"
-          if [ -f shadow/build.log ]; then
-            BODY="$(tail -c 60000 shadow/build.log | tr -d '\000')"
-          fi
-          printf '%s\n' "$BODY" > body.md
+          : > body.md
+          for f in clone.log libs.log shadow/build.log; do
+            if [ -f "$f" ]; then
+              echo "===== $f =====" >> body.md
+              tail -c 30000 "$f" | tr -d '\000' >> body.md
+              echo >> body.md
+            fi
+          done
+          [ -s body.md ] || echo "no logs captured" > body.md
           gh release create "shadow-fail-${{ github.run_number }}" \
             --title "shadow fail r${{ github.run_number }}" \
             --notes-file body.md || true
