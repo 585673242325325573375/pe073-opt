@@ -755,6 +755,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		"Pause Screen Song:" => "暂停界面音乐：",
 		"Discord Rich Presence" => "Discord 状态显示",
 		"Uncheck this to prevent accidental leaks, it will hide the Application from your \\\"Playing\\\" box on" => "取消勾选可防止意外泄露，会隐藏\"正在游玩\"状态。",
+		"If unchecked, disables the Score text zooming everytime you hit a note." => "取消勾选后，每次击中音符时分数文字不再放大跳动。",
+		"Uncheck this to prevent accidental leaks, it will hide the Application from your \"Playing\" box on Discord" => "取消勾选可防止意外泄露，会隐藏 Discord 上的「正在游玩」状态。",
+		"If unchecked, Ratings and Combo won't stack, saving on System Memory and making them easier to read" => "取消勾选后，评级和连击不会堆叠，可节省内存并更易读。",
+		"Changes how late/early you have to hit for a \"Sick!\" Higher values mean you have to hit later." => "调整打出「Sick!」需要多晚或多早击中。数值越大表示要打得越晚。",
 ];
 
 	public static inline function isEn():Bool
@@ -872,6 +876,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 	{
 		if (src == null || src.length == 0 || isEn()) return src;
 		var v:String = MAP.get(src);
+		if (v != null) return v;
+		// 兜底：描述里带换行/多空格，与表里的单空格 key 对不上
+		var flat:String = src.split("\n").join(" ");
+		v = MAP.get(flat);
+		if (v != null) return v;
+		var re = new EReg("[ \t]+", "g");
+		flat = re.replace(flat, " ");
+		v = MAP.get(flat);
 		return v == null ? src : v;
 	}
 
