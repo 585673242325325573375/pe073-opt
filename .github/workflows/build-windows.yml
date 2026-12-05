@@ -67,6 +67,23 @@ jobs:
             Set-Content -Path $p -Value $c -NoNewline
           }
           Select-String -Path engine/source/backend/ClientPrefs.hx -Pattern 'mobileControls' | Select-Object -First 1
+          $p='engine/source/states/PlayState.hx'
+          $c=Get-Content $p -Raw
+          if ($c -notmatch 'addVirtualPad\(') {
+            $pad = "addMobileControls(false);`r`n`t`tif (ClientPrefs.data.mobileControls) {`r`n`t`t`tvar _pm:String = ClientPrefs.data.mobileControlMode;`r`n`t`t`tif (_pm != 'RIGHT_FULL' && _pm != 'LEFT_FULL' && _pm != 'LEFT_RIGHT' && _pm != 'UP_DOWN') _pm = 'RIGHT_FULL';`r`n`t`t`taddVirtualPad(_pm, 'A_B_C_D');`r`n`t`t`taddVirtualPadCamera();`r`n`t`t`tif (virtualPad != null) virtualPad.alpha = ClientPrefs.data.mobileControlsAlpha;`r`n`t`t}"
+            $c = $c.Replace('addMobileControls(false);', $pad)
+            Set-Content -Path $p -Value $c -NoNewline
+          }
+          $p='engine/source/options/OptionsState.hx'
+          $c=Get-Content $p -Raw
+          $c = $c.Replace('(100 * (i - (options.length / 2))) + 50', '(76 * (i - (options.length / 2))) + 20')
+          if ($c -notmatch 'scale.set\(0.78') {
+            $c = $c.Replace("`t`t`toptionText.screenCenter();", "`t`t`toptionText.scale.set(0.78, 0.78);`r`n`t`t`toptionText.updateHitbox();`r`n`t`t`toptionText.screenCenter();")
+          }
+          Set-Content -Path $p -Value $c -NoNewline
+          Select-String -Path engine/source/states/PlayState.hx -Pattern 'addVirtualPad' | Select-Object -First 2
+          Select-String -Path engine/source/options/OptionsState.hx -Pattern '76 \*' | Select-Object -First 1
+
           Select-String -Path engine/source/options/OptionsState.hx -Pattern 'Mobile Options' | Select-Object -First 2
         shell: pwsh
 
