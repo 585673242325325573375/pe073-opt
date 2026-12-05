@@ -1,4 +1,5 @@
-# v134: desktop mouse pad + fail log
+# v135: full settings localization (auto pause / hit windows / skins / time bar / health bar / discord)
+
 name: build-windows-patched
 
 on:
