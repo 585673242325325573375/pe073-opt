@@ -399,16 +399,13 @@ private class TouchEvent implements IFlxDestroyable
 	}
 
 	#if (cpp && !android)
-	// 桌面端：FlxG.touches.list 永远为空，用鼠标模拟触摸按下
+	// 桌面端：FlxG.touches.list 永远为空，用鼠标坐标模拟触摸按下
 	var _mouseDown:Bool = false;
 	function updateMouseButton():Bool
 	{
-		if (FlxG.mouse == null) return false;
-
-		var over:Bool = false;
-		for (camera in cameras) {
-			if (FlxG.mouse.overlaps(this, camera)) { over = true; break; }
-		}
+		var mx:Float = FlxG.mouse.x;
+		var my:Float = FlxG.mouse.y;
+		var over:Bool = (mx >= x && mx <= (x + width) && my >= y && my <= (y + height));
 
 		if (over && FlxG.mouse.justPressed)
 		{
