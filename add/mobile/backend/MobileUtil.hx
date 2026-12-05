@@ -31,6 +31,11 @@ class MobileUtil {
 	 */
 	public static function updateInputMethod():Void 
 	{
+		#if desktop
+		// desktop: keep the virtual pad visible, do not auto-hide on keyboard input
+		isTouchActive = true;
+		return;
+		#end
 		if (FlxG.touches.justStarted().length > 0) 
 		{
 			isTouchActive = true;

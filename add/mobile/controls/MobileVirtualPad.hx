@@ -141,6 +141,12 @@ class MobileVirtualPad extends TouchInputManager
 			
 			if (graphic == null) graphic = FlxGraphic.fromBitmapData(BitmapData.fromFile(modsPath), false, cacheKey);
 		}
+		else if (FileSystem.exists(path))
+		{
+			cacheKey = path;
+			graphic = FlxG.bitmap.get(cacheKey);
+			if (graphic == null) graphic = FlxGraphic.fromBitmapData(BitmapData.fromFile(path), false, cacheKey);
+		}
 		else
 		#end
 		{
