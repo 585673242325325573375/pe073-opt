@@ -1,4 +1,4 @@
-# v133: desktop mouse pad (coords)
+# v134: desktop mouse pad + fail log
 name: build-windows-patched
 
 on:
@@ -147,6 +147,21 @@ jobs:
           Get-Content ..\build.log -Tail 120
           if ($code -ne 0) { Write-Host "BUILD_FAILED code=$code"; exit 1 }
         shell: pwsh
+
+      - name: Dump fail log
+        if: failure()
+        run: |
+          if (Test-Path build.log) { Get-Content build.log -Tail 90 | Set-Content failtail.txt } else { 'no build.log' | Set-Content failtail.txt }
+        shell: pwsh
+
+      - name: Publish fail log
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: fail-${{ github.run_number }}
+          name: fail ${{ github.run_number }}
+          body: "build failure tail"
+          files: failtail.txt
 
       - name: Publish build log
         if: always()

@@ -233,6 +233,34 @@ class FlxTypedTouch<T:FlxSprite> extends FlxSprite implements IFlxInput
 			onOutHandler();
 	}
 
+	#if (cpp && !android)
+	// 桌面端：FlxG.touches.list 永远为空，用鼠标坐标模拟触摸
+	var _mouseDown:Bool = false;
+	function updateMouseButton():Bool
+	{
+		var mx:Float = FlxG.mouse.x;
+		var my:Float = FlxG.mouse.y;
+		var over:Bool = (mx >= x && mx <= (x + width) && my >= y && my <= (y + height));
+
+		if (over && FlxG.mouse.justPressed)
+		{
+			_mouseDown = true;
+			onDownHandler();
+		}
+		else if (_mouseDown && !FlxG.mouse.pressed)
+		{
+			_mouseDown = false;
+			onUpHandler();
+		}
+		else if (!_mouseDown)
+		{
+			if (over && status != TouchButton.PRESSED) onOverHandler();
+			else if (!over && status != TouchButton.NORMAL) onOutHandler();
+		}
+		return _mouseDown;
+	}
+	#end
+
 	function checkTouchOverlap():Bool
 	{
 		for (camera in cameras) {
@@ -398,32 +426,5 @@ private class TouchEvent implements IFlxDestroyable
 		#end
 	}
 
-	#if (cpp && !android)
-	// 桌面端：FlxG.touches.list 永远为空，用鼠标坐标模拟触摸按下
-	var _mouseDown:Bool = false;
-	function updateMouseButton():Bool
-	{
-		var mx:Float = FlxG.mouse.x;
-		var my:Float = FlxG.mouse.y;
-		var over:Bool = (mx >= x && mx <= (x + width) && my >= y && my <= (y + height));
-
-		if (over && FlxG.mouse.justPressed)
-		{
-			_mouseDown = true;
-			onDownHandler();
-		}
-		else if (_mouseDown && !FlxG.mouse.pressed)
-		{
-			_mouseDown = false;
-			onUpHandler();
-		}
-		else if (!_mouseDown)
-		{
-			if (over && status != TouchButton.PRESSED) onOverHandler();
-			else if (!over && status != TouchButton.NORMAL) onOutHandler();
-		}
-		return _mouseDown;
-	}
-	#end
 
 }
