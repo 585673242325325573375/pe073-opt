@@ -1,0 +1,81 @@
+name: shadow-win
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/shadow-windows.yml'
+
+permissions:
+  contents: write
+
+env:
+  HAXE_VERSION: 4.3.7
+  SE_TAG: "0.9.0"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Remove-Item -Recurse -Force "$env:ANDROID_HOME" -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force "C:\Program Files\Microsoft SDKs\Azure" -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force "C:\Program Files (x86)\Android" -ErrorAction SilentlyContinue
+
+      - name: Clone Shadow Engine
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch $env:SE_TAG --recurse-submodules https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git shadow
+          Get-ChildItem shadow | Select-Object -First 25 Name
+
+      - name: Setup Haxe
+        uses: ShadowEngineTeam/setup-haxe@main
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Install libraries
+        shell: bash
+        working-directory: shadow
+        run: |
+          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
+          haxelib run hmm install --quiet
+          haxelib list
+
+      - name: Build Windows
+        shell: bash
+        working-directory: shadow
+        run: |
+          set -o pipefail
+          lime build windows -final -64 -D HXCPP_M64 -D officialBuild 2>&1 | tee build.log | tail -120
+
+      - name: Upload log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-buildlog
+          path: shadow/build.log
+
+      - name: Package
+        shell: bash
+        run: |
+          cd shadow/export/release/windows/bin
+          ls -lh
+          7z a -tzip -mx1 "$GITHUB_WORKSPACE/ShadowWin_${{ github.run_number }}.zip" . > /dev/null
+          ls -lh "$GITHUB_WORKSPACE"/ShadowWin_*.zip
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "shadow-${{ github.run_number }}" \
+            "ShadowWin_${{ github.run_number }}.zip" \
+            --title "Shadow Win r${{ github.run_number }}" \
+            --notes "Shadow Engine ${{ env.SE_TAG }} Windows x86_64 build"
