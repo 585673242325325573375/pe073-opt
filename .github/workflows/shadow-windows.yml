@@ -17,7 +17,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 330
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
 
@@ -30,15 +30,23 @@ jobs:
           Remove-Item -Recurse -Force "C:\Program Files (x86)\Android" -ErrorAction SilentlyContinue
 
       - name: Clone Shadow Engine
-        shell: pwsh
+        shell: bash
         run: |
-          git clone --depth 1 --branch $env:SE_TAG --recurse-submodules https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git shadow
-          Get-ChildItem shadow | Select-Object -First 25 Name
+          git clone --depth 1 --branch "$SE_TAG" --recurse-submodules https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git shadow
+          ls shadow | head -30
 
       - name: Setup Haxe
         uses: ShadowEngineTeam/setup-haxe@main
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: |
+            C:\haxelib
+            ~/haxelib
+          key: se-haxelib-${{ env.SE_TAG }}-${{ env.HAXE_VERSION }}
 
       - name: Install libraries
         shell: bash
@@ -53,7 +61,7 @@ jobs:
         working-directory: shadow
         run: |
           set -o pipefail
-          lime build windows -final -64 -D HXCPP_M64 -D officialBuild 2>&1 | tee build.log | tail -120
+          haxelib run lime build windows -final -64 -D HXCPP_M64 -D BC 2>&1 | tee build.log | tail -150
 
       - name: Upload log on failure
         if: failure()
@@ -61,8 +69,25 @@ jobs:
         with:
           name: shadow-buildlog
           path: shadow/build.log
+          if-no-files-found: ignore
+
+      - name: Report failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BODY="build failed"
+          if [ -f shadow/build.log ]; then
+            BODY="$(tail -c 60000 shadow/build.log | tr -d '\000')"
+          fi
+          printf '%s\n' "$BODY" > body.md
+          gh release create "shadow-fail-${{ github.run_number }}" \
+            --title "shadow fail r${{ github.run_number }}" \
+            --notes-file body.md || true
 
       - name: Package
+        if: success()
         shell: bash
         run: |
           cd shadow/export/release/windows/bin
@@ -71,6 +96,7 @@ jobs:
           ls -lh "$GITHUB_WORKSPACE"/ShadowWin_*.zip
 
       - name: Publish release
+        if: success()
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
