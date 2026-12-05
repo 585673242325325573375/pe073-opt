@@ -57,8 +57,14 @@ jobs:
             local name="$1" url="$2" ref="$3"
             echo "== $name @ $ref" | tee -a "$LOG"
             rm -rf "C:/deps/$name"
-            git clone --quiet "$url" "C:/deps/$name" 2>&1 | tail -3 | tee -a "$LOG"
-            git -C "C:/deps/$name" checkout --quiet "$ref" 2>&1 | tail -3 | tee -a "$LOG"
+            mkdir -p "C:/deps/$name"
+            (
+              cd "C:/deps/$name" || exit 1
+              git init -q .
+              git remote add origin "$url"
+              git fetch --depth 1 origin "$ref" 2>&1 | tail -3 | tee -a "$LOG"
+              git checkout -q FETCH_HEAD 2>&1 | tail -3 | tee -a "$LOG"
+            )
             haxelib dev "$name" "C:/deps/$name" 2>&1 | tail -3 | tee -a "$LOG"
             echo "   -> $(git -C "C:/deps/$name" rev-parse --short HEAD 2>/dev/null)" | tee -a "$LOG"
           }
