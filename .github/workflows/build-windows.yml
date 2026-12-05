@@ -2,6 +2,9 @@ name: build-windows-patched
 
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/build-windows.yml']
 
 permissions:
   contents: write
@@ -39,12 +42,33 @@ jobs:
           copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
           copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
+          copy /Y ..\add\options\MobileOptionsSubState.hx source\options\MobileOptionsSubState.hx
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
           if not exist assets\shared\images mkdir assets\shared\images
           copy /Y ..\fonts\vcr.ttf assets\fonts\vcr.ttf
           copy /Y ..\images\perfect.png assets\shared\images\perfect.png
           copy /Y ..\images\perfect-pixel.png assets\shared\images\perfect-pixel.png
         shell: cmd
+
+      - name: Inject Mobile Options
+        run: |
+          $p='engine/source/backend/ClientPrefs.hx'
+          $c=Get-Content $p -Raw
+          if ($c -notmatch 'mobileControls') {
+            $add = "public var mobileControls:Bool = false;`r`n`tpublic var mobileControlMode:String = 'RIGHT_FULL';`r`n`tpublic var mobileControlsAlpha:Float = 0.7;`r`n`tpublic var mobileHideWithKeyboard:Bool = true;`r`n`tpublic var antialiasing:Bool"
+            $c = $c.Replace('public var antialiasing:Bool', $add)
+            Set-Content -Path $p -Value $c -NoNewline
+          }
+          $p='engine/source/options/OptionsState.hx'
+          $c=Get-Content $p -Raw
+          if ($c -notmatch 'Mobile Options') {
+            $c = $c.Replace("'Gameplay', 'Optimizations'];", "'Gameplay', 'Optimizations', 'Mobile Options'];")
+            $c = $c.Replace("openSubState(new options.OptimizationSettingsSubState());", "openSubState(new options.OptimizationSettingsSubState());`r`n`t`t`tcase 'Mobile Options':`r`n`t`t`t`topenSubState(new options.MobileOptionsSubState());")
+            Set-Content -Path $p -Value $c -NoNewline
+          }
+          Select-String -Path engine/source/backend/ClientPrefs.hx -Pattern 'mobileControls' | Select-Object -First 1
+          Select-String -Path engine/source/options/OptionsState.hx -Pattern 'Mobile Options' | Select-Object -First 2
+        shell: pwsh
 
       - name: Cache haxelib
         uses: actions/cache@v4
