@@ -13,6 +13,7 @@ permissions:
 env:
   HAXE_VERSION: 4.3.7
   SE_TAG: "0.9.0"
+  WORK: "C:/se"
 
 jobs:
   build:
@@ -29,11 +30,17 @@ jobs:
           Remove-Item -Recurse -Force "C:\Program Files\Microsoft SDKs\Azure" -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force "C:\Program Files (x86)\Android" -ErrorAction SilentlyContinue
 
+      - name: Git long paths
+        shell: bash
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf input
+
       - name: Clone Shadow Engine
         shell: bash
         run: |
-          git clone --depth 1 --branch "$SE_TAG" https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git shadow 2>&1 | tee clone.log
-          ls shadow | head -30
+          git clone --depth 1 --branch "$SE_TAG" https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git "$WORK" 2>&1 | tee "$GITHUB_WORKSPACE/clone.log"
+          ls "$WORK" | head -30
 
       - name: Setup Haxe
         uses: ShadowEngineTeam/setup-haxe@main
@@ -50,27 +57,19 @@ jobs:
 
       - name: Install libraries
         shell: bash
-        working-directory: shadow
+        working-directory: C:/se
         run: |
           set -o pipefail
-          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet 2>&1 | tee ../libs.log
-          haxelib run hmm install --quiet 2>&1 | tee -a ../libs.log
-          haxelib list 2>&1 | tee -a ../libs.log
+          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet 2>&1 | tee "$GITHUB_WORKSPACE/libs.log"
+          haxelib run hmm install --quiet 2>&1 | tee -a "$GITHUB_WORKSPACE/libs.log"
+          haxelib list 2>&1 | tee -a "$GITHUB_WORKSPACE/libs.log"
 
       - name: Build Windows
         shell: bash
-        working-directory: shadow
+        working-directory: C:/se
         run: |
           set -o pipefail
           haxelib run lime build windows -final -64 -D HXCPP_M64 -D BC 2>&1 | tee build.log | tail -150
-
-      - name: Upload log on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shadow-buildlog
-          path: shadow/build.log
-          if-no-files-found: ignore
 
       - name: Report failure
         if: failure()
@@ -79,7 +78,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > body.md
-          for f in clone.log libs.log shadow/build.log; do
+          for f in "$GITHUB_WORKSPACE/clone.log" "$GITHUB_WORKSPACE/libs.log" "$WORK/build.log"; do
             if [ -f "$f" ]; then
               echo "===== $f =====" >> body.md
               tail -c 30000 "$f" | tr -d '\000' >> body.md
@@ -95,7 +94,7 @@ jobs:
         if: success()
         shell: bash
         run: |
-          cd shadow/export/release/windows/bin
+          cd "$WORK/export/release/windows/bin"
           ls -lh
           7z a -tzip -mx1 "$GITHUB_WORKSPACE/ShadowWin_${{ github.run_number }}.zip" . > /dev/null
           ls -lh "$GITHUB_WORKSPACE"/ShadowWin_*.zip
