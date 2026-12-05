@@ -764,6 +764,7 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		"Changes how late/early you have to hit for a \"Sick!\"\nHigher values mean you have to hit later." => "调整打出「Sick!」需要多晚或多早击中。数值越大表示要打得越晚。",
 		"Changes the amount of time you have\nfor hitting a \"Sick!\" in milliseconds." => "改变判定「Sick!」的毫秒区间。",
 		"Changes how many frames you have for\nhitting a note earlier or late." => "改变你击中音符时提前或延后的容错帧数。",
+		"No description provided." => "未提供说明。",
 ];
 
 	public static inline function isEn():Bool

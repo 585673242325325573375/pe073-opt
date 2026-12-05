@@ -1,4 +1,4 @@
-# v140 exact-key option descriptions
+# v141 desktop-only: kill virtual pad
 
 name: build-windows-patched
 
@@ -50,6 +50,18 @@ jobs:
           copy /Y ..\images\perfect.png assets\shared\images\perfect.png
           copy /Y ..\images\perfect-pixel.png assets\shared\images\perfect-pixel.png
         shell: cmd
+
+      - name: Kill virtual pad (desktop only)
+        run: |
+          $files=@('engine/source/options/BaseOptionsMenu.hx','engine/source/options/OptionsState.hx')
+          foreach($f in $files){
+            if(Test-Path $f){
+              $c=Get-Content $f -Raw
+              $c=$c -replace '(?m)^(\s*)addVirtualPad\(','$1//addVirtualPad('
+              Set-Content -Path $f -Value $c -NoNewline
+            }
+          }
+        shell: pwsh
 
       - name: Inject Mobile Prefs Fields
         run: |
