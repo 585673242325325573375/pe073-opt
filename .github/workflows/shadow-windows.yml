@@ -28,57 +28,58 @@ jobs:
         run: |
           Remove-Item -Recurse -Force "$env:ANDROID_HOME" -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force "C:\Program Files\Microsoft SDKs\Azure" -ErrorAction SilentlyContinue
-          Remove-Item -Recurse -Force "C:\Program Files (x86)\Android" -ErrorAction SilentlyContinue
 
       - name: Git long paths
         shell: bash
         run: |
           git config --global core.longpaths true
-          git config --global core.autocrlf input
 
       - name: Clone Shadow Engine
         shell: bash
         run: |
-          git clone --depth 1 --branch "$SE_TAG" https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git "$WORK" 2>&1 | tee "$GITHUB_WORKSPACE/clone.log"
-          ls "$WORK" | head -30
+          git clone --depth 1 --branch "$SE_TAG" https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git "$WORK" 2>&1 | tail -5 | tee "$GITHUB_WORKSPACE/clone.log"
 
       - name: Setup Haxe
         uses: ShadowEngineTeam/setup-haxe@main
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
 
-      - name: Update haxelib
-        shell: bash
-        run: |
-          haxelib --global update haxelib 2>&1 | tail -5 || true
-          haxelib version
-
-      - name: Cache haxelib
-        uses: actions/cache@v4
-        with:
-          path: |
-            C:\haxelib
-            ~/haxelib
-          key: se-haxelib-${{ env.SE_TAG }}-${{ env.HAXE_VERSION }}
-
-      - name: Diagnose git and haxelib
-        shell: bash
-        run: |
-          haxelib config 2>&1 | tee "$GITHUB_WORKSPACE/diag.log"
-          cd "$WORK"
-          git clone --depth 1 https://github.com/ShadowEngineTeam/lime.git /tmp/limetest 2>&1 | tail -6 | tee -a "$GITHUB_WORKSPACE/diag.log"
-          git -C /tmp/limetest checkout 4272bbf11217551b928789d2f80f887f54d6f42e 2>&1 | tail -4 | tee -a "$GITHUB_WORKSPACE/diag.log"
-          ls /tmp/limetest 2>/dev/null | head -5 | tee -a "$GITHUB_WORKSPACE/diag.log"
-          git --version | tee -a "$GITHUB_WORKSPACE/diag.log"
-
       - name: Install libraries
         shell: bash
-        working-directory: C:/se
         run: |
-          set -o pipefail
-          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies 2>&1 | tee "$GITHUB_WORKSPACE/libs.log"
-          haxelib run hmm install --quiet 2>&1 | tee -a "$GITHUB_WORKSPACE/libs.log"
-          haxelib list 2>&1 | tee -a "$GITHUB_WORKSPACE/libs.log"
+          set -uo pipefail
+          LOG="$GITHUB_WORKSPACE/libs.log"
+          : > "$LOG"
+          mkdir -p C:/deps
+          haxelib install tink_core 2>&1 | tail -3 | tee -a "$LOG"
+
+          inst() {
+            local name="$1" url="$2" ref="$3"
+            echo "== $name @ $ref" | tee -a "$LOG"
+            rm -rf "C:/deps/$name"
+            git clone --quiet "$url" "C:/deps/$name" 2>&1 | tail -3 | tee -a "$LOG"
+            git -C "C:/deps/$name" checkout --quiet "$ref" 2>&1 | tail -3 | tee -a "$LOG"
+            haxelib dev "$name" "C:/deps/$name" 2>&1 | tail -3 | tee -a "$LOG"
+            echo "   -> $(git -C "C:/deps/$name" rev-parse --short HEAD 2>/dev/null)" | tee -a "$LOG"
+          }
+
+          inst lime            https://github.com/ShadowEngineTeam/lime            4272bbf11217551b928789d2f80f887f54d6f42e
+          inst openfl          https://github.com/ShadowEngineTeam/openfl          dc8e8a3d28721ca8c55b60f489e28a7cfdc25618
+          inst flixel          https://github.com/ShadowEngineTeam/flixel          f76515f803557a27c2224037fa5bafed90a20e2b
+          inst flixel-addons   https://github.com/FunkinCrew/flixel-addons         7628435364c4a45440d1e5db656741b66a8cd2ec
+          inst SScript         https://github.com/ShadowEngineTeam/ShadowScript     d4e532889a2ba94fb3989fdbaa5ab52395b5f214
+          inst hxdiscord_rpc   https://github.com/MAJigsaw77/hxdiscord_rpc          2ca5930e9647c5de8c220f98427b5c50ddd244dd
+          inst hxluau          https://github.com/ShadowEngineTeam/hxluau           526107c4aa1397f26dbcedbfd34fb8d392b28695
+          inst hxgamemode      https://github.com/MAJigsaw77/hxgamemode             faf17c6522bf85f7be4ce38376a8c41812a3c9bf
+          inst format          https://github.com/HaxeFoundation/format            9d69fb342d030fa120d2deafafbbffad248332b8
+          inst funkin.vis      https://github.com/FunkinCrew/funkVis                02bada154b474c2554709b9d12aef0cbf0da3ec9
+          inst grig.audio      https://github.com/FunkinCrew/grig.audio             6409f3c6d1b4c52176813d3ede86c0d34e8af2c1
+          inst hxp             https://github.com/openfl/hxp                        47ef5ae6569cb0961761a2fbb416694df067124c
+          inst hxvlc           https://github.com/ShadowEngineTeam/hxvlc             d29e82991895db792dc448d41bb0b1c5104b995a
+          inst flixel-animate  https://github.com/MaybeMaru/flixel-animate          75870e160677ca4d310df94d775e7fad43c767ae
+          inst hxcpp           https://github.com/ShadowEngineTeam/hxcpp            48c7120b7c373556dcdaca57b6d641f9115b0fe9
+
+          haxelib list 2>&1 | tee -a "$LOG"
 
       - name: Build Windows
         shell: bash
@@ -94,17 +95,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           : > body.md
-          for f in "$GITHUB_WORKSPACE/diag.log" "$GITHUB_WORKSPACE/clone.log" "$GITHUB_WORKSPACE/libs.log" "$WORK/build.log"; do
+          for f in "$GITHUB_WORKSPACE/clone.log" "$GITHUB_WORKSPACE/libs.log" "$WORK/build.log"; do
             if [ -f "$f" ]; then
               echo "===== $f =====" >> body.md
-              tail -c 30000 "$f" | tr -d '\000' >> body.md
+              tail -c 25000 "$f" | tr -d '\000' >> body.md
               echo >> body.md
             fi
           done
           [ -s body.md ] || echo "no logs captured" > body.md
-          gh release create "shadow-fail-${{ github.run_number }}" \
-            --title "shadow fail r${{ github.run_number }}" \
-            --notes-file body.md || true
+          gh release create "shadow-fail-${{ github.run_number }}" --title "shadow fail r${{ github.run_number }}" --notes-file body.md || true
 
       - name: Package
         if: success()
@@ -121,7 +120,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "shadow-${{ github.run_number }}" \
-            "ShadowWin_${{ github.run_number }}.zip" \
-            --title "Shadow Win r${{ github.run_number }}" \
-            --notes "Shadow Engine ${{ env.SE_TAG }} Windows x86_64 build"
+          gh release create "shadow-${{ github.run_number }}" "ShadowWin_${{ github.run_number }}.zip" --title "Shadow Win r${{ github.run_number }}" --notes "Shadow Engine ${{ env.SE_TAG }} Windows x86_64 build"
