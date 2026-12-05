@@ -17,7 +17,7 @@ env:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +46,12 @@ jobs:
         uses: ShadowEngineTeam/setup-haxe@main
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Update haxelib
+        shell: bash
+        run: |
+          haxelib --global update haxelib 2>&1 | tail -5 || true
+          haxelib version
 
       - name: Cache haxelib
         uses: actions/cache@v4
