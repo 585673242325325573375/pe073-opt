@@ -37,7 +37,8 @@ jobs:
       - name: Clone Shadow Engine
         shell: bash
         run: |
-          git clone --depth 1 --branch "$SE_TAG" https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git "$WORK" 2>&1 | tail -5 | tee "$GITHUB_WORKSPACE/clone.log"
+          git clone --depth 1 --branch "$SE_TAG" --recurse-submodules --shallow-submodules https://github.com/ShadowEngineTeam/FNF-Shadow-Engine.git "$WORK" 2>&1 | tail -8 | tee "$GITHUB_WORKSPACE/clone.log"
+          ls "$WORK/assets" | head -20 | tee -a "$GITHUB_WORKSPACE/clone.log"
 
       - name: Setup Haxe
         uses: ShadowEngineTeam/setup-haxe@main
