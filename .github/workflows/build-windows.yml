@@ -1,4 +1,4 @@
-# v145 localize gameplay changers
+# v146 localize changers values
 
 name: build-windows-patched
 
@@ -69,6 +69,7 @@ jobs:
           if(Test-Path $f){
             $c=Get-Content $f -Raw
             $c=$c.Replace('new Alphabet(200, 360, optionsArray[i].name, true)','new Alphabet(200, 360, backend.Lang.tr(optionsArray[i].name), true)')
+            $c=$c.Replace("option.text = text.replace('%v', val).replace('%d', def);","option.text = backend.Lang.tr(text.replace('%v', val).replace('%d', def));")
             Set-Content -Path $f -Value $c -NoNewline
           }
         shell: pwsh
