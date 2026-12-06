@@ -765,6 +765,16 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		"Changes the amount of time you have\nfor hitting a \"Sick!\" in milliseconds." => "改变判定「Sick!」的毫秒区间。",
 		"Changes how many frames you have for\nhitting a note earlier or late." => "改变你击中音符时提前或延后的容错帧数。",
 		"No description provided." => "未提供说明。",
+		"Scroll Type" => "滚动类型",
+		"Scroll Speed" => "滚动速度",
+		"Playback Rate" => "播放速率",
+		"Health Gain Multiplier" => "血量回复倍率",
+		"Health Loss Multiplier" => "血量损失倍率",
+		"Instakill on Miss" => "失误即死",
+		"Practice Mode" => "练习模式",
+		"Botplay" => "自动演奏",
+		"multiplicative" => "乘法",
+		"constant" => "固定",
 ];
 
 	public static inline function isEn():Bool

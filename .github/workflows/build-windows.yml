@@ -1,4 +1,4 @@
-# v144 no pause button, no play-state pad
+# v145 localize gameplay changers
 
 name: build-windows-patched
 
@@ -60,6 +60,16 @@ jobs:
               $c=$c -replace '(?m)^(\s*)addVirtualPad\(','$1//addVirtualPad('
               Set-Content -Path $f -Value $c -NoNewline
             }
+          }
+        shell: pwsh
+
+      - name: Localize Gameplay Changers
+        run: |
+          $f='engine/source/substates/GameplayChangersSubstate.hx'
+          if(Test-Path $f){
+            $c=Get-Content $f -Raw
+            $c=$c.Replace('new Alphabet(200, 360, optionsArray[i].name, true)','new Alphabet(200, 360, backend.Lang.tr(optionsArray[i].name), true)')
+            Set-Content -Path $f -Value $c -NoNewline
           }
         shell: pwsh
 
