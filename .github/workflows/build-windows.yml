@@ -80,11 +80,10 @@ jobs:
           $f='engine/source/states/FreeplayState.hx'
           if(Test-Path $f){
             $c=Get-Content $f -Raw
-            $c=$c.Replace('Paths.font("vcr.ttf")','Paths.font("cjk.ttf")')
             $c=$c.Replace('"Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy."','"按 空格 试听歌曲 / 按 Ctrl 打开玩法菜单 / 按 R 重置分数与准确率。"')
             $c=$c.Replace("'PERSONAL BEST: '","'最佳成绩: '")
-            $c=$c.Replace("'< ' + lastDifficultyName.toUpperCase() + ' >'","'< ' + backend.Lang.tr(lastDifficultyName.toUpperCase()) + ' >'")
-            $c=$c.Replace("diffText.text = lastDifficultyName.toUpperCase();","diffText.text = backend.Lang.tr(lastDifficultyName.toUpperCase());")
+            $c=$c.Replace("'< ' + lastDifficultyName.toUpperCase() + ' >'","'< ' + backend.Lang.diffName(lastDifficultyName) + ' >'")
+            $c=$c.Replace("diffText.text = lastDifficultyName.toUpperCase();","diffText.text = backend.Lang.diffName(lastDifficultyName);")
             Set-Content -Path $f -Value $c -NoNewline
           }
         shell: pwsh

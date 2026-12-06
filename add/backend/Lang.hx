@@ -936,4 +936,16 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			default: key;
 		}
 	}
+
+	public static function diffName(n:String):String
+	{
+		if (isEn()) return n.toUpperCase();
+		return switch (n.toLowerCase())
+		{
+			case 'easy': '简单';
+			case 'normal': '普通';
+			case 'hard': '困难';
+			default: n;
+		}
+	}
 }
