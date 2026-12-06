@@ -1,4 +1,4 @@
-# v150 ctrl page unified cjk font
+# v151 vcr font, no cjk, no mobile assets
 
 name: build-windows-patched
 
@@ -39,7 +39,6 @@ jobs:
           git apply --whitespace=nowarn ..\patches\MusicBeatState.hx.patch
           git apply --whitespace=nowarn ..\patches\MusicBeatSubstate.hx.patch
           xcopy /E /I /Y ..\add\mobile source\mobile
-          xcopy /E /I /Y ..\assets_mobile assets\mobile
           copy /Y ..\add\backend\MemoryUtil.hx source\backend\MemoryUtil.hx
           copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
@@ -47,7 +46,6 @@ jobs:
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
           if not exist assets\shared\images mkdir assets\shared\images
           copy /Y ..\fonts\vcr.ttf assets\fonts\vcr.ttf
-          copy /Y ..\fonts\cjk.ttf assets\fonts\cjk.ttf
           copy /Y ..\images\perfect.png assets\shared\images\perfect.png
           copy /Y ..\images\perfect-pixel.png assets\shared\images\perfect-pixel.png
         shell: cmd
@@ -191,7 +189,6 @@ jobs:
       - name: Package bin
         run: |
           cd engine
-          xcopy /E /I /Y ..\assets_mobile export\release\windows\bin\assets\mobile
           dir export\release\windows\bin\assets\mobile
           7z a -tzip ..\Psych073_NoteLimit_bin.zip export\release\windows\bin\*
           dir ..\Psych073_NoteLimit_bin.zip

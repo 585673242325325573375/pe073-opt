@@ -59,7 +59,7 @@ index 6ec9e58..aa16d41 100644
 +					// 中文等非字母字符：位图字母表里没有字形，改用带 CJK 的 TTF 直接绘制
 +					if (ttfMode && consecutiveSpaces > 0) xPos += 12 * consecutiveSpaces * scaleX; // TTF 下空格宽度
 +					var zt:FlxText = new FlxText(xPos, rows * Y_PER_ROW * scale.y, 0, character, 44);
-+					zt.setFormat(Paths.font('cjk.ttf'), 44);
++					zt.setFormat(Paths.font('vcr.ttf'), 44);
 +					zt.color = zhBlackText ? FlxColor.BLACK : FlxColor.WHITE;
 +					if (!zhBlackText)
 +					{
