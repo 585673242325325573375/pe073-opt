@@ -1,4 +1,4 @@
-# v147 freeplay l10n + cjk font
+# v147 cjk font + freeplay l10n
 
 name: build-windows-patched
 
@@ -47,6 +47,7 @@ jobs:
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
           if not exist assets\shared\images mkdir assets\shared\images
           copy /Y ..\fonts\vcr.ttf assets\fonts\vcr.ttf
+          copy /Y ..\fonts\cjk.ttf assets\fonts\cjk.ttf
           copy /Y ..\images\perfect.png assets\shared\images\perfect.png
           copy /Y ..\images\perfect-pixel.png assets\shared\images\perfect-pixel.png
         shell: cmd
@@ -76,14 +77,12 @@ jobs:
 
       - name: Localize Freeplay and use CJK font
         run: |
-          New-Item -ItemType Directory -Force -Path engine/assets/fonts | Out-Null
-          Copy-Item 'C:\Windows\Fonts\simhei.ttf' 'engine/assets/fonts/simhei.ttf' -Force
           $f='engine/source/states/FreeplayState.hx'
           if(Test-Path $f){
             $c=Get-Content $f -Raw
-            $c=$c.Replace('Paths.font("vcr.ttf")','Paths.font("simhei.ttf")')
-            $c=$c.Replace('"Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy."','backend.Lang.tr("Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.")')
-            $c=$c.Replace("'PERSONAL BEST: '","backend.Lang.tr('PERSONAL BEST: ')")
+            $c=$c.Replace('Paths.font("vcr.ttf")','Paths.font("cjk.ttf")')
+            $c=$c.Replace('"Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy."','"按 空格 试听歌曲 / 按 Ctrl 打开玩法菜单 / 按 R 重置分数与准确率。"')
+            $c=$c.Replace("'PERSONAL BEST: '","'最佳成绩: '")
             $c=$c.Replace("'< ' + lastDifficultyName.toUpperCase() + ' >'","'< ' + backend.Lang.tr(lastDifficultyName.toUpperCase()) + ' >'")
             $c=$c.Replace("diffText.text = lastDifficultyName.toUpperCase();","diffText.text = backend.Lang.tr(lastDifficultyName.toUpperCase());")
             Set-Content -Path $f -Value $c -NoNewline
