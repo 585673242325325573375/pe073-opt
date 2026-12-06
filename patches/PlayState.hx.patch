@@ -399,7 +399,7 @@ index 9c5903c..987db3a 100644
 +			var cur:String = spr.animation.curAnim != null ? spr.animation.curAnim.name : '';
 +			if (hit)
 +			{
-+				if (cur != 'confirm')
++				if (true) // 原版：每次命中都重播 confirm；本函数每帧只跑一次，NPS>FPS 时自然饱和在 FPS
 +				{
 +					spr.playAnim('confirm', false);
 +					spr.resetAnim = Conductor.stepCrochet * 1.25 / 1000 / playbackRate;

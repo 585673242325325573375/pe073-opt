@@ -826,8 +826,8 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 				   : '开：判定图与连击字最多每秒弹 60 次（超级性能模式下生效）。关：不限速，每帧都弹（性能开销更大）。';
 			case 'opt_strum_fx':         en ? 'Arrow hit FX (super mode)' : '箭头打击特效（超级模式）';
 			case 'opt_strum_fx_desc':
-				en ? 'ON: both sides arrows light up when notes reach the strum line; at NPS > FPS they stay lit instead (cheap). OFF: no arrow animation at all.'
-				   : '开：双方箭头到判定线会亮/弹一下；当 NPS 超过 FPS 时改为常亮（更省）。关：箭头完全不动，最省。';
+				en ? 'ON: vanilla behaviour, arrows play their confirm animation on hit; when NPS exceeds FPS it is treated as NPS = FPS (one play per frame). OFF: no arrow animation at all.'
+				   : '开：与原生一致，命中时箭头播 confirm 动作并按原速回弹；NPS 超过帧率时按每帧一次处理（等价 NPS=FPS）。关：箭头完全不动，最省。';
 			case 'opt_char_anim':        en ? 'Character sing anim (super mode)' : '角色唱歌动画（超级模式）';
 			case 'opt_char_anim_desc':
 				en ? 'ON: characters sing along with hitting lanes, same as vanilla; when NPS exceeds FPS it is treated as NPS = FPS (one sing per frame). OFF: no singing at all, cheapest.'
