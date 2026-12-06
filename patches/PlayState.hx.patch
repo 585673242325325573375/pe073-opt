@@ -477,7 +477,7 @@ index 9c5903c..987db3a 100644
 +	{
 +		if (char == null) return;
 +		var nm:String = 'sing' + SP_LANE_NAMES[lane];
-+		if (char.getAnimationName() == nm && !char.isAnimationFinished()) return;
++		// 原版行为：每次命中都重播；NPS>FPS 时整帧只汇总播一次，等价 NPS=FPS
 +		char.playAnim(nm, true);
 +		char.holdTimer = 0;
 +	}

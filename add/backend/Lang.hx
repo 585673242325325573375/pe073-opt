@@ -830,8 +830,8 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 				   : '开：双方箭头到判定线会亮/弹一下；当 NPS 超过 FPS 时改为常亮（更省）。关：箭头完全不动，最省。';
 			case 'opt_char_anim':        en ? 'Character sing anim (super mode)' : '角色唱歌动画（超级模式）';
 			case 'opt_char_anim_desc':
-				en ? 'ON: characters sing along with hitting lanes, throttled to one switch per 90ms per side. OFF: no singing at all, cheapest.'
-				   : '开：角色会跟着命中的轨道播唱歌动作，每侧最快 90ms 切一次（开销极小）。关：完全不播，最省。';
+				en ? 'ON: characters sing along with hitting lanes, same as vanilla; when NPS exceeds FPS it is treated as NPS = FPS (one sing per frame). OFF: no singing at all, cheapest.'
+				   : '开：角色跟着命中轨道播唱歌动作，与原版一致；NPS 超过帧率时按每帧一次处理（等价 NPS=FPS）。关：完全不播，最省。';
 			case 'opt_stage_json':       en ? 'Read stage from chart JSON' : '从谱面读取舞台';
 			case 'opt_stage_json_desc':
 				en ? 'Only matters when using .hcc cache. ON: load stage/background from the chart JSON as usual. OFF: skip it and use the default stage (faster load, less memory).'
