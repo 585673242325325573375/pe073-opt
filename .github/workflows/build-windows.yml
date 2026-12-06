@@ -1,4 +1,4 @@
-# v151 vcr font, no cjk, no mobile assets
+# v152 reset zhBlackText in changers
 
 name: build-windows-patched
 
@@ -69,7 +69,7 @@ jobs:
             $c=Get-Content $f -Raw
             $c=$c.Replace('new Alphabet(200, 360, optionsArray[i].name, true)','new Alphabet(200, 360, backend.Lang.tr(optionsArray[i].name), true)')
             $c=$c.Replace("option.text = text.replace('%v', val).replace('%d', def);","option.text = backend.Lang.tr(text.replace('%v', val).replace('%d', def));")
-            $c=$c -replace 'getOptions\(\);','Alphabet.zhFontAll = true; getOptions();'
+            $c=$c -replace 'getOptions\(\);','Alphabet.zhFontAll = true; Alphabet.zhBlackText = false; getOptions();'
             $c=$c -replace 'if \(controls\.BACK\) \{','if (controls.BACK) { Alphabet.zhFontAll = false;'
             Set-Content -Path $f -Value $c -NoNewline
           }
