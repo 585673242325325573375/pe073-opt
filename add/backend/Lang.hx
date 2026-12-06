@@ -775,6 +775,11 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		"Botplay" => "自动演奏",
 		"multiplicative" => "乘法",
 		"constant" => "固定",
+		"PERSONAL BEST: " => "最佳成绩: ",
+		"Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy." => "空格键 试听歌曲 / Ctrl 键 打开玩法修改菜单 / Reset 键 重置成绩与准度。",
+		"NORMAL" => "普通",
+		"HARD" => "困难",
+		"EASY" => "简单",
 ];
 
 	public static inline function isEn():Bool

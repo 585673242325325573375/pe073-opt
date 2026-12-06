@@ -1,4 +1,4 @@
-# v146 localize changers values
+# v147 freeplay l10n + cjk font
 
 name: build-windows-patched
 
@@ -70,6 +70,22 @@ jobs:
             $c=Get-Content $f -Raw
             $c=$c.Replace('new Alphabet(200, 360, optionsArray[i].name, true)','new Alphabet(200, 360, backend.Lang.tr(optionsArray[i].name), true)')
             $c=$c.Replace("option.text = text.replace('%v', val).replace('%d', def);","option.text = backend.Lang.tr(text.replace('%v', val).replace('%d', def));")
+            Set-Content -Path $f -Value $c -NoNewline
+          }
+        shell: pwsh
+
+      - name: Localize Freeplay and use CJK font
+        run: |
+          New-Item -ItemType Directory -Force -Path engine/assets/fonts | Out-Null
+          Copy-Item 'C:\Windows\Fonts\simhei.ttf' 'engine/assets/fonts/simhei.ttf' -Force
+          $f='engine/source/states/FreeplayState.hx'
+          if(Test-Path $f){
+            $c=Get-Content $f -Raw
+            $c=$c.Replace('Paths.font("vcr.ttf")','Paths.font("simhei.ttf")')
+            $c=$c.Replace('"Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy."','backend.Lang.tr("Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.")')
+            $c=$c.Replace("'PERSONAL BEST: '","backend.Lang.tr('PERSONAL BEST: ')")
+            $c=$c.Replace("'< ' + lastDifficultyName.toUpperCase() + ' >'","'< ' + backend.Lang.tr(lastDifficultyName.toUpperCase()) + ' >'")
+            $c=$c.Replace("diffText.text = lastDifficultyName.toUpperCase();","diffText.text = backend.Lang.tr(lastDifficultyName.toUpperCase());")
             Set-Content -Path $f -Value $c -NoNewline
           }
         shell: pwsh
