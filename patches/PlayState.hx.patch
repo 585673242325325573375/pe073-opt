@@ -146,7 +146,7 @@ index 9c5903c..987db3a 100644
  		startingSong = true;
  
 +		// ===== 手机版移植：暂停键 + 触屏判定区 =====
-+		if (!ClientPrefs.data.invisibleButtonPause)
++		if (false) // 桌面版：不创建手机暂停键
 +		{
 +			var pauseButton = new mobile.backend.PauseButton(0, 0, function()
 +			{
@@ -155,7 +155,7 @@ index 9c5903c..987db3a 100644
 +			});
 +			add(pauseButton);
 +		}
-+		addMobileControls(false);
++		// addMobileControls(false); // 桌面版：不挂载游玩虚拟按键
 +		if (hitbox != null) hitbox.visible = false;
 +
  		#if LUA_ALLOWED
