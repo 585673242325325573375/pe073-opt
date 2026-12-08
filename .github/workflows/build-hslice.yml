@@ -1,4 +1,4 @@
-# hslice-004 official 1.0.4 lib versions
+# hslice-005 add -D officialBuild so funkin.vis+grig.audio load
 
 name: build-hslice
 
@@ -79,7 +79,7 @@ jobs:
       - name: Compile
         run: |
           cd engine
-          haxelib run lime build windows --app-version="0.2.2-build1" *> ..\build.log
+          haxelib run lime build windows --app-version="0.2.2-build1" -D officialBuild *> ..\build.log
           $code = $LASTEXITCODE
           Get-Content ..\build.log -Tail 150
           if ($code -ne 0) { Write-Host "BUILD_FAILED code=$code"; exit 1 }
