@@ -1,0 +1,120 @@
+# hslice-001 first compile attempt
+
+name: build-hslice
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [hslice]
+    paths: ['.github/workflows/build-hslice.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch official Psych 1.0.4 base (assets + art + config)
+        run: |
+          curl.exe -L --retry 3 -o pe.zip "https://codeload.github.com/ShadowMario/FNF-PsychEngine/zip/refs/tags/1.0.4"
+          7z x pe.zip -y > nul
+          move FNF-PsychEngine-1.0.4 engine
+          dir engine
+        shell: cmd
+
+      - name: Overlay H-Slice source
+        run: |
+          rmdir /S /Q engine\source
+          xcopy /E /I /Y source engine\source
+          copy /Y Project.xml engine\Project.xml
+          dir engine\source\flxanimate
+        shell: cmd
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: C:/haxelib
+          key: haxelib-hslice-${{ hashFiles('.github/workflows/build-hslice.yml') }}
+          restore-keys: |
+            haxelib-hslice-
+
+      - name: Install pinned libraries
+        run: |
+          haxelib setup C:/haxelib
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 3.3.2 --quiet
+          haxelib install tjson 1.4.0 --quiet
+          haxelib install format 3.8.0 --quiet
+          haxelib install safety 1.1.2 --quiet
+          haxelib install hscript 2.7.0 --quiet
+          haxelib install hscript-iris 1.1.3 --quiet
+          haxelib install hxdiscord_rpc 1.3.0 --quiet
+          haxelib install grig.audio 0.0.5 --quiet
+          haxelib install flxanimate 4.0.0 --quiet || haxelib git flxanimate https://github.com/ShadowMario/flxanimate main
+          haxelib git linc_luajit https://github.com/superpowers04/linc_luajit master
+          haxelib list
+        shell: cmd
+
+      - name: Cache hxcpp objects
+        uses: actions/cache@v4
+        with:
+          path: C:/hxcppcache
+          key: hxcppcache-hslice-${{ hashFiles('source/**', 'Project.xml') }}
+          restore-keys: |
+            hxcppcache-hslice-
+
+      - name: Compile
+        run: |
+          cd engine
+          haxelib run lime build windows --app-version="0.2.2-build1" *> ..\build.log
+          $code = $LASTEXITCODE
+          Get-Content ..\build.log -Tail 150
+          if ($code -ne 0) { Write-Host "BUILD_FAILED code=$code"; exit 1 }
+        shell: pwsh
+
+      - name: Publish fail log
+        if: failure()
+        run: |
+          if (Test-Path build.log) { Get-Content build.log -Tail 120 | Set-Content failtail.txt } else { 'no build.log' | Set-Content failtail.txt }
+        shell: pwsh
+
+      - name: Upload fail log as release
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hslice-fail-${{ github.run_number }}
+          name: hslice fail ${{ github.run_number }}
+          body: "H-Slice 0.2.2 first compile failure tail"
+          files: failtail.txt
+
+      - name: Package bin
+        run: |
+          cd engine
+          if exist export\release\windows\bin (
+            7z a -tzip ..\HSlice-0.2.2-bin.zip export\release\windows\bin\*
+          ) else (
+            echo "no bin dir" & exit 1
+          )
+        shell: cmd
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HSlice-0.2.2-bin
+          path: HSlice-0.2.2-bin.zip
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hslice-${{ github.run_number }}
+          name: H-Slice 0.2.2 build ${{ github.run_number }}
+          body: "H-Slice 0.2.2 source + official Psych 1.0.4 assets"
+          files: HSlice-0.2.2-bin.zip
