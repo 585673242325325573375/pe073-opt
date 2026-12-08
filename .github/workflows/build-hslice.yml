@@ -1,4 +1,4 @@
-# hslice-005 add -D officialBuild so funkin.vis+grig.audio load
+# hslice-006 add FlxPartialSound shim, officialBuild
 
 name: build-hslice
 
