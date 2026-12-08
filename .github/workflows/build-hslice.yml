@@ -1,4 +1,4 @@
-# hslice-002 add lookup defines
+# hslice-003 stub funkin.vis + embed cursors
 
 name: build-hslice
 
@@ -31,6 +31,8 @@ jobs:
           xcopy /E /I /Y source engine\source
           copy /Y Project.xml engine\Project.xml
           dir engine\source\flxanimate
+          if not exist engine\assets\embed\images\ui mkdir engine\assets\embed\images\ui
+          powershell -Command "$f=(Get-ChildItem -Recurse engine\assets -Filter *.png | Select-Object -First 1).FullName; Copy-Item $f engine\assets\embed\images\ui\cursor.png -Force; Copy-Item $f engine\assets\embed\images\ui\cursorCross.png -Force; Write-Host 'cursor from' $f"
         shell: cmd
 
       - uses: krdlab/setup-haxe@master
