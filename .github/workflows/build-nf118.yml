@@ -1,4 +1,4 @@
-# nf118-003
+# nf118-004
 name: build-nf118
 permissions:
   contents: write
@@ -16,8 +16,8 @@ jobs:
         run: |
           curl.exe -L -o nf.zip "https://codeload.github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine/zip/refs/tags/V1.1.8"
           7z x nf.zip -y | Out-Null
-          Get-ChildItem | Select-Object -First 5
-          Test-Path FNF-NovaFlare-Engine-1.1.8\Project.xml
+          Get-ChildItem -Directory | Select-Object Name
+          Test-Path FNF-NovaFlare-Engine-1.1.8\hmm.json
 
       - name: Setup Haxe
         uses: krdlab/setup-haxe@master
@@ -26,25 +26,25 @@ jobs:
 
       - name: Install Libraries (hmm)
         shell: cmd
+        working-directory: FNF-NovaFlare-Engine-1.1.8
         run: |
           haxelib setup C:\haxelib
           haxelib install hmm --quiet
-          cd FNF-NovaFlare-Engine-1.1.8
           haxelib run hmm install
           haxelib list
 
       - name: Compile
-        shell: cmd
+        shell: pwsh
+        working-directory: FNF-NovaFlare-Engine-1.1.8
         run: |
-          cd FNF-NovaFlare-Engine-1.1.8
-          haxelib run lime build windows --app-version="1.1.8-test" *> ..\build.log
+          haxelib run lime build windows --app-version="1.1.8-test" 2>&1 | Tee-Object -FilePath ..\build.log
 
       - name: Publish fail log
         if: failure()
         shell: pwsh
         run: |
-          if (Test-Path build.log) { Get-Content build.log -Tail 200 | Out-File failtail.txt -Encoding utf8 }
-          else { "no log" | Out-File failtail.txt -Encoding utf8 }
+          if (Test-Path build.log) { Get-Content build.log -Tail 300 | Out-File failtail.txt -Encoding utf8 }
+          else { "no build.log" | Out-File failtail.txt -Encoding utf8 }
 
       - name: Upload fail log as release
         if: failure()
@@ -58,13 +58,12 @@ jobs:
         if: success()
         shell: pwsh
         run: |
-          cd FNF-NovaFlare-Engine-1.1.8\export\release\windows\bin
-          Compress-Archive -Path . -DestinationPath ..\..\..\..\nf118.zip
+          Compress-Archive -Path FNF-NovaFlare-Engine-1.1.8\export\release\windows\bin\* -DestinationPath nf118.zip
 
       - name: Upload release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nf118-${{ github.run_id }}
-          files: FNF-NovaFlare-Engine-1.1.8\nf118.zip
+          files: nf118.zip
           prerelease: true
