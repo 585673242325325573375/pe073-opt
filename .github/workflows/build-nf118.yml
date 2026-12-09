@@ -1,0 +1,66 @@
+# nf118-001
+name: build-nf118
+on:
+  push:
+    branches: [nf118]
+    paths: ['.github/workflows/build-nf118.yml']
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Fetch NF V1.1.8 source
+        shell: pwsh
+        run: |
+          curl.exe -L -o nf.zip "https://codeload.github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine/zip/refs/tags/V1.1.8"
+          7z x nf.zip -o. -y | Out-Null
+          Get-ChildItem
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Install Libraries (hmm)
+        shell: cmd
+        run: |
+          haxelib setup C:\haxelib
+          haxelib install hmm --quiet
+          cd FNF-NovaFlare-Engine-1.1.8
+          haxelib run hmm install
+          haxelib list
+
+      - name: Compile
+        shell: cmd
+        run: |
+          cd FNF-NovaFlare-Engine-1.1.8
+          haxelib run lime build windows --app-version="1.1.8-test" *> ..\build.log
+
+      - name: Publish fail log
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build.log) { Get-Content build.log -Tail 200 | Out-File failtail.txt -Encoding utf8 }
+          else { "no log" | Out-File failtail.txt -Encoding utf8 }
+
+      - name: Upload fail log as release
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nf118-fail-${{ github.run_id }}
+          files: failtail.txt
+          prerelease: true
+
+      - name: Package bin
+        if: success()
+        shell: pwsh
+        run: |
+          cd FNF-NovaFlare-Engine-1.1.8\export\release\windows\bin
+          Compress-Archive -Path . -DestinationPath ..\..\..\..\nf118.zip
+
+      - name: Upload release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nf118-${{ github.run_id }}
+          files: FNF-NovaFlare-Engine-1.1.8\nf118.zip
+          prerelease: true
