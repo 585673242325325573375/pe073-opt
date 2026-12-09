@@ -1,4 +1,4 @@
-# nf118-007
+# nf118-008
 name: build-nf118
 permissions:
   contents: write
@@ -48,11 +48,44 @@ jobs:
           haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git 57f5d47f2533fd0c3dcd025a86cb86c0dfa0b6d2
           haxelib list
 
+      - name: Add hxvlc AudioGroup shim
+        shell: pwsh
+        run: |
+          $dir = "C:\haxelib\hxvlc\git\source\hxvlc\openfl"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          @'
+          package hxvlc.openfl;
+
+          /** Minimal no-op shim: hxvlc.openfl.AudioGroup is absent from this hxvlc snapshot. */
+          class AudioGroup
+          {
+              public var onEndReached:Dynamic;
+              public var onEncounteredError:Dynamic;
+              public var autoDestroy:Bool = false;
+              public var time:Dynamic;
+              public var length:Dynamic;
+              public var volume:Dynamic = 1.0;
+              public var pitch:Dynamic = 1.0;
+
+              public function new(?a:Dynamic, ?b:Dynamic, ?c:Dynamic) {}
+
+              public function addTrack(url:Dynamic, ?options:Dynamic, ?id:Dynamic):Bool return false;
+              public function addTrackAsync(url:Dynamic, ?options:Dynamic, ?id:Dynamic):Bool return false;
+              public function releaseMedia(id:Dynamic):Void {}
+              public function play():Void {}
+              public function pause():Void {}
+              public function resume():Void {}
+              public function stop():Void {}
+              public function dispose():Void {}
+          }
+          '@ | Set-Content -Path "$dir\AudioGroup.hx" -Encoding utf8
+          Get-Content "$dir\AudioGroup.hx" | Select-Object -First 3
+
       - name: Compile
         shell: pwsh
         working-directory: FNF-NovaFlare-Engine-1.1.8
         run: |
-          haxelib run lime build windows --app-version="1.1.8-test" -D NOVIDEO 2>&1 | Tee-Object -FilePath ..\build.log
+          haxelib run lime build windows --app-version="1.1.8-test" 2>&1 | Tee-Object -FilePath ..\build.log
 
       - name: Publish fail log
         if: failure()
