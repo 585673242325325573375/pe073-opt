@@ -1,4 +1,4 @@
-# nf118-002
+# nf118-003
 name: build-nf118
 permissions:
   contents: write
@@ -15,7 +15,7 @@ jobs:
         shell: pwsh
         run: |
           curl.exe -L -o nf.zip "https://codeload.github.com/NovaFlare-Engine-Concentration/FNF-NovaFlare-Engine/zip/refs/tags/V1.1.8"
-          7z x nf.zip -o. -y | Out-Null
+          7z x nf.zip -y | Out-Null
           Get-ChildItem | Select-Object -First 5
           Test-Path FNF-NovaFlare-Engine-1.1.8\Project.xml
 
