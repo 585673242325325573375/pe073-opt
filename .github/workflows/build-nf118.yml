@@ -1,4 +1,4 @@
-# nf118-004
+# nf118-005
 name: build-nf118
 permissions:
   contents: write
@@ -24,13 +24,27 @@ jobs:
         with:
           haxe-version: 4.3.6
 
-      - name: Install Libraries (hmm)
+      - name: Install Libraries (explicit, from hmm.json)
         shell: cmd
         working-directory: FNF-NovaFlare-Engine-1.1.8
         run: |
           haxelib setup C:\haxelib
-          haxelib install hmm --quiet
-          haxelib run hmm install
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel-addons 3.2.2 --quiet
+          haxelib install flixel-tools 1.5.1 --quiet
+          haxelib install hscript 2.5.0 --quiet
+          haxelib install tjson --quiet
+          haxelib install hxdiscord_rpc --quiet
+          haxelib git lime https://github.com/beihu235/lime develop
+          haxelib git flixel https://github.com/beihu235/flixel dev
+          haxelib git flixel-ui https://github.com/MaoPou/flixel-ui-beauty dev
+          haxelib git hxcpp https://github.com/beihu235/hxcpp master
+          haxelib git hxvlc https://github.com/beihu235/hxvlc-1.8.1 main
+          haxelib git SScript https://github.com/beihu235/SScript-8.1.6 main
+          haxelib git linc_luajit https://github.com/beihu235/linc_luajit-rewriten main
+          haxelib git flxanimate https://github.com/ShadowMario/flxanimate dev
+          haxelib git funkin.vis https://github.com/beihu235/funkVis-FrequencyFixed main
+          haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git 57f5d47f2533fd0c3dcd025a86cb86c0dfa0b6d2
           haxelib list
 
       - name: Compile
