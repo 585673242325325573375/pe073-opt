@@ -64,9 +64,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_combo_opp'), Lang.t('opt_combo_opp_desc'), 'comboWithOpponent', 'bool');
 		addOption(option);
 
-		var option:Option = new Option(Lang.isEn() ? 'Chunked chart (v6)' : '分块谱面（v6）',
-			Lang.isEn() ? 'Split the chart into blocks: 10M notes/block with HCC cache, 50k without. Only two blocks stay in memory, so there is no 2GB single-block wall.'
-			: '把谱面切成块：开 hcc 缓存时 1000 万颗/块，关掉时 5 万颗/块。内存里只留两块，不再撞 2GB 单块墙。',
+		var option:Option = new Option(Lang.isEn() ? 'Chunked chart (v7)' : '分块谱面（v7）',
+			Lang.isEn() ? 'Split the chart into blocks: 10M notes/block with HCC cache, 50k without. Data is written as parts (<=1.8GB each) because seek() is 32-bit. Only two blocks stay in memory.'
+			: '把谱面切成块：开 hcc 缓存时 1000 万颗/块，关掉时 5 万颗/块；数据按 ≤1.8GB 分卷写盘（seek 是 32 位的）。内存里只留两块。',
 			'chunkCache', 'bool');
 		addOption(option);
 

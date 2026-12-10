@@ -58,6 +58,8 @@ class ChartCache
 	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
 	static inline var VERSION:Int = 5;
 	static inline var VERSION_CHUNK:Int = 6;
+	static inline var VERSION_PARTS:Int = 7;      // 分卷：Haxe 的 seek() 是 32 位，单文件超 2GB 定不了位
+	static inline var PART_MAX:Int = 1800000000;  // 单卷上限 1.8GB
 	static inline var CACHE_DIR:String = 'mods/cache';
 
 	static var oldNoteTypeList:Array<String> = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation'];
@@ -245,7 +247,7 @@ class ChartCache
 
 			var out = new BytesOutput();
 			out.writeInt32(MAGIC);
-			out.writeInt32(ClientPrefs.data.chunkCache ? VERSION_CHUNK : VERSION);
+			out.writeInt32(ClientPrefs.data.chunkCache ? VERSION_PARTS : VERSION);
 
 			writeStr(out, songJson.song == null ? '' : songJson.song);
 			out.writeFloat(songJson.bpm == null ? 0 : songJson.bpm);
@@ -394,11 +396,11 @@ class ChartCache
 				else sortedMode = 'skipped span=' + span;
 			}
 
-			// ---- 落盘：分块（v6）或整份（v5）----
+			// ---- 落盘：分卷（v7，单卷 1.8GB 封顶）或整份（v5）----
 			var wantChunk:Bool = ClientPrefs.data.chunkCache;
 			if (wantChunk && noteTotal > 0)
 			{
-				writeChunked(path, out.getBytes(), noteTotal, timeArr, susArr, packArr, order);
+				writeParts(path, out.getBytes(), noteTotal, timeArr, susArr, packArr, order);
 				sortedMode += ' chunked=' + (ClientPrefs.data.cacheCharts ? 10000000 : 50000);
 			}
 			else
@@ -446,34 +448,42 @@ class ChartCache
 		try
 		{
 			var path:String = pathFor(k, lab);
-			var bytes = File.getBytes(path);
-			var input = new BytesInput(bytes, 0, bytes.length);
 
-			if (input.readInt32() != MAGIC) throw 'bad magic';
-			var ver:Int = input.readInt32();
-			if (ver != VERSION && ver != VERSION_CHUNK) throw 'bad version ' + ver;
-			chunked = (ver == VERSION_CHUNK);
+			// 注意：这里绝不能 File.getBytes(path)。
+			// 单文件超 2^31-1 时 Haxe 的 Int 长度会溢出，整份读必然失败 —— v153 就是死在这。
+			var fin = File.read(path, true);
+
+			if (fin.readInt32() != MAGIC) { fin.close(); throw 'bad magic'; }
+			var ver:Int = fin.readInt32();
+			if (ver != VERSION && ver != VERSION_CHUNK && ver != VERSION_PARTS)
+			{
+				fin.close();
+				throw 'bad version ' + ver;
+			}
+			chunked = (ver == VERSION_CHUNK || ver == VERSION_PARTS);
+			multiPart = (ver == VERSION_PARTS);
+			v6Single = (ver == VERSION_CHUNK);
 
 			key = k;
 			label = lab;
 
-			metaSong = readStr(input);
-			metaBpm = input.readFloat();
-			metaSpeed = input.readFloat();
-			metaPlayer1 = readStr(input);
-			metaPlayer2 = readStr(input);
-			metaGF = readStr(input);
-			metaStage = readStr(input);
-			metaVoices = input.readByte() == 1;
-			metaRGB = input.readByte() == 1;
+			metaSong = fStr(fin);
+			metaBpm = fin.readFloat();
+			metaSpeed = fin.readFloat();
+			metaPlayer1 = fStr(fin);
+			metaPlayer2 = fStr(fin);
+			metaGF = fStr(fin);
+			metaStage = fStr(fin);
+			metaVoices = fin.readByte() == 1;
+			metaRGB = fin.readByte() == 1;
 
-			metaArrow = readStr(input);
-			metaSplash = readStr(input);
-			metaGoChar = readStr(input);
-			metaGoSound = readStr(input);
-			metaGoLoop = readStr(input);
-			metaGoEnd = readStr(input);
-			var eventsStr:String = readStr(input);
+			metaArrow = fStr(fin);
+			metaSplash = fStr(fin);
+			metaGoChar = fStr(fin);
+			metaGoSound = fStr(fin);
+			metaGoLoop = fStr(fin);
+			metaGoEnd = fStr(fin);
+			var eventsStr:String = fStr(fin);
 			try
 			{
 				var ev:Dynamic = (eventsStr == null || eventsStr.length < 1) ? null : Json.parse(eventsStr);
@@ -481,19 +491,19 @@ class ChartCache
 			}
 			catch (e:Dynamic) { events = []; }
 
-			var typeCount:Int = input.readInt32();
+			var typeCount:Int = fin.readInt32();
 			types = [];
-			for (i in 0...typeCount) types.push(readStr(input));
+			for (i in 0...typeCount) types.push(fStr(fin));
 
-			sectionCount = input.readInt32();
+			sectionCount = fin.readInt32();
 			sections = [];
 			sectionSteps = [];
 			for (i in 0...sectionCount)
 			{
-				var st:Float = input.readFloat();
-				var lis:Int = input.readInt32();
-				var bpm:Float = input.readFloat();
-				var flags:Int = input.readInt32();
+				var st:Float = fin.readFloat();
+				var lis:Int = fin.readInt32();
+				var bpm:Float = fin.readFloat();
+				var flags:Int = fin.readInt32();
 				sections.push({
 					startTime: st,
 					lengthInSteps: lis,
@@ -508,59 +518,88 @@ class ChartCache
 				sectionSteps.push(useBpm > 0 ? ((60 / useBpm) * 1000) / 4 : 0);
 			}
 
+			winPath = path;
+			winStem = path.substr(0, path.length - 4);
+
 			if (chunked)
 			{
-				// ---- v6：只读头 + 块表，然后只加载第 0 块 ----
-				total = Std.int(input.readDouble());
-				blockSize = input.readInt32();
-				blockCount = input.readInt32();
+				total = Std.int(fin.readDouble());
+				blockSize = fin.readInt32();
+				blockCount = fin.readInt32();
 				blockBase = new Vector<Int>(blockCount);
 				blockFirst = new Vector<Int>(blockCount);
 				blockOff = new Vector<Float>(blockCount);
 				blockCarryCount = new Vector<Int>(blockCount);
-				for (i in 0...blockCount)
+
+				if (multiPart)
 				{
-					blockFirst[i] = input.readInt32();
-					blockBase[i] = input.readInt32();
-					input.readInt32(); // 块内颗数（可由 blockBase 推）
-					blockCarryCount[i] = input.readInt32();
-					blockOff[i] = input.readDouble();
+					partCount = fin.readInt32();
+					blockPart = new Vector<Int>(blockCount);
+					blockOffI = new Vector<Int>(blockCount);
+					for (i in 0...blockCount)
+					{
+						blockFirst[i] = fin.readInt32();
+						blockBase[i] = fin.readInt32();
+						fin.readInt32(); // 块内颗数可由 blockBase 推
+						blockCarryCount[i] = fin.readInt32();
+						blockPart[i] = fin.readInt32();
+						blockOffI[i] = fin.readInt32();
+						blockOff[i] = blockOffI[i];
+					}
 				}
+				else
+				{
+					for (i in 0...blockCount)
+					{
+						blockFirst[i] = fin.readInt32();
+						blockBase[i] = fin.readInt32();
+						fin.readInt32();
+						blockCarryCount[i] = fin.readInt32();
+						blockOff[i] = fin.readDouble();
+					}
+				}
+				fin.close();
+
 				times = null;
 				susLens = null;
 				packs = null;
-				winPath = path;
 				winBlock = -1;
+				winPrevBlock = -1;
 				winFirst = 0;
 				winN = 0;
 				preBlock = -1;
 				preBytes = null;
 				preBusy = false;
-				bytes = null;
-				input = null;
 				if (blockCount > 0) loadBlock(0);
 			}
 			else
 			{
-				total = input.readInt32();
+				total = fin.readInt32();
+				var nbytes:Int = total * 12;
+				var all:Bytes = (nbytes > 0) ? fin.read(nbytes) : Bytes.alloc(0);
+				fin.close();
 				times = new Vector<Int>(total);
 				susLens = new Vector<Int>(total);
 				packs = new Vector<Int>(total);
+				var inp = new BytesInput(all, 0, all.length);
 				for (i in 0...total)
 				{
-					times[i] = input.readInt32();
-					susLens[i] = input.readInt32();
-					packs[i] = input.readInt32();
+					times[i] = inp.readInt32();
+					susLens[i] = inp.readInt32();
+					packs[i] = inp.readInt32();
 				}
-				bytes = null;
+				all = null;
+				inp = null;
 			}
+
 			cursor = 0;
 			active = total > 0;
 			if (ClientPrefs.data.diagClusters)
 			{
 				try { diagClusters(); } catch (e:Dynamic) { trace('[ChartCache] diag failed: ' + e); }
 			}
-			trace('[ChartCache] loaded ' + total + ' notes from ' + path);
+			trace('[ChartCache] loaded ' + total + ' notes from ' + path
+				+ (multiPart ? (' (parts=' + partCount + ')') : ''));
 
 			return buildSwag();
 		}
@@ -574,6 +613,29 @@ class ChartCache
 		#else
 		return null;
 		#end
+	}
+
+	/** 从文件流里读一个「长度 + 字节」字符串（和 writeStr 对称） */
+	static function fStr(fin:sys.io.FileInput):String
+	{
+		var n:Int = fin.readInt32();
+		if (n <= 0) return '';
+		var b:Bytes = fin.read(n);
+		var sb = new StringBuf();
+		for (i in 0...n) sb.add(String.fromCharCode(b.get(i)));
+		return sb.toString();
+	}
+
+	static function partPathOf(b:Int):String
+	{
+		var p:Int = (blockPart != null && b >= 0 && b < blockPart.length) ? blockPart[b] : 0;
+		return winStem + '.hccp' + p;
+	}
+
+	static function blockOffInt(b:Int):Int
+	{
+		if (multiPart && blockOffI != null) return blockOffI[b];
+		return Std.int(blockOff[b]);
 	}
 
 	// ---------------------------------------------------------------- 大谱面直接吃 JSON（不建 anon 树）
@@ -1152,8 +1214,14 @@ class ChartCache
 	public static var blockBase:Vector<Int>;
 	public static var blockFirst:Vector<Int>;
 	public static var blockOff:Vector<Float>;
+	public static var blockPart:Vector<Int>;   // v7：该块在哪个分卷
+	static var blockOffI:Vector<Int>;          // v7：块在分卷内的 32 位偏移
+	public static var partCount:Int = 0;
+	public static var multiPart:Bool = false;
+	static var v6Single:Bool = false;
 
 	static var winPath:String = '';
+	static var winStem:String = '';
 	static var winBlock:Int = -1;
 	static var winFirst:Int = 0;
 	static var winN:Int = 0;
@@ -1218,7 +1286,7 @@ class ChartCache
 
 	public static function loadBlock(b:Int):Void
 	{
-		if (b < 0 || b >= blockCount || b == winBlock || winPath.length < 1) return;
+		if (b < 0 || b >= blockCount || b == winBlock || winStem.length < 1) return;
 		var base:Int = blockBase[b];
 		var n:Int = blockNotes(b);
 		if (n <= 0) return;
@@ -1235,8 +1303,8 @@ class ChartCache
 		{
 			try
 			{
-				var fin = File.read(winPath, true);
-				fin.seek(Std.int(blockOff[b]), SeekBegin);
+				var fin = File.read(multiPart ? partPathOf(b) : winPath, true);
+				fin.seek(blockOffInt(b), SeekBegin);
 				bytes = fin.read((n + cc) * 12);
 				fin.close();
 			}
@@ -1296,8 +1364,8 @@ class ChartCache
 	{
 		if (!chunked || b < 0 || b >= blockCount) return;
 		if (preBlock == b || preBytes != null || preBusy) return;
-		var path:String = winPath;
-		var off:Int = Std.int(blockOff[b]);
+		var path:String = multiPart ? partPathOf(b) : winPath;
+		var off:Int = blockOffInt(b);
 		var n:Int = blockNotes(b);
 		if (n <= 0) return;
 		preBlock = b;
@@ -1436,7 +1504,14 @@ class ChartCache
 	}
 
 	/** 分块落盘：头 + 块表 + 块数据，边写边回填块表 */
-	static function writeChunked(path:String, prefix:Bytes, totalNotes:Int,
+	/**
+	 * v7 分卷写盘。
+	 * 为什么必须分卷：Haxe 的 FileInput.seek(pos:Int) 是 32 位，单文件超过 2.147GB 就没法定位，
+	 * 而 2.5 亿颗的谱面是 2.8GB。这里把数据切成 <label>.hccp0/.hccp1/...，每卷 ≤ 1.8GB，
+	 * 块表里存「卷号 + 卷内 32 位偏移」，读的时候各卷独立 seek，永远不越 32 位。
+	 * 头文件 <label>.hcc 最后写，块表一次成型，不需要回填。
+	 */
+	static function writeParts(path:String, prefix:Bytes, totalNotes:Int,
 		timeArr:Vector<Int>, susArr:Vector<Int>, packArr:Vector<Int>, order:Vector<Int>):Void
 	{
 		var bs:Int = ClientPrefs.data.cacheCharts ? 10000000 : 50000;
@@ -1444,26 +1519,27 @@ class ChartCache
 		var bc:Int = Std.int((totalNotes + bs - 1) / bs);
 		if (bc < 1) bc = 1;
 
-		var fout = File.write(path, true);
-		fout.write(prefix);
-		fout.writeDouble(totalNotes); // Int64 用 double 存（2^53 内无损），BytesOutput 没有 writeInt64
-		fout.writeInt32(bs);
-		fout.writeInt32(bc);
-		var tablePos:Int = fout.tell();
-		// 表项 24B：firstTime / base / count / carryCount / offset(Double)
-		for (i in 0...bc)
+		var stem:String = path.substr(0, path.length - 4);
+
+		// 清掉上一次留下的分卷，避免新旧两批混着读
+		var old:Int = 0;
+		while (old < 4096 && FileSystem.exists(stem + '.hccp' + old))
 		{
-			fout.writeInt32(0);
-			fout.writeInt32(0);
-			fout.writeInt32(0);
-			fout.writeInt32(0);
-			fout.writeDouble(0);
+			try FileSystem.deleteFile(stem + '.hccp' + old) catch (e:Dynamic) {}
+			old++;
 		}
 
-		// 跨块长条的回看窗口：只找紧邻边界之前的这些颗，够覆盖所有真实 hold
-		// 注意：ClientPrefs.chunkCarry 关掉时整段跳过——不扫、不写 carry 区，
-		// 每块省掉最多 4096 条 × 12B ≈ 48KB，同时省掉写盘时那次回看。
+		var tFirst = new Vector<Int>(bc);
+		var tBase = new Vector<Int>(bc);
+		var tCount = new Vector<Int>(bc);
+		var tCarry = new Vector<Int>(bc);
+		var tPart = new Vector<Int>(bc);
+		var tOff = new Vector<Int>(bc);
+
 		var lookback:Int = 200000;
+		var curPart:Int = 0;
+		var fout = File.write(stem + '.hccp0', true);
+		var partPos:Float = 0;
 
 		for (b in 0...bc)
 		{
@@ -1490,7 +1566,22 @@ class ChartCache
 				if (carryIdx.length > 4096) carryIdx = carryIdx.slice(carryIdx.length - 4096);
 			}
 
-			var off:Float = fout.tell();
+			var need:Float = (carryIdx.length + n) * 12;
+			if (partPos + need > PART_MAX && partPos > 0)
+			{
+				fout.close();
+				curPart++;
+				fout = File.write(stem + '.hccp' + curPart, true);
+				partPos = 0;
+			}
+
+			tFirst[b] = firstT;
+			tBase[b] = base;
+			tCount[b] = n;
+			tCarry[b] = carryIdx.length;
+			tPart[b] = curPart;
+			tOff[b] = Std.int(partPos);
+
 			for (src in carryIdx)
 			{
 				fout.writeInt32(timeArr[src]);
@@ -1504,16 +1595,25 @@ class ChartCache
 				fout.writeInt32(susArr[src]);
 				fout.writeInt32(packArr[src]);
 			}
-
-			var back:Int = fout.tell();
-			fout.seek(tablePos + b * 24, SeekBegin);
-			fout.writeInt32(firstT);
-			fout.writeInt32(base);
-			fout.writeInt32(n);
-			fout.writeInt32(carryIdx.length);
-			fout.writeDouble(off);
-			fout.seek(back, SeekBegin);
+			partPos += need;
 		}
 		fout.close();
+
+		var hout = File.write(path, true);
+		hout.write(prefix);
+		hout.writeDouble(totalNotes);
+		hout.writeInt32(bs);
+		hout.writeInt32(bc);
+		hout.writeInt32(curPart + 1);
+		for (b in 0...bc)
+		{
+			hout.writeInt32(tFirst[b]);
+			hout.writeInt32(tBase[b]);
+			hout.writeInt32(tCount[b]);
+			hout.writeInt32(tCarry[b]);
+			hout.writeInt32(tPart[b]);
+			hout.writeInt32(tOff[b]);
+		}
+		hout.close();
 	}
 }

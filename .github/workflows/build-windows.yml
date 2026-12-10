@@ -1,4 +1,4 @@
-# v153 build trigger
+# v154 build trigger — chart cache v7 (streaming header read + multi-part data)
 
 name: build-windows-patched
 
