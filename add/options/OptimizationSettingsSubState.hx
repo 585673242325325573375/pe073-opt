@@ -64,6 +64,18 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_combo_opp'), Lang.t('opt_combo_opp_desc'), 'comboWithOpponent', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.isEn() ? 'Chunked chart (v6)' : '分块谱面（v6）',
+			Lang.isEn() ? 'Split the chart into blocks: 10M notes/block with HCC cache, 50k without. Only two blocks stay in memory, so there is no 2GB single-block wall.'
+			: '把谱面切成块：开 hcc 缓存时 1000 万颗/块，关掉时 5 万颗/块。内存里只留两块，不再撞 2GB 单块墙。',
+			'chunkCache', 'bool');
+		addOption(option);
+
+		var option:Option = new Option(Lang.isEn() ? 'Carry holds across blocks' : '跨块长条修复',
+			Lang.isEn() ? 'Copies holds that cross a block boundary into the next block (needed when starting mid-chart). Off = saves disk and conversion time, but a cross-boundary hold cannot be rebuilt.'
+			: '把跨块边界的长条复制进下一块。关掉能省一点磁盘和转换时间，代价是跨区长条无法被补回。',
+			'chunkCarry', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_diag_clusters'), Lang.t('opt_diag_clusters_desc'), 'diagClusters', 'bool');
 		addOption(option);
 

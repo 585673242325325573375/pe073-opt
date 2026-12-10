@@ -88,6 +88,27 @@ jobs:
           }
         shell: pwsh
 
+      - name: Chunked chart (v6) wiring
+        run: |
+          $ps='engine/source/states/PlayState.hx'
+          if (Test-Path $ps) {
+            $c = Get-Content $ps -Raw
+            $c = [regex]::Replace($c, 'ChartCache\.times\[([^\[\]]*)\]', 'ChartCache.T($1)')
+            $c = [regex]::Replace($c, 'ChartCache\.packs\[([^\[\]]*)\]', 'ChartCache.P($1)')
+            $c = [regex]::Replace($c, 'ChartCache\.susLens\[([^\[\]]*)\]', 'ChartCache.S($1)')
+            if ($c -notmatch 'ChartCache\.upperBound') {
+              $c = $c.Replace('var hi:Int = ChartCache.total - 1;', "if (ChartCache.chunked) return ChartCache.upperBound(from, tEnd);`r`n`t`tvar hi:Int = ChartCache.total - 1;")
+            }
+            Set-Content -Path $ps -Value $c -NoNewline
+          }
+          $cp='engine/source/backend/ClientPrefs.hx'
+          $cc = Get-Content $cp -Raw
+          if ($cc -notmatch 'chunkCache') {
+            $cc = $cc.Replace('public var disableGC:Bool = false;', "public var disableGC:Bool = false;`r`n`tpublic var chunkCache:Bool = false;`r`n`tpublic var chunkCarry:Bool = true;")
+            Set-Content -Path $cp -Value $cc -NoNewline
+          }
+        shell: pwsh
+
       - name: Inject Mobile Prefs Fields
         run: |
           $p='engine/source/backend/ClientPrefs.hx'
