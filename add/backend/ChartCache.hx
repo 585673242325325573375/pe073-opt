@@ -2,7 +2,6 @@ package backend;
 
 import haxe.ds.Vector;
 import haxe.io.Bytes;
-import haxe.Int64;
 import sys.io.FileSeek;
 import haxe.io.BytesInput;
 import haxe.io.BytesOutput;
@@ -512,7 +511,7 @@ class ChartCache
 			if (chunked)
 			{
 				// ---- v6：只读头 + 块表，然后只加载第 0 块 ----
-				total = Std.int(Int64.toInt(input.readInt64()));
+				total = Std.int(input.readDouble());
 				blockSize = input.readInt32();
 				blockCount = input.readInt32();
 				blockBase = new Vector<Int>(blockCount);
@@ -1447,7 +1446,7 @@ class ChartCache
 
 		var fout = File.write(path, true);
 		fout.write(prefix);
-		fout.writeInt64(totalNotes);
+		fout.writeDouble(totalNotes); // Int64 用 double 存（2^53 内无损），BytesOutput 没有 writeInt64
 		fout.writeInt32(bs);
 		fout.writeInt32(bc);
 		var tablePos:Int = fout.tell();
