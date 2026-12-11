@@ -26,6 +26,15 @@ class ChartCache
 	public static var packs:Vector<Int>;  // data(3) | type(10)<<3 | mustPress<<13 | gfNote<<14 | section(10)<<15 | subMs(7)<<25
 
 	public static var total:Int = 0;
+
+	// ===== 前缀和（结算加速）=====
+	// 每 CK_STEP 颗记录一次「我方音符(mustPress)的累计数量」。结算时用两次查表 + 少量残余替代逐颗循环。
+	// 内存：2.5 亿颗 / 1024 × 4B ≈ 1MB。
+	static inline var CK_STEP:Int = 1024;
+	static var ckPlayer:Vector<Int> = null;
+	static var ckSorted:Bool = true;
+	static var ckReady:Bool = false;
+	static var ckMode:String = 'none';
 	public static var cursor:Int = 0;
 	public static var types:Array<String> = [];
 
@@ -602,6 +611,7 @@ class ChartCache
 					idx += cnt;
 				}
 				fin.close();
+				buildCheckpoints();
 			}
 
 			cursor = 0;
@@ -625,6 +635,114 @@ class ChartCache
 		#else
 		return null;
 		#end
+	}
+
+	// ---------------------------------------------------------------- 前缀和 / 二分
+
+	/** 整表模式（V5/V6 单文件）才有 times/packs 常驻，分块模式走线性结算 */
+	public static function hasTable():Bool
+		return (times != null && packs != null && total > 0);
+
+	/** 检查点是否可用（不可用时调用方必须退回逐颗线性扫描） */
+	public static function hasCk():Bool
+		return ckReady && ckPlayer != null && ckSorted;
+
+	public static function ckModeName():String
+		return ckMode;
+
+	/** 一趟 O(n)：建检查点，同时校验 times 是否非降（不满足就放弃检查点，绝不给出错误分数） */
+	public static function buildCheckpoints():Void
+	{
+		ckReady = false;
+		ckPlayer = null;
+		ckSorted = true;
+		ckMode = 'none';
+		if (times == null || packs == null || total <= 0)
+		{
+			ckMode = 'no-table';
+			return;
+		}
+		var slots:Int = Std.int(total / CK_STEP) + 2;
+		var cp:Vector<Int> = new Vector<Int>(slots);
+		var cnt:Int = 0;
+		var last:Float = Math.NEGATIVE_INFINITY;
+		var ci:Int = 0;
+		cp[0] = 0;
+		for (i in 0...total)
+		{
+			var tv:Int = times[i];
+			if (tv < last)
+			{
+				// 谱面没排好序：二分不可用。放弃检查点，退回线性（正确性优先）
+				ckSorted = false;
+				ckMode = 'unsorted';
+				trace('[ChartCache] times not sorted at ' + i + ', prefix disabled');
+				return;
+			}
+			last = tv;
+			if ((packs[i] & (1 << 13)) != 0) cnt++;
+			if (((i + 1) % CK_STEP) == 0) cp[++ci] = cnt;
+		}
+		while (ci + 1 < slots) cp[++ci] = cnt;
+		ckPlayer = cp;
+		ckReady = true;
+		ckMode = 'prefix';
+		trace('[ChartCache] prefix checkpoints ready: step=' + CK_STEP + ' slots=' + (ci + 1) + ' for ' + total + ' notes');
+	}
+
+	static inline function ckAt(i:Int):Int
+	{
+		if (ckPlayer == null) return 0;
+		var j:Int = Std.int(i / CK_STEP);
+		if (j < 0) return 0;
+		if (j >= ckPlayer.length) return ckPlayer[ckPlayer.length - 1];
+		return ckPlayer[j];
+	}
+
+	/** 第一个 times[i] > t 的下标（O(log n)，2.5 亿 ≈ 28 步） */
+	public static function upperBoundTime(t:Float):Int
+	{
+		if (times == null) return total;
+		var lo:Int = 0;
+		var hi:Int = total;
+		while (lo < hi)
+		{
+			var mid:Int = (lo + hi) >> 1;
+			if (times[mid] <= t) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo;
+	}
+
+	/** [from, to) 区间内「我方音符」的精确数量：检查点差值 + 两端残余（≤ 2×CK_STEP） */
+	public static function countMust(from:Int, to:Int):Int
+	{
+		if (from < 0) from = 0;
+		if (to > total) to = total;
+		if (to <= from || packs == null) return 0;
+		if (!ckReady) return countMustLinear(from, to);
+
+		var p0:Int = Std.int((from + CK_STEP - 1) / CK_STEP) * CK_STEP; // 上取整到检查点
+		var pc:Int = Std.int(to / CK_STEP) * CK_STEP;                    // 下取整到检查点
+		if (p0 > to) p0 = to;
+		if (pc > to) pc = to;
+		if (pc <= p0)
+		{
+			// 两端落在同一个检查点区间内：直接线性（≤ 2×CK_STEP 次）
+			return countMustLinear(from, to);
+		}
+		var r:Int = ckAt(pc) - ckAt(p0);
+		r += countMustLinear(from, p0);
+		r += countMustLinear(pc, to);
+		return r;
+	}
+
+	static function countMustLinear(from:Int, to:Int):Int
+	{
+		var r:Int = 0;
+		for (i in from...to)
+			if ((packs[i] & (1 << 13)) != 0) r++;
+		return r;
 	}
 
 	/** 从文件流里读一个「长度 + 字节」字符串（和 writeStr 对称） */

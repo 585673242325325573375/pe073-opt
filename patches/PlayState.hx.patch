@@ -161,7 +161,7 @@ index 9c5903c..987db3a 100644
  		#if LUA_ALLOWED
  		for (notetype in noteTypes)
  			startLuasNamed('custom_notetypes/' + notetype + '.lua');
-@@ -1111,25 +1197,516 @@ class PlayState extends MusicBeatState
+@@ -1111,25 +1197,536 @@ class PlayState extends MusicBeatState
  	// `updateScore = function(miss:Bool = false) { ... }
  	// its like if it was a variable but its just a function!
  	// cool right? -Crow
@@ -527,6 +527,11 @@ index 9c5903c..987db3a 100644
 +	private function superUpdateFakeNotes(t:Float):Void
 +	{
 +		if (!spInited) spInitFakeNotes();
++		if (!ChartCache.hasTable())
++		{
++			for (i in 0...SP_FAKE_COUNT) spFakeAt(i).visible = false;
++			return;
++		}
 +		var show:Bool = spDense && ClientPrefs.data.showNotes;
 +		var span:Int = spAheadEnd - spSettlePtr;
 +		var fakeCrochet:Float = (60 / SONG.bpm) * 1000;
@@ -571,13 +576,28 @@ index 9c5903c..987db3a 100644
 +		var t:Float = Conductor.songPosition;
 +
 +		// 1) 批量结算：把 [上次游标, t] 内到点的音符一次记账（纯整数，无对象操作）
++		//    整表(V5)模式走「前缀和 + 二分」：一帧 1.4 万次迭代 → 28 步二分 + ≤2×1024 次残余。
++		//    检查点不可用（分块 V7 / 谱面未排序）时自动退回逐颗扫描，结果完全一致，绝不跳记。
 +		var k:Int = 0;
 +		var ko:Int = 0;
-+		while (spSettlePtr < ChartCache.total && ChartCache.times[spSettlePtr] <= t)
++		if (ChartCache.hasCk())
 +		{
-+			if ((ChartCache.packs[spSettlePtr] & (1 << 13)) != 0) k++;
-+			else ko++;
-+			spSettlePtr++;
++			var newPtr:Int = ChartCache.upperBoundTime(t);
++			if (newPtr > spSettlePtr)
++			{
++				k = ChartCache.countMust(spSettlePtr, newPtr);
++				ko = (newPtr - spSettlePtr) - k;
++				spSettlePtr = newPtr;
++			}
++		}
++		else
++		{
++			while (spSettlePtr < ChartCache.total && ChartCache.times[spSettlePtr] <= t)
++			{
++				if ((ChartCache.packs[spSettlePtr] & (1 << 13)) != 0) k++;
++				else ko++;
++				spSettlePtr++;
++			}
 +		}
 +		if (k > 0 || ko > 0) superBulkScore(k, ko);
 +
