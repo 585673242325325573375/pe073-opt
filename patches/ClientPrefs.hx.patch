@@ -2,7 +2,7 @@ diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
 index 3af5dae..594561b 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,24 @@ import states.TitleState;
+@@ -12,6 +12,25 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;

@@ -722,7 +722,7 @@ index 9c5903c..987db3a 100644
  
  				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
  				final floorSus:Int = Math.floor(susLength);
-@@ -1411,10 +1989,324 @@ class PlayState extends MusicBeatState
+@@ -1411,10 +1989,338 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
