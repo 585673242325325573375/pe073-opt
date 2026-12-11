@@ -1,4 +1,4 @@
-# v154 build trigger — chart cache v7 (streaming header read + multi-part data)
+# v156 build trigger — v154 chunked v7 + HXCPP_GC_BIG_BLOCKS
 
 name: build-windows-patched
 
@@ -168,6 +168,7 @@ jobs:
           $xml = Get-Content engine/Project.xml -Raw
           $xml = $xml -replace '</project>', '<define name="HXCPP_COMPILE_CACHE" value="C:/hxcppcache" /></project>'
           $xml = $xml -replace '</project>', '<define name="PE_MOBILE" /></project>'
+          $xml = $xml -replace '</project>', '<define name="HXCPP_GC_BIG_BLOCKS" /></project>'
           Set-Content engine/Project.xml $xml
         shell: pwsh
 
