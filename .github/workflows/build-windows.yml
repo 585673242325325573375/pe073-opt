@@ -1,4 +1,4 @@
-# v156 build trigger — v154 chunked v7 + HXCPP_GC_BIG_BLOCKS
+# v157 build trigger — Turbo mode (fixed spawn budget + living cap)
 
 name: build-windows-patched
 
