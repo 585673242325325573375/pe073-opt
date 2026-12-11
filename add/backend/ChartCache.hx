@@ -444,6 +444,14 @@ class ChartCache
 		for (i in 0...s.length) out.writeByte(s.charCodeAt(i) & 0xFF);
 	}
 
+	static function fStr(fin:sys.io.FileInput):String
+	{
+		var len:Int = fin.readInt32();
+		var b = new StringBuf();
+		for (i in 0...len) b.add(String.fromCharCode(fin.readByte()));
+		return b.toString();
+	}
+
 	static function readStr(input:BytesInput):String
 	{
 		var len:Int = input.readInt32();
@@ -460,32 +468,33 @@ class ChartCache
 		try
 		{
 			var path:String = pathFor(k, lab);
-			var bytes = File.getBytes(path);
-			var input = new BytesInput(bytes, 0, bytes.length);
+			// 不用 File.getBytes：整表 hcc 会超过 2^31-1 字节，Haxe 的 Int 长度直接溢出。
+			// 这里顺序流式读头，音符数据再分块灌进 Vector<Int>（配合 HXCPP_GC_BIG_BLOCKS 吃满物理内存）。
+			var fin = File.read(path, true);
 
-			if (input.readInt32() != MAGIC) throw 'bad magic';
-			if (input.readInt32() != VERSION) throw 'bad version';
+			if (fin.readInt32() != MAGIC) { fin.close(); throw 'bad magic'; }
+			if (fin.readInt32() != VERSION) { fin.close(); throw 'bad version'; }
 
 			key = k;
 			label = lab;
 
-			metaSong = readStr(input);
-			metaBpm = input.readFloat();
-			metaSpeed = input.readFloat();
-			metaPlayer1 = readStr(input);
-			metaPlayer2 = readStr(input);
-			metaGF = readStr(input);
-			metaStage = readStr(input);
-			metaVoices = input.readByte() == 1;
-			metaRGB = input.readByte() == 1;
+			metaSong = fStr(fin);
+			metaBpm = fin.readFloat();
+			metaSpeed = fin.readFloat();
+			metaPlayer1 = fStr(fin);
+			metaPlayer2 = fStr(fin);
+			metaGF = fStr(fin);
+			metaStage = fStr(fin);
+			metaVoices = fin.readByte() == 1;
+			metaRGB = fin.readByte() == 1;
 
-			metaArrow = readStr(input);
-			metaSplash = readStr(input);
-			metaGoChar = readStr(input);
-			metaGoSound = readStr(input);
-			metaGoLoop = readStr(input);
-			metaGoEnd = readStr(input);
-			var eventsStr:String = readStr(input);
+			metaArrow = fStr(fin);
+			metaSplash = fStr(fin);
+			metaGoChar = fStr(fin);
+			metaGoSound = fStr(fin);
+			metaGoLoop = fStr(fin);
+			metaGoEnd = fStr(fin);
+			var eventsStr:String = fStr(fin);
 			try
 			{
 				var ev:Dynamic = (eventsStr == null || eventsStr.length < 1) ? null : Json.parse(eventsStr);
@@ -493,19 +502,19 @@ class ChartCache
 			}
 			catch (e:Dynamic) { events = []; }
 
-			var typeCount:Int = input.readInt32();
+			var typeCount:Int = fin.readInt32();
 			types = [];
-			for (i in 0...typeCount) types.push(readStr(input));
+			for (i in 0...typeCount) types.push(fStr(fin));
 
-			sectionCount = input.readInt32();
+			sectionCount = fin.readInt32();
 			sections = [];
 			sectionSteps = [];
 			for (i in 0...sectionCount)
 			{
-				var st:Float = input.readFloat();
-				var lis:Int = input.readInt32();
-				var bpm:Float = input.readFloat();
-				var flags:Int = input.readInt32();
+				var st:Float = fin.readFloat();
+				var lis:Int = fin.readInt32();
+				var bpm:Float = fin.readFloat();
+				var flags:Int = fin.readInt32();
 				sections.push({
 					startTime: st,
 					lengthInSteps: lis,
@@ -520,19 +529,31 @@ class ChartCache
 				sectionSteps.push(useBpm > 0 ? ((60 / useBpm) * 1000) / 4 : 0);
 			}
 
-			total = input.readInt32();
+			total = fin.readInt32();
 			times = new Vector<Int>(total);
 			susLens = new Vector<Int>(total);
 			packs = new Vector<Int>(total);
 
-			for (i in 0...total)
+			// 音符表按块灌：一次 50 万颗 = 6MB 缓冲，250M 颗也不会有单块大分配
+			var chunkNotes:Int = 500000;
+			var readCount:Int = 0;
+			while (readCount < total)
 			{
-				times[i] = input.readInt32();
-				susLens[i] = input.readInt32();
-				packs[i] = input.readInt32();
+				var k:Int = total - readCount;
+				if (k > chunkNotes) k = chunkNotes;
+				var buf:Bytes = fin.read(k * 12);
+				var inp = new BytesInput(buf, 0, buf.length);
+				for (j in 0...k)
+				{
+					times[readCount + j] = inp.readInt32();
+					susLens[readCount + j] = inp.readInt32();
+					packs[readCount + j] = inp.readInt32();
+				}
+				buf = null;
+				inp = null;
+				readCount += k;
 			}
-
-			bytes = null;
+			fin.close();
 			cursor = 0;
 			active = total > 0;
 			if (ClientPrefs.data.diagClusters)
