@@ -1,4 +1,4 @@
-# v157 build trigger 2 — turbo + patch hunk fix
+# v158 build — fix V5 whole-table Int32 overflow (segmented read)
 
 name: build-windows-patched
 

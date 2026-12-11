@@ -575,21 +575,33 @@ class ChartCache
 			else
 			{
 				total = fin.readInt32();
-				var nbytes:Int = total * 12;
-				var all:Bytes = (nbytes > 0) ? fin.read(nbytes) : Bytes.alloc(0);
-				fin.close();
+				// 注意：这里绝对不能写 `total * 12` 交给 Int。
+				// 25.0 亿颗 × 12 = 3.0GB，早超过 Int32 上限（2,147,483,647），
+				// 乘完变负数 → fin.read(负数) 抛异常 → 回落到解析 json（表现就是「V5 进不去」）。
+				// 按 50 万颗一段分段读，段内 6MB，永远不溢出，还省掉一次性 3GB 的 Bytes 缓冲。
 				times = new Vector<Int>(total);
 				susLens = new Vector<Int>(total);
 				packs = new Vector<Int>(total);
-				var inp = new BytesInput(all, 0, all.length);
-				for (i in 0...total)
+				var segSize:Int = 500000;
+				var idx:Int = 0;
+				while (idx < total)
 				{
-					times[i] = inp.readInt32();
-					susLens[i] = inp.readInt32();
-					packs[i] = inp.readInt32();
+					var cnt:Int = total - idx;
+					if (cnt > segSize) cnt = segSize;
+					var nb:Int = cnt * 12;
+					var seg:Bytes = fin.read(nb);
+					var inp = new BytesInput(seg, 0, nb);
+					for (j in 0...cnt)
+					{
+						times[idx + j] = inp.readInt32();
+						susLens[idx + j] = inp.readInt32();
+						packs[idx + j] = inp.readInt32();
+					}
+					seg = null;
+					inp = null;
+					idx += cnt;
 				}
-				all = null;
-				inp = null;
+				fin.close();
 			}
 
 			cursor = 0;
