@@ -18,6 +18,7 @@ index 3af5dae..594561b 100644
 +	public var throttleSettle:Bool = true;     // 结算/HUD 节流（开=每 33ms 结算一次；关=每颗即刻结算，精度最高但最费）
 +	public var showNps:Bool = true;            // 显示并计算 NPS（关=不统计也不显示，省掉每帧桶运算与文本拼接）
 +	public var superPerf:Bool = false;         // 超级性能模式：按时间轴批量结算，密集段只画假 Note（仅缓存谱面生效）
++	public var turboMode:Bool = false;         // Turbo：固定物化预算 + 存活上限（亿级谱面用，必须配合超级性能模式）
 +	public var artRateLimit:Bool = true;       // 判定艺术字限速（开=最多 60 次/秒；关=不限速，每帧都弹）
 +	public var comboWithOpponent:Bool = false;  // 连击含对手物量：开=自动播放时 combo 累计对手音符、对手侧只弹连击；关=原版口径
 +	public var diagClusters:Bool = false;        // 和弦完整性诊断：进谱时扫描缓存并写 diag_clusters.txt

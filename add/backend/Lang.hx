@@ -831,6 +831,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_nps_desc':
 				en ? 'OFF: NPS is neither computed nor shown (HUD and score line drop the NPS part). ON: normal.'
 				   : '关：完全不统计 NPS 也不显示（HUD 与成绩行都去掉 NPS 段）。开：正常显示并统计。';
+			case 'opt_turbo':            en ? 'TURBO MODE (100M+ charts)' : 'Turbo 模式（亿级谱面）';
+			case 'opt_turbo_desc':
+				en ? 'Fixed per-frame spawn budget plus a hard cap on living notes, so dense sections do not build thousands of sprites per frame. Requires Super Performance Mode.'
+				   : '每帧固定物化预算 + 存活音符硬上限，密集段不再每帧新建上千个箭头。必须和「超级性能模式」一起开。';
 			case 'opt_super':            en ? 'SUPER PERFORMANCE MODE' : '超级性能模式';
 			case 'opt_super_desc':
 				en ? 'No note objects judged: scores settle in bulk from the chart cache, arrows are pure visuals killed on the judgement line and limited by the note cap, spawned with the vanilla time window, characters keep still. Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'
