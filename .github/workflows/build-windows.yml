@@ -1,4 +1,4 @@
-# v158 build — fix V5 whole-table Int32 overflow (segmented read)
+# v159 build trigger — prefix-sum settlement
 
 name: build-windows-patched
 
