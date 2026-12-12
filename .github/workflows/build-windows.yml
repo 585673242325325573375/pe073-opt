@@ -1,4 +1,4 @@
-# v166 build trigger — never split a chord across frames (whole-group build, soft cap)
+# v167 build trigger — chord tolerance back to same-timestamp only (fix 0fps hang)
 
 name: build-windows-patched
 
