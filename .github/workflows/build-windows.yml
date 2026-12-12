@@ -1,4 +1,4 @@
-# v165 build trigger — visible-horizon spawn clamp (density x8 at same object count)
+# v166 build trigger — never split a chord across frames (whole-group build, soft cap)
 
 name: build-windows-patched
 
