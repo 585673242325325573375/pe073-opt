@@ -1,4 +1,4 @@
-# v181 build trigger — 10 pending items (rendering mode, memory hud, options reshuffle)
+# v182 build trigger — fix readonly FlxG.elapsed
 
 name: build-windows-patched
 
