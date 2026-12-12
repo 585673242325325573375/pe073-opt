@@ -6,7 +6,7 @@ import sys.FileSystem;
 import sys.io.Process;
 
 /**
- * 渲染模式（第一版）：把当前歌曲逐帧渲染成 MP4。
+ * 渲染模式：把当前歌曲逐帧渲染成 MP4。
  *
  * 原理和 JSE / JS Engine 的 Rendering Mode 一致，但时间轴自己接管：
  *   1. 不播放任何音频，歌曲时间由「固定步长」推进：每帧 +1000/fps 毫秒；
@@ -14,8 +14,11 @@ import sys.io.Process;
  *   3. 每帧画完之后用 window.readPixels() 抓游戏区域，直接写进 ffmpeg 的 stdin；
  *   4. ffmpeg 用 rawvideo(rgba) 管道吃数据，边渲边编码，内存占用恒定。
  *
- * 因此渲染速度只取决于机器能画多快，和视频帧率完全无关：
- * 机器快就 30 分钟渲完，机器慢就 3 小时，出来的视频一模一样。
+ * v184 关键修正：必须是「一次 update 对应一帧画面」。
+ * 以前开了 FlxG.fixedTimestep，FlxGame 会在慢帧里一口气补跑好几次 update，
+ * 每次 update 都推进 1/fps 的歌曲时间，但 postDraw 只抓到一帧 —— 于是掉帧时
+ * 歌往前走得比录下来的帧快，渲染时长被钉在真实时间上，低 fps 也快不起来。
+ * 现在固定步长关闭，一帧一 update 一抓图，渲染速度只取决于机器画多快。
  */
 class RenderRecorder
 {
@@ -32,9 +35,30 @@ class RenderRecorder
 	static var savedTimeScale:Float = 1;
 	static var hooked:Bool = false;
 
+	// v184：上一帧的真实耗时（秒），用来把 timeScale 折算成「恰好 1/fps」
+	public static var lastRealDelta:Float = 0;
+	static var lastStamp:Float = 0;
+	static var savedMaxElapsed:Float = 0.1;
+	static var startStamp:Float = 0;
+
 	inline public static function step():Float
 	{
 		return 1.0 / (fps > 0 ? fps : 60);
+	}
+
+	/**
+	 * 让游戏内部时间恰好走 1/fps：FlxGame 里 FlxG.elapsed = timeScale * 真实帧时间，
+	 * 所以按上一帧实测的真实耗时反推 timeScale。掉帧时 timeScale 会被压小，
+	 * 补间/计时器/动画一起变慢，画面不会跳，渲染也只是花更久，不会偷帧。
+	 */
+	public static function applyTimeScale(targetElapsed:Float):Void
+	{
+		var d:Float = lastRealDelta;
+		if (d < 0.00002) d = 0.00002;
+		var ts:Float = targetElapsed / d;
+		if (ts < 0.001) ts = 0.001;
+		if (ts > 64.0) ts = 64.0; // 低目标帧率（20~30）+ 机器很快时会算出十几倍，别夹太死
+		FlxG.timeScale = ts;
 	}
 
 	public static function begin(songName:String):Void
@@ -53,13 +77,23 @@ class RenderRecorder
 		wroteFirstFrame = false;
 		process = null;
 
-		// 渲染期间不限制引擎自身的帧率上限：能画多快画多快，视频帧率由 fps 决定
-		var loopRate:Int = ClientPrefs.data.unlockFPS ? 1200 : Std.int(Math.max(30, fps));
-		FlxG.updateFramerate = loopRate;
-		FlxG.drawFramerate = loopRate;
-		FlxG.fixedTimestep = true;
+		// v184：这里必须和视频帧率解耦。以前 loopRate 跟着目标 fps 走（30 帧就节流到 30Hz），
+		// 等于把渲染速度又钉回真实时间；现在一律不节流，机器能画多快就画多快，
+		// 每画一帧就写一帧进 ffmpeg，视频时长仍由 1/fps 的固定步长决定。
+		FlxG.updateFramerate = 1200;
+		FlxG.drawFramerate = 1200;
+		// v184：固定步长必须关掉。开着的话 FlxGame 会在慢帧里补跑多次 update，
+		// 每次 update 推 1/fps 的歌曲时间却只抓一帧图，结果就是「掉帧但没变慢」。
+		FlxG.fixedTimestep = false;
+		// 慢帧时别让 FlxG.elapsed 被 maxElapsed 截断，否则补间会偷偷卡一下
+		savedMaxElapsed = FlxG.maxElapsed;
+		FlxG.maxElapsed = 1.0;
 		FlxG.autoPause = false;
 		savedTimeScale = FlxG.timeScale;
+
+		lastRealDelta = step();
+		lastStamp = haxe.Timer.stamp();
+		startStamp = lastStamp;
 
 		var dir:String = ClientPrefs.data.renderPath;
 		if (dir == null || dir.length < 1) dir = 'assets/gameRenders/';
@@ -142,6 +176,15 @@ class RenderRecorder
 	static function onPostDraw():Void
 	{
 		if (!active) return;
+
+		// v184：这一帧画完的真实耗时 -> 下一帧的 timeScale 依据
+		var now:Float = haxe.Timer.stamp();
+		if (lastStamp > 0)
+		{
+			var d:Float = now - lastStamp;
+			if (d > 0.00002) lastRealDelta = d;
+		}
+		lastStamp = now;
 
 		var win = Application.current.window;
 		if (win == null) return;
@@ -229,6 +272,7 @@ class RenderRecorder
 		// 还原固定步长与帧率上限：不还原的话渲染结束后整个游戏会一直跑在渲染用的帧率上
 		FlxG.fixedTimestep = false;
 		FlxG.timeScale = savedTimeScale;
+		FlxG.maxElapsed = savedMaxElapsed;
 		var restore:Int = ClientPrefs.data.framerate;
 		if (restore < 1) restore = 60;
 		FlxG.updateFramerate = restore;
@@ -242,5 +286,12 @@ class RenderRecorder
 			process = null;
 		}
 		trace('[render] done, frames=' + frame + ' -> ' + outFile);
+		if (startStamp > 0)
+		{
+			var wall:Float = haxe.Timer.stamp() - startStamp;
+			var videoSec:Float = frame / (fps > 0 ? fps : 60);
+			trace('[render] wall=' + Std.int(wall) + 's video=' + Std.int(videoSec) + 's avgFPS='
+				+ (wall > 0 ? Std.int(frame / wall) : 0) + ' (目标 ' + Std.int(fps) + ')');
+		}
 	}
 }
