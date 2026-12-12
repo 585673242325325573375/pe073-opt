@@ -1,4 +1,4 @@
-# v173 build trigger — framerate range 20-1200 (game + renderer)
+# v176 build trigger — first working rendering mode (fixed step + ffmpeg pipe)
 
 name: build-windows-patched
 
@@ -45,6 +45,7 @@ jobs:
           copy /Y ..\add\backend\MemoryUtil.hx source\backend\MemoryUtil.hx
           copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
+          copy /Y ..\add\backend\RenderRecorder.hx source\backend\RenderRecorder.hx
           copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
           copy /Y ..\add\options\RenderSettingsSubState.hx source\options\RenderSettingsSubState.hx
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx

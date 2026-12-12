@@ -17,7 +17,7 @@ class RenderSettingsSubState extends BaseOptionsMenu
 		rpcTitle = 'Rendering Mode Settings Menu';
 
 		var option:Option = new Option('Rendering Mode',
-			'Master switch of the rendering mode. NOT IMPLEMENTED YET: turning it on does nothing for now.',
+			'If checked, the next song you play is rendered frame by frame into an MP4 instead of being played with audio. Requires ffmpeg.exe next to the game executable.',
 			'ffmpegMode', 'bool');
 		addOption(option);
 
@@ -55,7 +55,7 @@ class RenderSettingsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		var option:Option = new Option('Output Path',
-			'Where the finished video is placed. Editing this is not available yet.',
+			'Where the finished video is placed. Changing this is not available yet.',
 			'renderPath', 'string', ['assets/gameRenders/']);
 		addOption(option);
 
