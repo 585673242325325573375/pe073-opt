@@ -1,4 +1,4 @@
-# v161 build trigger #2 — fix toFixed (Haxe 无此方法)
+# v162 build trigger — cluster-aligned jump read, jump prefs, real frame probe
 
 name: build-windows-patched
 
