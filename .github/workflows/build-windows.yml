@@ -1,4 +1,4 @@
-# v160 build trigger — chartcache log to file
+# v161 build trigger — jump read (二分+步长抽样) + 逐帧探针
 
 name: build-windows-patched
 
