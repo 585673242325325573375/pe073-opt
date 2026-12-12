@@ -29,6 +29,7 @@ class RenderRecorder
 	static var process:Process = null;
 	static var wroteFirstFrame:Bool = false;
 	static var gcAccum:Float = 0;
+	static var savedTimeScale:Float = 1;
 	static var hooked:Bool = false;
 
 	inline public static function step():Float
@@ -58,6 +59,7 @@ class RenderRecorder
 		FlxG.drawFramerate = loopRate;
 		FlxG.fixedTimestep = true;
 		FlxG.autoPause = false;
+		savedTimeScale = FlxG.timeScale;
 
 		var dir:String = ClientPrefs.data.renderPath;
 		if (dir == null || dir.length < 1) dir = 'assets/gameRenders/';
@@ -226,6 +228,7 @@ class RenderRecorder
 
 		// 还原固定步长与帧率上限：不还原的话渲染结束后整个游戏会一直跑在渲染用的帧率上
 		FlxG.fixedTimestep = false;
+		FlxG.timeScale = savedTimeScale;
 		var restore:Int = ClientPrefs.data.framerate;
 		if (restore < 1) restore = 60;
 		FlxG.updateFramerate = restore;
