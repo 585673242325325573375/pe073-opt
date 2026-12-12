@@ -1506,7 +1506,7 @@ index 9c5903c..987db3a 100644
 +	private var spGhost:Note;                     // 只用来弹判定图/连击字，不进任何组
 +	private var spLastArt:Float = -1e9;           // 上一次弹图的时间
 +	private static inline var SP_ART_INTERVAL:Float = 16.667;  // 弹图速率上限（60 次/秒）
-+	private static inline var SP_JUMP_BUDGET:Int = 120;        // 跳读：一帧最多生成多少颗（密集段按步长抽样）
++	private static inline var SP_JUMP_BUDGET:Int = 2000000;    // 跳读预算硬上限（实际值由设置项「跳读每帧预算」决定）
 +	private static inline var SP_PROBE_EVERY:Int = 120;        // 逐帧探针：每 120 帧写一条日志
  	public var totalNotesHit:Float = 0.0;
  

@@ -80,3 +80,39 @@ index 6a0e739..d6efd2c 100644
  									//trace(curOption.options[num]);
  							}
  							updateTextFrom(curOption);
+@@ -120,4 +139,22 @@
+ 	var bindingText:Alphabet;
+ 	var bindingText2:Alphabet;
++	/** 数字项的回车输入框：敲数字，回车写回，越界自动夹住并保存 */
++	function openNumberInput(opt:Option):Void
++	{
++		var sub = new substates.NumberInputSubstate(opt, function(v:Float):Void
++		{
++			var nv:Float = v;
++			if (opt.type == 'int' || opt.type == 'integer') nv = Math.round(nv);
++			else nv = FlxMath.roundDecimal(nv, opt.decimals);
++			if (opt.minValue != null && nv < opt.minValue) nv = opt.minValue;
++			if (opt.maxValue != null && nv > opt.maxValue) nv = opt.maxValue;
++			opt.setValue(nv);
++			updateTextFrom(opt);
++			opt.change();
++			ClientPrefs.saveSettings();
++		});
++		openSubState(sub);
++	}
++
+ 	override function update(elapsed:Float)
+ 	{
+@@ -183,6 +220,12 @@
+ 						FlxG.sound.play(Paths.sound('scrollMenu'));
+ 					}
+ 				}
++				else if(controls.ACCEPT && curOption.type != 'string')
++				{
++					// 数字项：回车弹输入框，敲数字再回车确认；左右键加减照旧可用
++					openNumberInput(curOption);
++					FlxG.sound.play(Paths.sound('scrollMenu'));
++				}
+ 				else if(controls.UI_LEFT || controls.UI_RIGHT)
+ 				{
+ 					var pressed = (controls.UI_LEFT_P || controls.UI_RIGHT_P);
