@@ -1,0 +1,17 @@
+diff --git a/source/options/VisualsUISubState.hx b/source/options/VisualsUISubState.hx
+index 11b62e4..9761303 100644
+--- a/source/options/VisualsUISubState.hx
++++ b/source/options/VisualsUISubState.hx
+@@ -77,6 +77,12 @@ class VisualsUISubState extends BaseOptionsMenu
+ 			'bool');
+ 		addOption(option);
+ 		
++		var option:Option = new Option('Detailed Results Display',
++			'If checked, the detailed stats (Hits, Combo, Perfect/Sick/Good/Bad/Shit/Miss, NPS) are shown on the left side of the screen. Off by default.',
++			'showDetailHud',
++			'bool');
++		addOption(option);
++		
+ 		var option:Option = new Option('Time Bar:',
+ 			"What should the Time Bar display?",
+ 			'timeBarType',

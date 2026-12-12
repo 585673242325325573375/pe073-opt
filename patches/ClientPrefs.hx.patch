@@ -1,5 +1,5 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..594561b 100644
+index 3af5dae..1cecbc4 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
 @@ -12,6 +12,29 @@ import states.TitleState;
@@ -32,17 +32,19 @@ index 3af5dae..594561b 100644
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +44,9 @@ import states.TitleState;
+@@ -24,6 +47,11 @@ import states.TitleState;
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
++	/** 详细结果显示（左侧栏）：默认关闭；开启后左侧显示 Hits/Combo/判定明细/NPS 整列 */
++	public var showDetailHud:Bool = false;
 +	public var showRatingPopup:Bool = true;
 +	public var showComboText:Bool = true;
 +	public var showNotes:Bool = true;
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +60,9 @@ import states.TitleState;
+@@ -37,6 +65,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -52,7 +54,7 @@ index 3af5dae..594561b 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +95,7 @@ import states.TitleState;
+@@ -69,6 +100,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;

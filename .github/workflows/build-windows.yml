@@ -1,4 +1,4 @@
-# v169 build trigger — V7 chunked stutter fix (250k blocks, resident prefetch queue, chunked binary search)
+# v170 build trigger — detailed results HUD toggle (Visuals and UI), default off
 
 name: build-windows-patched
 
@@ -29,6 +29,7 @@ jobs:
           git apply --whitespace=nowarn ..\patches\Song.hx.patch
           git apply --whitespace=nowarn ..\patches\Rating.hx.patch
           git apply --whitespace=nowarn ..\patches\PlayState.hx.patch
+          git apply --whitespace=nowarn ..\patches\VisualsUISubState.hx.patch
           git apply --whitespace=nowarn ..\patches\FPSCounter.hx.patch
           git apply --whitespace=nowarn ..\patches\GameplaySettingsSubState.hx.patch
           git apply --whitespace=nowarn ..\patches\GameplayChangersSubstate.hx.patch
