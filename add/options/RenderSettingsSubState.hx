@@ -13,7 +13,7 @@ class RenderSettingsSubState extends BaseOptionsMenu
 {
 	public function new()
 	{
-		title = 'Renderer';
+		title = 'Rendering mode';
 		rpcTitle = 'Rendering Mode Settings Menu';
 
 		var option:Option = new Option('Rendering Mode',

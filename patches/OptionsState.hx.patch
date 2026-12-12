@@ -1,5 +1,5 @@
 diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
-index 454c1ed..6e9d11c 100644
+index 454c1ed..3d87ab8 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
 @@ -2,10 +2,11 @@ package options;
@@ -11,7 +11,7 @@ index 454c1ed..6e9d11c 100644
  class OptionsState extends MusicBeatState
  {
 -	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'];
-+	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations', 'Renderer'];
++	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations', 'Rendering mode'];
  	private var grpOptions:FlxTypedGroup<Alphabet>;
  	private static var curSelected:Int = 0;
  	public static var menuBG:FlxSprite;
@@ -21,7 +21,7 @@ index 454c1ed..6e9d11c 100644
  				openSubState(new options.GameplaySettingsSubState());
 +			case 'Optimizations':
 +				openSubState(new options.OptimizationSettingsSubState());
-+			case 'Renderer':
++			case 'Rendering mode':
 +				openSubState(new options.RenderSettingsSubState());
  			case 'Adjust Delay and Combo':
  				MusicBeatState.switchState(new options.NoteOffsetState());
