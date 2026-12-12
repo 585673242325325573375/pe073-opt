@@ -1,4 +1,4 @@
-# v170 build trigger — detailed results HUD toggle (Visuals and UI), default off
+# v171 build trigger — Freeplay texts follow the language setting (PERSONAL BEST / bottom hint)
 
 name: build-windows-patched
 
@@ -30,6 +30,7 @@ jobs:
           git apply --whitespace=nowarn ..\patches\Rating.hx.patch
           git apply --whitespace=nowarn ..\patches\PlayState.hx.patch
           git apply --whitespace=nowarn ..\patches\VisualsUISubState.hx.patch
+          git apply --whitespace=nowarn ..\patches\FreeplayState.hx.patch
           git apply --whitespace=nowarn ..\patches\FPSCounter.hx.patch
           git apply --whitespace=nowarn ..\patches\GameplaySettingsSubState.hx.patch
           git apply --whitespace=nowarn ..\patches\GameplayChangersSubstate.hx.patch
@@ -82,8 +83,6 @@ jobs:
           $f='engine/source/states/FreeplayState.hx'
           if(Test-Path $f){
             $c=Get-Content $f -Raw
-            $c=$c.Replace('"Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy."','"按 空格 试听歌曲 / 按 Ctrl 打开玩法菜单 / 按 R 重置分数与准确率。"')
-            $c=$c.Replace("'PERSONAL BEST: '","'最佳成绩: '")
             $c=$c.Replace("'< ' + lastDifficultyName.toUpperCase() + ' >'","'< ' + backend.Lang.diffName(lastDifficultyName) + ' >'")
             $c=$c.Replace("diffText.text = lastDifficultyName.toUpperCase();","diffText.text = backend.Lang.diffName(lastDifficultyName);")
             Set-Content -Path $f -Value $c -NoNewline
