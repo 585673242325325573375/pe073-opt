@@ -25,9 +25,9 @@ class RenderSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Rendering Framerate',
 			'The framerate of the output video.\nThis is NOT the game framerate: raising the game max framerate only makes rendering faster, it never changes the video framerate.',
 			'targetFPS', 'float');
-		option.minValue = 1;
-		option.maxValue = 1000;
-		option.scrollSpeed = 125;
+		option.minValue = 20;
+		option.maxValue = 1200;
+		option.scrollSpeed = 150;
 		option.changeValue = 1;
 		option.decimals = 0;
 		option.displayFormat = '%v FPS';

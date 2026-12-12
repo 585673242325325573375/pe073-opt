@@ -1,4 +1,4 @@
-# v172 build trigger — renderer settings page ported from JSE (UI only, no behaviour yet)
+# v173 build trigger — framerate range 20-1200 (game + renderer)
 
 name: build-windows-patched
 
@@ -31,6 +31,7 @@ jobs:
           git apply --whitespace=nowarn ..\patches\PlayState.hx.patch
           git apply --whitespace=nowarn ..\patches\VisualsUISubState.hx.patch
           git apply --whitespace=nowarn ..\patches\FreeplayState.hx.patch
+          git apply --whitespace=nowarn ..\patches\GraphicsSettingsSubState.hx.patch
           git apply --whitespace=nowarn ..\patches\FPSCounter.hx.patch
           git apply --whitespace=nowarn ..\patches\GameplaySettingsSubState.hx.patch
           git apply --whitespace=nowarn ..\patches\GameplayChangersSubstate.hx.patch
