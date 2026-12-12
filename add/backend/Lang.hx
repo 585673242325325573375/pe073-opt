@@ -428,6 +428,8 @@ Only works when Run in Background is enabled." => "如果选中，游戏失去�
 		"While rendering, force a garbage collection every N seconds. 0 = never." => "渲染期间每 N 秒强制回收一次内存，0 = 从不。",
 		"Detailed Results Display" => "详细结果显示（左侧栏）",
 		"If checked, the detailed stats (Hits, Combo, Perfect/Sick/Good/Bad/Shit/Miss, NPS) are shown on the left side of the screen. Off by default." => "如果选中，屏幕左侧会显示详细统计：命中数、连击、Perfect/Sick/Good/Bad/Shit/Miss 以及 NPS。默认关闭，关闭时左侧整列不显示，也不做物量统计。",
+		"Show Memory Usage" => "显示最高内存",
+		"If checked, a line like \"Memory:540.14MB/1.14GB\" appears at the top right corner: current heap usage on the left, the peak of this song on the right. Off by default." => "如果选中，屏幕右上角会显示一行「Memory:当前/峰值」，斜杠左边是当前堆占用，右边是本首歌的最高占用。默认关闭，关闭时和现在完全一样。",
 		"Time Bar Type" => "时间条类型",
 		"Time Left" => "剩余时间",
 		"Time Elapsed" => "已用时间",

@@ -49,6 +49,38 @@ class MemoryUtil
 	}
 
 	/**
+	 * 当前堆占用（字节）。取 MEM_INFO_CURRENT：含尚未回收的垃圾，
+	 * 数字会锯齿跳动，但最接近任务管理器里看到的真实占用；
+	 * MEM_INFO_USAGE 是上次回收后的净用量，会明显偏低。
+	 */
+	public static function usedBytes():Float
+	{
+		#if cpp
+		return cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_CURRENT);
+		#else
+		return 0.0;
+		#end
+	}
+
+	/** 540.14MB / 1.14GB 这种显示格式 */
+	public static function fmtBytes(bytes:Float):String
+	{
+		var mb:Float = bytes / 1048576.0;
+		if (mb >= 1024.0) return fmt2(mb / 1024.0) + 'GB';
+		return fmt2(mb) + 'MB';
+	}
+
+	/** 两位小数，不依赖 Float.toFixed（hxcpp 上没有） */
+	public static function fmt2(v:Float):String
+	{
+		if (v < 0) v = 0;
+		var scaled:Int = Std.int(v * 100 + 0.5);
+		var ip:Int = Std.int(scaled / 100);
+		var fp:Int = scaled - ip * 100;
+		return ip + '.' + (fp < 10 ? '0' + fp : '' + fp);
+	}
+
+	/**
 	 * 反复做完整回收，直到单次释放不到 16KB。
 	 */
 	public static function compact():Void
