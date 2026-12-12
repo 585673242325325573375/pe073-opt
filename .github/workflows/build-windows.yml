@@ -1,4 +1,4 @@
-# v176 build trigger — first working rendering mode (fixed step + ffmpeg pipe)
+# v181 build trigger — 10 pending items (rendering mode, memory hud, options reshuffle)
 
 name: build-windows-patched
 
