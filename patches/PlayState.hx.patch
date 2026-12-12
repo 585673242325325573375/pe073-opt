@@ -742,7 +742,7 @@ index 9c5903c..987db3a 100644
  
  				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
  				final floorSus:Int = Math.floor(susLength);
-@@ -1411,10 +1989,338 @@ class PlayState extends MusicBeatState
+@@ -1411,10 +1989,448 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
@@ -908,6 +908,14 @@ index 9c5903c..987db3a 100644
 +		// 不做「可视地平线」收紧：对象数量由同屏上限兜底，和弦不会因为窗口边界被切。 =====
 +		if (cap > 0 && notes.length >= cap) return;
 +
++		// ===== 跳读（v161）：窗口内颗数远超预算时，二分定位 + 步长抽样，绝不逐颗走 =====
++		// 条件：开了超级性能模式，且整表 + 检查点可用（分块模式没有 times 常驻，自动退回下面的原路径）
++		if (ClientPrefs.data.superPerf && ChartCache.hasCk())
++		{
++			spJumpSpawn(limit, cap);
++			return;
++		}
++
 +		// ===== 物化分帧预算 =====
 +		// 一帧里新生成的音符数设个上限：60fps 下 160 颗，随帧时间等比放大。
 +		// 物化量原来由「时间窗」决定，密集段一帧能堆几百上千颗，这就是尖峰的来源。
@@ -994,6 +1002,108 @@ index 9c5903c..987db3a 100644
 +				}
 +			}
 +		}
++	}
++
++	/** 跳读（v161）：二分定位窗口 + 步长抽样，把「逐颗走窗口」换成「只读预算内的下标」。
++	 *  每帧成本 = log2(n) 次比较 + 最多 budget 次生成，与总物量和当前密度都无关。 */
++	private function spJumpSpawn(limit:Float, cap:Int):Void
++	{
++		var now:Float = Conductor.songPosition;
++		// 起点跳过已经过线的音符：它们由 superPerfTick 批量记账，建出来下一帧就被裁，纯 churn
++		var start:Int = ChartCache.cursor;
++		var past:Int = ChartCache.upperBoundTime(now);
++		if (past > start) start = past;
++		var end:Int = ChartCache.upperBoundTime(now + limit);
++		if (end <= start)
++		{
++			if (end > ChartCache.cursor) ChartCache.cursor = end;
++			spNoteSpan(0, 0);
++			return;
++		}
++
++		var span:Int = end - start;
++		var budget:Int = cap > 0 ? cap : SP_JUMP_BUDGET;
++		if (budget > SP_JUMP_BUDGET) budget = SP_JUMP_BUDGET;
++		if (cap > 0)
++		{
++			// 已经挂着的对象要扣掉，否则一帧就能冲破同屏上限
++			var room:Int = cap - notes.length;
++			if (room < budget) budget = room;
++		}
++		if (budget < 16) budget = 16;
++
++		var builtCnt:Int = 0;
++		if (span <= budget)
++		{
++			// 稀疏段：逐颗建，和弦完整，行为与旧路径完全一致（正常谱面永远走这条）
++			var i:Int = start;
++			while (i < end)
++			{
++				buildCacheNote(i);
++				i++;
++				builtCnt++;
++			}
++		}
++		else
++		{
++			// 密集段：按步长抽样，只读 budget 个位置，中间那些位置 CPU 根本没碰
++			var stride:Int = Std.int(span / budget);
++			if (stride < 1) stride = 1;
++			var i:Int = start;
++			while (builtCnt < budget && i < end)
++			{
++				buildCacheNote(i);
++				i += stride;
++				builtCnt++;
++			}
++		}
++
++		// 一步跳到窗口末尾：被跳过的音符不再逐颗走
++		ChartCache.cursor = end;
++
++		if (builtCnt > 0 && ClientPrefs.data.sortSpawnNotes && unspawnNotes.length > 1)
++			unspawnNotes.sort(sortByTime);
++
++		spNoteSpan(span, builtCnt);
++	}
++
++	// ===== 逐帧探针（v161）：每帧的「结算耗时 / 生成耗时 / 窗口颗数」写进 chartcache_log.txt =====
++	// 每 120 帧（约 2 秒）一行，用来判断 20ms 到底花在哪一段，不再靠猜。
++	private var spFrameNo:Int = 0;
++	private var spAccSettle:Float = 0;
++	private var spAccSpawn:Float = 0;
++	private var spAccSpan:Float = 0;
++	private var spAccBuilt:Float = 0;
++	private var spMaxSettle:Float = 0;
++	private var spMaxSpawn:Float = 0;
++	private var spMaxSpan:Int = 0;
++
++	private function spNoteSpan(span:Int, built:Int):Void
++	{
++		spAccSpan += span;
++		spAccBuilt += built;
++		if (span > spMaxSpan) spMaxSpan = span;
++	}
++
++	private function spFrameProbe(settleMs:Float, spawnMs:Float):Void
++	{
++		spFrameNo++;
++		spAccSettle += settleMs;
++		spAccSpawn += spawnMs;
++		if (settleMs > spMaxSettle) spMaxSettle = settleMs;
++		if (spawnMs > spMaxSpawn) spMaxSpawn = spawnMs;
++		if (spFrameNo % SP_PROBE_EVERY != 0) return;
++
++		var n:Float = SP_PROBE_EVERY;
++		ChartCache.plog('[sp] f=' + spFrameNo + ' t=' + (Conductor.songPosition / 1000).toFixed(1) + 's'
++			+ ' frame=' + (FlxG.elapsed * 1000).toFixed(1) + 'ms'
++			+ ' span=' + Std.int(spAccSpan / n) + '/' + spMaxSpan
++			+ ' built=' + Std.int(spAccBuilt / n)
++			+ ' settle=' + (spAccSettle / n).toFixed(3) + '/' + spMaxSettle.toFixed(3) + 'ms'
++			+ ' spawn=' + (spAccSpawn / n).toFixed(3) + '/' + spMaxSpawn.toFixed(3) + 'ms'
++			+ ' cursor=' + ChartCache.cursor);
++		spAccSettle = 0; spAccSpawn = 0; spAccSpan = 0; spAccBuilt = 0;
++		spMaxSettle = 0; spMaxSpawn = 0; spMaxSpan = 0;
 +	}
 +
 +	// 从二进制表里实例化一个 note（逻辑与 generateSong 的内层循环一致）
@@ -1134,7 +1244,7 @@ index 9c5903c..987db3a 100644
  
  		if (startingSong)
  		{
-@@ -1715,11 +2640,18 @@ class PlayState extends MusicBeatState
+@@ -1715,11 +2640,22 @@ class PlayState extends MusicBeatState
  		}
  		doDeathCheck();
  
@@ -1148,8 +1258,12 @@ index 9c5903c..987db3a 100644
 +			if (ClientPrefs.data.superPerf && ChartCache.active)
 +			{
 +				// 超级性能模式 / 高级流畅模式：批量结算 + 稀疏段照常物化（那些箭头只做视觉，不参与判定）
++				var _tp0:Float = haxe.Timer.stamp();
 +				superPerfTick(time);
++				var _tp1:Float = haxe.Timer.stamp();
 +				spawnCacheNotes(time);
++				var _tp2:Float = haxe.Timer.stamp();
++				spFrameProbe((_tp1 - _tp0) * 1000.0, (_tp2 - _tp1) * 1000.0);
 +			}
 +			else if (ChartCache.active) spawnCacheNotes(time);
  
@@ -1313,7 +1427,7 @@ index 9c5903c..987db3a 100644
  
  						FlxG.save.data.weekCompleted = StoryMenuState.weekCompleted;
  						FlxG.save.flush();
-@@ -2406,6 +3412,30 @@ class PlayState extends MusicBeatState
+@@ -2406,6 +3412,32 @@ class PlayState extends MusicBeatState
  	}
  
  	public var totalPlayed:Int = 0;
@@ -1341,6 +1455,8 @@ index 9c5903c..987db3a 100644
 +	private var spGhost:Note;                     // 只用来弹判定图/连击字，不进任何组
 +	private var spLastArt:Float = -1e9;           // 上一次弹图的时间
 +	private static inline var SP_ART_INTERVAL:Float = 16.667;  // 弹图速率上限（60 次/秒）
++	private static inline var SP_JUMP_BUDGET:Int = 120;        // 跳读：一帧最多生成多少颗（密集段按步长抽样）
++	private static inline var SP_PROBE_EVERY:Int = 120;        // 逐帧探针：每 120 帧写一条日志
  	public var totalNotesHit:Float = 0.0;
  
  	public var showCombo:Bool = false;
