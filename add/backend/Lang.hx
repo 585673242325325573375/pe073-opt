@@ -437,7 +437,7 @@ Only works when Run in Background is enabled." => "如果选中，游戏失去�
 		"All Notes" => "全部音符",
 		"Toggle drawing all notes (arrows). On = show, Off = hide everything." => "所有音符（箭头）的绘制开关。开 = 显示，关 = 全部隐藏。",
 		"Show Memory Usage" => "显示最高内存",
-		"If checked, a line like \"Memory:540.14MB/1.14GB\" appears at the top right corner: current heap usage on the left, the peak of this song on the right. Off by default." => "如果选中，屏幕右上角会显示一行「Memory:当前/峰值」，斜杠左边是当前堆占用，右边是本首歌的最高占用。默认关闭，关闭时和现在完全一样。",
+		"If checked, the second line of the FPS panel (the Memory line, right under FPS) turns into \"Memory:540.14MB / 1.14GB\": current heap usage first, this song peak after the slash. Off by default." => "如果选中，左上角 FPS 面板的第二行（也就是 Memory 那一行）会改成「Memory:当前 / 本首峰值」，斜杠前是本首歌现在的堆占用，斜杠后是本首歌的最高占用。默认关闭，关闭时仍是原来的单值 Memory。",
 		"Time Bar Type" => "时间条类型",
 		"Time Left" => "剩余时间",
 		"Time Elapsed" => "已用时间",

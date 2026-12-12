@@ -13,7 +13,7 @@ index 11b62e4..4cc46b8 100644
 +		addOption(option);
 +		
 +		var option:Option = new Option('Show Memory Usage',
-+			'If checked, a line like "Memory:540.14MB/1.14GB" appears at the top right corner: current heap usage on the left, the peak of this song on the right. Off by default.',
++			'If checked, the second line of the FPS panel (the Memory line, right under FPS) turns into "Memory:540.14MB / 1.14GB": current heap usage first, this song peak after the slash. Off by default.',
 +			'showMemoryHud',
 +			'bool');
 +		addOption(option);
