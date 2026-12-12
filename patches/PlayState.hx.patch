@@ -742,7 +742,7 @@ index 9c5903c..987db3a 100644
  
  				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
  				final floorSus:Int = Math.floor(susLength);
-@@ -1411,10 +1989,448 @@ class PlayState extends MusicBeatState
+@@ -1411,10 +1989,463 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
@@ -1078,6 +1078,21 @@ index 9c5903c..987db3a 100644
 +	private var spMaxSpawn:Float = 0;
 +	private var spMaxSpan:Int = 0;
 +
++	/** 保留 d 位小数的固定格式（这个 Haxe 版本没有 Float.toFixed） */
++	private static function fmtMs(v:Float, d:Int):String
++	{
++		var m:Float = 1.0;
++		var i:Int = 0;
++		while (i < d) { m *= 10.0; i++; }
++		var r:Float = Math.round(v * m) / m;
++		var str:String = Std.string(r);
++		var dot:Int = str.indexOf('.');
++		if (d <= 0) return (dot < 0) ? str : str.substr(0, dot);
++		if (dot < 0) { str += '.'; dot = str.length - 1; }
++		while (str.length - dot - 1 < d) str += '0';
++		if (str.length - dot - 1 > d) str = str.substr(0, dot + 1 + d);
++		return str;
++	}
 +	private function spNoteSpan(span:Int, built:Int):Void
 +	{
 +		spAccSpan += span;
@@ -1095,12 +1110,12 @@ index 9c5903c..987db3a 100644
 +		if (spFrameNo % SP_PROBE_EVERY != 0) return;
 +
 +		var n:Float = SP_PROBE_EVERY;
-+		ChartCache.plog('[sp] f=' + spFrameNo + ' t=' + (Conductor.songPosition / 1000).toFixed(1) + 's'
-+			+ ' frame=' + (FlxG.elapsed * 1000).toFixed(1) + 'ms'
++		ChartCache.plog('[sp] f=' + spFrameNo + ' t=' + fmtMs(Conductor.songPosition / 1000, 1) + 's'
++			+ ' frame=' + fmtMs(FlxG.elapsed * 1000, 1) + 'ms'
 +			+ ' span=' + Std.int(spAccSpan / n) + '/' + spMaxSpan
 +			+ ' built=' + Std.int(spAccBuilt / n)
-+			+ ' settle=' + (spAccSettle / n).toFixed(3) + '/' + spMaxSettle.toFixed(3) + 'ms'
-+			+ ' spawn=' + (spAccSpawn / n).toFixed(3) + '/' + spMaxSpawn.toFixed(3) + 'ms'
++			+ ' settle=' + fmtMs(spAccSettle / n, 3) + '/' + fmtMs(spMaxSettle, 3) + 'ms'
++			+ ' spawn=' + fmtMs(spAccSpawn / n, 3) + '/' + fmtMs(spMaxSpawn, 3) + 'ms'
 +			+ ' cursor=' + ChartCache.cursor);
 +		spAccSettle = 0; spAccSpawn = 0; spAccSpan = 0; spAccBuilt = 0;
 +		spMaxSettle = 0; spMaxSpawn = 0; spMaxSpan = 0;
