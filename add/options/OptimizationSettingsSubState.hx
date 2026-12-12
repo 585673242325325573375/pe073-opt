@@ -97,8 +97,7 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_stage_json'), Lang.t('opt_stage_json_desc'), 'stageFromJson', 'bool');
 		addOption(option);
 
-		var option:Option = new Option(Lang.t('opt_combo_opp'), Lang.t('opt_combo_opp_desc'), 'comboWithOpponent', 'bool');
-		addOption(option);
+		// 「连击改为总和物量」（comboWithOpponent）已移到 Visuals and UI
 
 		var option:Option = new Option(Lang.isEn() ? 'Chunked chart (v7)' : '分块谱面（v7）',
 			Lang.isEn() ? 'Split the chart into blocks: 10M notes/block with HCC cache, 50k without. Data is written as parts (<=1.8GB each) because seek() is 32-bit. Only two blocks stay in memory.'

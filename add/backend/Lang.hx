@@ -432,6 +432,8 @@ Only works when Run in Background is enabled." => "如果选中，游戏失去�
 		"Toggle the rating popup (\"PERFECT\" etc). On = show, Off = hide." => "判定评级弹图开关。开 = 显示，关 = 隐藏。",
 		"Combo Popup" => "连击弹窗",
 		"Toggle the combo art and the combo number. On = show, Off = hide." => "连击美术字与连击数字开关。开 = 显示，关 = 隐藏。",
+		"Combo Shows Total Notes" => "连击改为总和物量",
+		"ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected." => "开（仅自动播放生效）：连击数 = 自己物量 + 对方物量，对手侧只弹连击数字、不弹评级图标。关：原版口径（连击只算自己的音符）。手打永远不受影响。",
 		"All Notes" => "全部音符",
 		"Toggle drawing all notes (arrows). On = show, Off = hide everything." => "所有音符（箭头）的绘制开关。开 = 显示，关 = 全部隐藏。",
 		"Show Memory Usage" => "显示最高内存",

@@ -1,8 +1,8 @@
 diff --git a/source/options/VisualsUISubState.hx b/source/options/VisualsUISubState.hx
-index 11b62e4..e193717 100644
+index 11b62e4..4cc46b8 100644
 --- a/source/options/VisualsUISubState.hx
 +++ b/source/options/VisualsUISubState.hx
-@@ -77,6 +77,36 @@ class VisualsUISubState extends BaseOptionsMenu
+@@ -77,6 +77,42 @@ class VisualsUISubState extends BaseOptionsMenu
  			'bool');
  		addOption(option);
  		
@@ -27,6 +27,12 @@ index 11b62e4..e193717 100644
 +		var option:Option = new Option('Combo Popup',
 +			'Toggle the combo art and the combo number. On = show, Off = hide.',
 +			'showComboText',
++			'bool');
++		addOption(option);
++		
++		var option:Option = new Option('Combo Shows Total Notes',
++			'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.',
++			'comboWithOpponent',
 +			'bool');
 +		addOption(option);
 +		
