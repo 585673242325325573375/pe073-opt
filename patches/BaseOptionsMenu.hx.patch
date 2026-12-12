@@ -1,5 +1,5 @@
 diff --git a/source/options/BaseOptionsMenu.hx b/source/options/BaseOptionsMenu.hx
-index 6a0e739..d6efd2c 100644
+index 6a0e739..c06a63f 100644
 --- a/source/options/BaseOptionsMenu.hx
 +++ b/source/options/BaseOptionsMenu.hx
 @@ -1,5 +1,7 @@
@@ -10,24 +10,27 @@ index 6a0e739..d6efd2c 100644
  import flixel.input.keyboard.FlxKey;
  import flixel.input.gamepad.FlxGamepad;
  import flixel.input.gamepad.FlxGamepadInputID;
-@@ -58,7 +60,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
+@@ -58,7 +60,10 @@ class BaseOptionsMenu extends MusicBeatSubstate
  		descBox.alpha = 0.6;
  		add(descBox);
  
 -		var titleText:Alphabet = new Alphabet(75, 45, title, true);
++		// 标题永远走白字描边，不受「设置菜单黑字」开关影响。
++		// 之前这里没压回 false：第一次进标题是白的，出去再进来标题就变黑并下移 50px。
++		Alphabet.zhBlackText = false;
 +		var titleText:Alphabet = new Alphabet(75, 45, Lang.tr(title), true);
  		titleText.setScale(0.6);
  		titleText.alpha = 0.4;
  		add(titleText);
-@@ -69,6 +71,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
+@@ -69,6 +74,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
  		descText.borderSize = 2.4;
  		add(descText);
  
-+		Alphabet.zhBlackText = true; //设置子菜单里中文用黑字并下移，主菜单不受影响
++		Alphabet.zhBlackText = true; //从这里往下（选项/复选框数值）中文用黑字并下移；标题已经在上面单独关掉了
  		for (i in 0...optionsArray.length)
  		{
  			var optionText:Alphabet = new Alphabet(290, 260, optionsArray[i].name, false);
-@@ -101,6 +104,9 @@ class BaseOptionsMenu extends MusicBeatSubstate
+@@ -101,6 +107,9 @@ class BaseOptionsMenu extends MusicBeatSubstate
  			updateTextFrom(optionsArray[i]);
  		}
  
@@ -37,7 +40,7 @@ index 6a0e739..d6efd2c 100644
  		changeSelection();
  		reloadCheckboxes();
  	}
-@@ -112,6 +118,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
+@@ -112,6 +121,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
  	}
  
  	var nextAccept:Int = 5;
@@ -46,41 +49,8 @@ index 6a0e739..d6efd2c 100644
  	var holdTime:Float = 0;
  	var holdValue:Float = 0;
  
-@@ -130,6 +138,15 @@ class BaseOptionsMenu extends MusicBeatSubstate
- 			return;
- 		}
- 
-+		// 语言改过之后按一次回车：存盘 + 重建当前设置界面，立刻变成新语言
-+		if(langDirty && controls.ACCEPT)
-+		{
-+			langDirty = false;
-+			ClientPrefs.saveSettings();
-+			FlxG.resetState();
-+			return;
-+		}
-+
- 		if (controls.UI_UP_P)
- 		{
- 			changeSelection(-1);
-@@ -213,7 +230,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
- 									}
- 
- 								case 'string':
--									var num:Int = curOption.curOption; //lol
-+									var oldLang:String = ClientPrefs.data.lang; //lol
-+									var num:Int = curOption.curOption;
- 									if(controls.UI_LEFT_P) --num;
- 									else num++;
- 
-@@ -224,6 +242,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
- 
- 									curOption.curOption = num;
- 									curOption.setValue(curOption.options[num]); //lol
-+									if(ClientPrefs.data.lang != oldLang) langDirty = true;
- 									//trace(curOption.options[num]);
- 							}
- 							updateTextFrom(curOption);
-@@ -120,4 +139,22 @@
+@@ -120,6 +131,24 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 	var bindingBlack:FlxSprite;
  	var bindingText:Alphabet;
  	var bindingText2:Alphabet;
 +	/** 数字项的回车输入框：敲数字，回车写回，越界自动夹住并保存 */
@@ -103,7 +73,24 @@ index 6a0e739..d6efd2c 100644
 +
  	override function update(elapsed:Float)
  	{
-@@ -183,6 +220,12 @@
+ 		super.update(elapsed);
+@@ -130,6 +159,15 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 			return;
+ 		}
+ 
++		// 语言改过之后按一次回车：存盘 + 重建当前设置界面，立刻变成新语言
++		if(langDirty && controls.ACCEPT)
++		{
++			langDirty = false;
++			ClientPrefs.saveSettings();
++			FlxG.resetState();
++			return;
++		}
++
+ 		if (controls.UI_UP_P)
+ 		{
+ 			changeSelection(-1);
+@@ -183,6 +221,12 @@ class BaseOptionsMenu extends MusicBeatSubstate
  						FlxG.sound.play(Paths.sound('scrollMenu'));
  					}
  				}
@@ -116,3 +103,35 @@ index 6a0e739..d6efd2c 100644
  				else if(controls.UI_LEFT || controls.UI_RIGHT)
  				{
  					var pressed = (controls.UI_LEFT_P || controls.UI_RIGHT_P);
+@@ -213,7 +257,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 									}
+ 
+ 								case 'string':
+-									var num:Int = curOption.curOption; //lol
++									var oldLang:String = ClientPrefs.data.lang; //lol
++									var num:Int = curOption.curOption;
+ 									if(controls.UI_LEFT_P) --num;
+ 									else num++;
+ 
+@@ -224,6 +269,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 
+ 									curOption.curOption = num;
+ 									curOption.setValue(curOption.options[num]); //lol
++									if(ClientPrefs.data.lang != oldLang) langDirty = true;
+ 									//trace(curOption.options[num]);
+ 							}
+ 							updateTextFrom(curOption);
+@@ -469,6 +515,13 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 		option.text = text.replace('%v', val).replace('%d', def);
+ 	}
+ 	
++	override function destroy()
++	{
++		// 静态开关必须还回去：留着 true 会让歌曲选择、主菜单里的中文也变成黑字
++		Alphabet.zhBlackText = false;
++		super.destroy();
++	}
++
+ 	function changeSelection(change:Int = 0)
+ 	{
+ 		curSelected += change;

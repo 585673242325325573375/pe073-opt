@@ -224,6 +224,13 @@ class RenderRecorder
 		try FlxG.signals.preStateSwitch.remove(onStateSwitch) catch (e:Dynamic) {};
 		FlxG.autoPause = ClientPrefs.data.autoPause;
 
+		// 还原固定步长与帧率上限：不还原的话渲染结束后整个游戏会一直跑在渲染用的帧率上
+		FlxG.fixedTimestep = false;
+		var restore:Int = ClientPrefs.data.framerate;
+		if (restore < 1) restore = 60;
+		FlxG.updateFramerate = restore;
+		FlxG.drawFramerate = restore;
+
 		if (process != null)
 		{
 			try process.stdin.close() catch (e:Dynamic) {};
