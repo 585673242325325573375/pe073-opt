@@ -49,6 +49,18 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.decimals = 0;
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_horizon'), Lang.t('opt_horizon_desc'), 'spHorizon', 'bool');
+		addOption(option);
+
+		var option:Option = new Option(Lang.t('opt_horizon_ms'), Lang.t('opt_horizon_ms_desc'), 'spHorizonMs', 'float');
+		option.displayFormat = Lang.isEn() ? '%v ms' : '%v 毫秒';
+		option.scrollSpeed = 200.0;
+		option.minValue = 0.0;
+		option.maxValue = 2000.0;
+		option.changeValue = 10.0;
+		option.decimals = 0;
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_throttle'), Lang.t('opt_throttle_desc'), 'throttleSettle', 'bool');
 		addOption(option);
 

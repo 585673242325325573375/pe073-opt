@@ -1,4 +1,4 @@
-# v164 build trigger — fix NUMPADENTER (not in this flixel)
+# v165 build trigger — visible-horizon spawn clamp (density x8 at same object count)
 
 name: build-windows-patched
 

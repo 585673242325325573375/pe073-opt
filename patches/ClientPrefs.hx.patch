@@ -2,7 +2,7 @@ diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
 index 3af5dae..594561b 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,27 @@ import states.TitleState;
+@@ -12,6 +12,29 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -16,6 +16,8 @@ index 3af5dae..594561b 100644
 +	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
 +	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）
 +	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
++	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
++	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
 +	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）
 +	public var throttleSettle:Bool = true;     // 结算/HUD 节流（开=每 33ms 结算一次；关=每颗即刻结算，精度最高但最费）
 +	public var showNps:Bool = true;            // 显示并计算 NPS（关=不统计也不显示，省掉每帧桶运算与文本拼接）
@@ -30,7 +32,7 @@ index 3af5dae..594561b 100644
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +42,9 @@ import states.TitleState;
+@@ -24,6 +44,9 @@ import states.TitleState;
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
@@ -40,7 +42,7 @@ index 3af5dae..594561b 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +58,9 @@ import states.TitleState;
+@@ -37,6 +60,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -50,7 +52,7 @@ index 3af5dae..594561b 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +93,7 @@ import states.TitleState;
+@@ -69,6 +95,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;

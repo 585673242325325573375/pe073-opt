@@ -815,6 +815,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
+			case 'opt_horizon':          en ? 'Visible-horizon spawn clamp' : '可视地平线收紧';
+			case 'opt_horizon_desc':
+				en ? 'ON: only build notes that are actually inside the screen travel range (about 250-400 ms ahead), instead of the full 2 s spawn window. Same on-screen limit now all lands on visible arrows, so the chart looks ~8x denser at the same object count and the same fps. OFF: old behaviour (most objects sit off-screen).'
+				   : '开：只生成「屏幕上真能看到的那一段」音符（大约向前 250–400ms），而不是原版 2 秒的生成窗口。同样的同屏上限全部花在看得见的箭头上，画面密度约为原来的 8 倍，而对象数与帧率不变。关：保持旧行为（大半对象堆在屏幕外）。';
+			case 'opt_horizon_ms':       en ? 'Visible horizon length:' : '可视地平线时长：';
+			case 'opt_horizon_ms_desc':
+				en ? 'How far ahead a note is created, in ms. 0 = auto (screen height / (0.45 x chart speed), roughly 250-400 ms). Ignored when the clamp above is off. Press ENTER to type a value.'
+				   : '音符提前多少毫秒生成。0 = 自动（屏幕高度 ÷ (0.45 × 谱面速度)，大约 250–400ms）。上面的收紧关掉时此项无效。左右键调节，按回车可直接输入数字。';
 			case 'opt_cache_label':      en ? 'Cache profile' : '缓存档案';
 			case 'opt_cache_label_desc':
 				en ? 'Which saved profile to load for a chart. Empty / auto = default. In-game: F7 save new profile, F8 cycle+reload, F9 rename, Delete remove.'
