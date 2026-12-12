@@ -1,8 +1,8 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..73b5c8b 100644
+index 3af5dae..8c9ff2d 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,29 @@ import states.TitleState;
+@@ -12,6 +12,30 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -21,6 +21,7 @@ index 3af5dae..73b5c8b 100644
 +	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）
 +	public var throttleSettle:Bool = true;     // 结算/HUD 节流（开=每 33ms 结算一次；关=每颗即刻结算，精度最高但最费）
 +	public var showNps:Bool = true;            // 显示并计算 NPS（关=不统计也不显示，省掉每帧桶运算与文本拼接）
++	public var hudCountBatch:Float = 50000;    // 左侧 HUD 统计速度：每帧扫多少颗（5万 - 5亿）
 +	public var superPerf:Bool = false;         // 超级性能模式：按时间轴批量结算，密集段只画假 Note（仅缓存谱面生效）
 +	public var turboMode:Bool = false;         // Turbo：固定物化预算 + 存活上限（亿级谱面用，必须配合超级性能模式）
 +	public var artRateLimit:Bool = true;       // 判定艺术字限速（开=最多 60 次/秒；关=不限速，每帧都弹）
@@ -32,7 +33,7 @@ index 3af5dae..73b5c8b 100644
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +47,23 @@ import states.TitleState;
+@@ -24,6 +48,23 @@ import states.TitleState;
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
@@ -56,7 +57,7 @@ index 3af5dae..73b5c8b 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +77,9 @@ import states.TitleState;
+@@ -37,6 +78,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -66,7 +67,7 @@ index 3af5dae..73b5c8b 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +112,7 @@ import states.TitleState;
+@@ -69,6 +113,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;
@@ -74,7 +75,7 @@ index 3af5dae..73b5c8b 100644
  	public var sickWindow:Int = 45;
  	public var goodWindow:Int = 90;
  	public var badWindow:Int = 135;
-@@ -183,7 +227,7 @@ class ClientPrefs {
+@@ -183,7 +228,7 @@ class ClientPrefs {
  
  		if(FlxG.save.data.framerate == null) {
  			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;

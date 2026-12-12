@@ -870,6 +870,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_nps_desc':
 				en ? 'OFF: NPS is neither computed nor shown (HUD and score line drop the NPS part). ON: normal.'
 				   : '关：完全不统计 NPS 也不显示（HUD 与成绩行都去掉 NPS 段）。开：正常显示并统计。';
+			case 'opt_hud_batch':        en ? 'HUD note counting speed' : '物量统计速度';
+			case 'opt_hud_batch_desc':
+				en ? 'How many notes the HUD counts per frame when working out the total. Higher = the totals appear sooner, but each frame costs a little more. Range 50,000 - 500,000,000.'
+				   : '左侧 HUD 统计总物量时，每帧扫多少颗。调高能更快出总数，代价是每帧多一点开销。范围 5 万 - 5 亿（颗/帧）。';
 			case 'opt_turbo':            en ? 'TURBO MODE (100M+ charts)' : 'Turbo 模式（亿级谱面）';
 			case 'opt_turbo_desc':
 				en ? 'Fixed per-frame spawn budget plus a hard cap on living notes, so dense sections do not build thousands of sprites per frame. Requires Super Performance Mode.'

@@ -70,6 +70,15 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_nps'), Lang.t('opt_nps_desc'), 'showNps', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_hud_batch'), Lang.t('opt_hud_batch_desc'), 'hudCountBatch', 'float');
+		option.displayFormat = Lang.isEn() ? '%v /frame' : '%v 颗/帧';
+		option.scrollSpeed = 50000.0;
+		option.minValue = 50000.0;
+		option.maxValue = 500000000.0;
+		option.changeValue = 10000.0;
+		option.decimals = 0;
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_super'), Lang.t('opt_super_desc'), 'superPerf', 'bool');
 		addOption(option);
 
