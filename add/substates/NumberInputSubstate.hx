@@ -95,7 +95,7 @@ class NumberInputSubstate extends MusicBeatSubstate
 			refresh();
 			return;
 		}
-		if (FlxG.keys.justPressed.ENTER || FlxG.keys.justPressed.NUMPADENTER)
+		if (FlxG.keys.justPressed.ENTER)
 		{
 			confirm();
 			return;
