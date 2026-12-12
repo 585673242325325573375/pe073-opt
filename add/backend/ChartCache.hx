@@ -427,7 +427,7 @@ class ChartCache
 			if (wantChunk && noteTotal > 0)
 			{
 				writeParts(path, out.getBytes(), noteTotal, timeArr, susArr, packArr, order);
-				sortedMode += ' chunked=' + (ClientPrefs.data.cacheCharts ? 10000000 : 50000);
+				sortedMode += ' chunked=' + Std.string(chosenBlock());
 			}
 			else
 			{
@@ -677,6 +677,9 @@ class ChartCache
 		return (times != null && packs != null && total > 0);
 
 	/** 检查点是否可用（不可用时调用方必须退回逐颗线性扫描） */
+	public static inline function isChunked():Bool
+		return chunked;
+
 	public static function hasCk():Bool
 		return ckReady && ckPlayer != null && ckSorted;
 
@@ -738,8 +741,79 @@ class ChartCache
 	}
 
 	/** 第一个 times[i] > t 的下标（O(log n)，2.5 亿 ≈ 28 步） */
+	/** 临时读块用的两槽缓存（不动播放窗口） */
+	static var pkA:Bytes = null;
+	static var pkAB:Int = -1;
+	static var pkB:Bytes = null;
+	static var pkBB:Int = -1;
+
+	static function peekBytes(b:Int):Bytes
+	{
+		if (b == pkAB) return pkA;
+		if (b == pkBB) return pkB;
+		var n:Int = blockNotes(b);
+		var cc:Int = blockCarry(b);
+		if (n <= 0) return null;
+		try
+		{
+			var fin = File.read(multiPart ? partPathOf(b) : winPath, true);
+			fin.seek(blockOffInt(b), SeekBegin);
+			var bytes:Bytes = fin.read((n + cc) * 12);
+			fin.close();
+			pkB = pkA;
+			pkBB = pkAB;
+			pkA = bytes;
+			pkAB = b;
+			return bytes;
+		}
+		catch (e:Dynamic) return null;
+	}
+
+	inline static function be32(b:Bytes, pos:Int):Int
+	{
+		return (b.get(pos) << 24) | (b.get(pos + 1) << 16) | (b.get(pos + 2) << 8) | b.get(pos + 3);
+	}
+
+	/** 分块态二分（v169）：先在「块首时间」上二分定位块，再只在那一块里二分。
+	 *  之前这里直接 return total，导致跳读在 v7 下拿到 span=0、built=0 —— 分块谱面根本不跳读。 */
+	static function ubChunked(t:Float):Int
+	{
+		var bc:Int = blockCount;
+		if (bc <= 0) return 0;
+		if (t < blockBase[0]) return 0;
+		var lo:Int = 0;
+		var hi:Int = bc - 1;
+		while (lo < hi)
+		{
+			var mid:Int = (lo + hi + 1) >> 1;
+			if (blockBase[mid] <= t) lo = mid; else hi = mid - 1;
+		}
+		var b:Int = lo;
+		var guard:Int = 0;
+		while (b < bc && guard < 8)
+		{
+			guard++;
+			var cc:Int = blockCarry(b);
+			var n:Int = blockNotes(b);
+			var base:Int = blockFirst[b];
+			var bytes:Bytes = peekBytes(b);
+			if (bytes == null) return base + n;
+			var a:Int = 0;
+			var z:Int = n;
+			while (a < z)
+			{
+				var m:Int = (a + z) >> 1;
+				if (be32(bytes, (cc + m) * 12) <= t) a = m + 1; else z = m;
+			}
+			if (a < n || b + 1 >= bc) return base + a;
+			b++;
+		}
+		return total;
+	}
+
 	public static function upperBoundTime(t:Float):Int
 	{
+		if (times == null && chunked) return ubChunked(t);
 		if (times == null) return total;
 		var lo:Int = 0;
 		var hi:Int = total;
@@ -1422,7 +1496,11 @@ class ChartCache
 	/** 当前配置的块大小：开 hcc 缓存 1000 万/块，关掉 5 万/块 */
 	public static function chosenBlock():Int
 	{
-		return ClientPrefs.data.cacheCharts ? 10000000 : 50000;
+		// v169：分块缓存的块从 1000 万降到 25 万。
+		// 1000 万/块 = 120MB，单次读盘 1~3 秒，表现就是「一秒 0 帧、然后突然回到满帧」。
+		// 25 万/块 = 3MB，约 10ms，配合后台预读基本看不到卡顿。
+		// 注意：只影响新建缓存；旧缓存按文件头里的块表读，块大小不会被改。
+		return ClientPrefs.data.cacheCharts ? 250000 : 50000;
 	}
 
 	public static function blockCarry(b:Int):Int
@@ -1463,13 +1541,22 @@ class ChartCache
 		var cc:Int = blockCarry(b);
 
 		var bytes:Bytes = null;
-		if (preBlock == b && preBytes != null)
+		var tRead:Float = haxe.Timer.stamp();
+		// 先看后台预读队列里有没有这一块（v169：预读改成「多块 + 互斥队列」，不再只有一个槽）
+		preLock.acquire();
+		if (preStore.exists(b))
+		{
+			bytes = preStore.get(b);
+			preStore.remove(b);
+		}
+		preLock.release();
+		if (bytes == null && preBlock == b && preBytes != null)
 		{
 			bytes = preBytes;
 			preBytes = null;
 			preBlock = -1;
 		}
-		else
+		if (bytes == null)
 		{
 			try
 			{
@@ -1484,6 +1571,10 @@ class ChartCache
 				return;
 			}
 		}
+		var readMs:Float = (haxe.Timer.stamp() - tRead) * 1000.0;
+		if (readMs > 40.0)
+			plog('[ChartCache] block ' + b + ' read took ' + Std.int(readMs) + 'ms (sync, notes='
+				+ n + ') -- prefetch missed');
 
 		var inp = new BytesInput(bytes, 0, bytes.length);
 		var ct:Vector<Int> = (cc > 0) ? new Vector<Int>(cc) : null;
@@ -1529,29 +1620,96 @@ class ChartCache
 		prefetch(b + 1);
 	}
 
-	/** 后台把下一块原始字节读进内存（不解析），切块时省掉一次磁盘 IO */
+	/** 后台预读（v169）：不再是「单槽 + 一次性线程」。
+	 *  旧实现每次换块都新建一个线程、只读一块，主线程一旦抢在它前面就得同步读盘
+	 *  （1000 万/块 = 120MB ≈ 1~3 秒），表现就是周期性 0 帧。
+	 *  现在：一个常驻线程 + 互斥队列，一次排 ahead 块，主线程换块时优先从队列取。 */
+	static var preQueue:Array<Int> = [];
+	static var preStore:Map<Int, Bytes> = new Map();
+	static var preLock:sys.thread.Mutex = new sys.thread.Mutex();
+	static var preAlive:Bool = false;
+
+	/** 预读深度：块越大排得越少，避免把内存吃光 */
+	static function preAheadFor(b:Int):Int
+	{
+		var n:Int = blockNotes(b);
+		if (n >= 2000000) return 1;
+		if (n >= 400000) return 2;
+		return 4;
+	}
+
 	static function prefetch(b:Int):Void
 	{
 		if (!chunked || b < 0 || b >= blockCount) return;
-		if (preBlock == b || preBytes != null || preBusy) return;
-		var path:String = multiPart ? partPathOf(b) : winPath;
-		var off:Int = blockOffInt(b);
-		var n:Int = blockNotes(b);
-		if (n <= 0) return;
-		preBlock = b;
-		preBusy = true;
+		var ahead:Int = preAheadFor(b);
+		preLock.acquire();
+		for (i in 0...ahead)
+		{
+			var k:Int = b + i;
+			if (k >= blockCount) break;
+			if (k <= winBlock) continue;
+			if (preStore.exists(k) || preQueue.indexOf(k) >= 0) continue;
+			preQueue.push(k);
+		}
+		preLock.release();
+		startPreWorker();
+	}
+
+	static function startPreWorker():Void
+	{
+		if (preAlive) return;
+		preAlive = true;
 		sys.thread.Thread.create(function()
 		{
-			try
+			while (true)
 			{
-				var fin = File.read(path, true);
-				fin.seek(off, SeekBegin);
-				preBytes = fin.read(n * 12);
-				fin.close();
+				var k:Int = -1;
+				preLock.acquire();
+				if (preQueue.length > 0) k = preQueue.shift();
+				preLock.release();
+				if (k < 0)
+				{
+					Sys.sleep(0.004);
+					continue;
+				}
+				try
+				{
+					var n:Int = blockNotes(k);
+					var cc:Int = blockCarry(k);
+					if (n <= 0) continue;
+					var fin = File.read(multiPart ? partPathOf(k) : winPath, true);
+					fin.seek(blockOffInt(k), SeekBegin);
+					var bytes:Bytes = fin.read((n + cc) * 12);
+					fin.close();
+					preLock.acquire();
+					preStore.set(k, bytes);
+					prunePre();
+					preLock.release();
+				}
+				catch (e:Dynamic) {}
 			}
-			catch (e:Dynamic) { preBlock = -1; }
-			preBusy = false;
 		});
+	}
+
+	/** 锁内调用：丢掉已经过时的预读块，避免长时间播放后旧块堆在内存里 */
+	static function prunePre():Void
+	{
+		var drop:Array<Int> = [];
+		for (k in preStore.keys())
+			if (k <= winBlock) drop.push(k);
+		for (k in drop)
+			preStore.remove(k);
+	}
+
+	/** 清空预读缓存（换谱/退出时调用，防止旧块占着内存） */
+	public static function clearPre():Void
+	{
+		preLock.acquire();
+		preQueue = [];
+		preStore = new Map();
+		preLock.release();
+		preBlock = -1;
+		preBytes = null;
 	}
 
 	public static inline function inWindow(i:Int):Bool
@@ -1665,12 +1823,12 @@ class ChartCache
 		carrySus = null;
 		carryPacks = null;
 		carryCount = 0;
-		preBytes = null;
 		winBlock = -1;
 		winFirst = 0;
 		winN = 0;
 		preBlock = -1;
 		preBusy = false;
+		clearPre();
 	}
 
 	/** 分块落盘：头 + 块表 + 块数据，边写边回填块表 */
@@ -1684,7 +1842,9 @@ class ChartCache
 	static function writeParts(path:String, prefix:Bytes, totalNotes:Int,
 		timeArr:Vector<Int>, susArr:Vector<Int>, packArr:Vector<Int>, order:Vector<Int>):Void
 	{
-		var bs:Int = ClientPrefs.data.cacheCharts ? 10000000 : 50000;
+		// 写成和读取端一致的块大小（chosenBlock），否则新缓存会是 1000 万/块，
+		// 单块 120MB、读一次 1~3 秒 —— 就是那个「0 帧再回满」的根源。
+		var bs:Int = chosenBlock();
 		if (bs < 1000) bs = 1000;
 		var bc:Int = Std.int((totalNotes + bs - 1) / bs);
 		if (bc < 1) bc = 1;

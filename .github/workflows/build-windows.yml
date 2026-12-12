@@ -1,4 +1,4 @@
-# v168 build trigger — NPS ported from Threadripper (two binary searches over the chart table)
+# v169 build trigger — V7 chunked stutter fix (250k blocks, resident prefetch queue, chunked binary search)
 
 name: build-windows-patched
 
