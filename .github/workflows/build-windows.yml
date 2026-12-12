@@ -1,4 +1,4 @@
-# v167 build trigger — chord tolerance back to same-timestamp only (fix 0fps hang)
+# v168 build trigger — NPS ported from Threadripper (two binary searches over the chart table)
 
 name: build-windows-patched
 
