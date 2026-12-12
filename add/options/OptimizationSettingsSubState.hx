@@ -37,6 +37,18 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.decimals = 0;
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_jump_read'), Lang.t('opt_jump_read_desc'), 'jumpRead', 'bool');
+		addOption(option);
+
+		var option:Option = new Option(Lang.t('opt_jump_budget'), Lang.t('opt_jump_budget_desc'), 'jumpBudget', 'float');
+		option.displayFormat = Lang.isEn() ? '%v' : '%v 颗/帧';
+		option.scrollSpeed = 200.0;
+		option.minValue = 0.0;
+		option.maxValue = 960.0;
+		option.changeValue = 10.0;
+		option.decimals = 0;
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_throttle'), Lang.t('opt_throttle_desc'), 'throttleSettle', 'bool');
 		addOption(option);
 

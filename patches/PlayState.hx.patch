@@ -742,7 +742,7 @@ index 9c5903c..987db3a 100644
  
  				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
  				final floorSus:Int = Math.floor(susLength);
-@@ -1411,10 +1989,463 @@ class PlayState extends MusicBeatState
+@@ -1411,10 +1989,499 @@ class PlayState extends MusicBeatState
  			for (i in 0...event[1].length)
  				makeEvent(event, i);
  
@@ -910,7 +910,7 @@ index 9c5903c..987db3a 100644
 +
 +		// ===== 跳读（v161）：窗口内颗数远超预算时，二分定位 + 步长抽样，绝不逐颗走 =====
 +		// 条件：开了超级性能模式，且整表 + 检查点可用（分块模式没有 times 常驻，自动退回下面的原路径）
-+		if (ClientPrefs.data.superPerf && ChartCache.hasCk())
++		if (ClientPrefs.data.superPerf && ClientPrefs.data.jumpRead && ChartCache.hasCk())
 +		{
 +			spJumpSpawn(limit, cap);
 +			return;
@@ -1022,7 +1022,9 @@ index 9c5903c..987db3a 100644
 +		}
 +
 +		var span:Int = end - start;
-+		var budget:Int = cap > 0 ? cap : SP_JUMP_BUDGET;
++		// 预算来自设置：0 = 跟随同屏物量上限，>0 = 固定值（上限 960）
++		var budget:Int = Std.int(ClientPrefs.data.jumpBudget);
++		if (budget <= 0) budget = cap > 0 ? cap : SP_JUMP_BUDGET;
 +		if (budget > SP_JUMP_BUDGET) budget = SP_JUMP_BUDGET;
 +		if (cap > 0)
 +		{
@@ -1046,15 +1048,44 @@ index 9c5903c..987db3a 100644
 +		}
 +		else
 +		{
-+			// 密集段：按步长抽样，只读 budget 个位置，中间那些位置 CPU 根本没碰
++			// 密集段：以「和弦组」为单位抽样 —— 组内整组建，绝不出现「四键只出一两个」「整条轨道消失」
 +			var stride:Int = Std.int(span / budget);
 +			if (stride < 1) stride = 1;
++			var nextFree:Int = start;
 +			var i:Int = start;
-+			while (builtCnt < budget && i < end)
++			var used:Int = 0;
++			var guard:Int = 0;
++			var guardMax:Int = budget * 4 + 64;
++			while (used < budget && i < end && guard < guardMax)
 +			{
-+				buildCacheNote(i);
-+				i += stride;
-+				builtCnt++;
++				guard++;
++				if (i < nextFree)
++				{
++					i += stride;
++					continue;
++				}
++				// 退回到本组的第一颗（同一毫秒 ±SP_CLUSTER_MS 视为一组）
++				var g0:Int = i;
++				var back:Int = 0;
++				while (g0 > start && back < 64
++					&& Math.abs(ChartCache.times[g0 - 1] - ChartCache.times[g0]) < SP_CLUSTER_MS)
++				{
++					g0--;
++					back++;
++				}
++				var g1:Int = i + 1;
++				while (g1 < end && Math.abs(ChartCache.times[g1] - ChartCache.times[g0]) < SP_CLUSTER_MS)
++					g1++;
++				var k:Int = g0;
++				while (k < g1 && used < budget)
++				{
++					buildCacheNote(k);
++					used++;
++					k++;
++				}
++				builtCnt = used;
++				nextFree = g1;
++				i = g1 + stride - 1;
 +			}
 +		}
 +
@@ -1077,6 +1108,7 @@ index 9c5903c..987db3a 100644
 +	private var spMaxSettle:Float = 0;
 +	private var spMaxSpawn:Float = 0;
 +	private var spMaxSpan:Int = 0;
++	private var spPrevStamp:Float = 0;
 +
 +	/** 保留 d 位小数的固定格式（这个 Haxe 版本没有 Float.toFixed） */
 +	private static function fmtMs(v:Float, d:Int):String
@@ -1102,6 +1134,10 @@ index 9c5903c..987db3a 100644
 +
 +	private function spFrameProbe(settleMs:Float, spawnMs:Float):Void
 +	{
++		// 真实帧间隔（FlxG.elapsed 被引擎钳过上限，不能用来判断卡不卡）
++		var stamp:Float = haxe.Timer.stamp();
++		var dtMs:Float = spPrevStamp > 0 ? (stamp - spPrevStamp) * 1000.0 : 0;
++		spPrevStamp = stamp;
 +		spFrameNo++;
 +		spAccSettle += settleMs;
 +		spAccSpawn += spawnMs;
@@ -1111,7 +1147,7 @@ index 9c5903c..987db3a 100644
 +
 +		var n:Float = SP_PROBE_EVERY;
 +		ChartCache.plog('[sp] f=' + spFrameNo + ' t=' + fmtMs(Conductor.songPosition / 1000, 1) + 's'
-+			+ ' frame=' + fmtMs(FlxG.elapsed * 1000, 1) + 'ms'
++			+ ' frame=' + fmtMs(dtMs, 1) + 'ms'
 +			+ ' span=' + Std.int(spAccSpan / n) + '/' + spMaxSpan
 +			+ ' built=' + Std.int(spAccBuilt / n)
 +			+ ' settle=' + fmtMs(spAccSettle / n, 3) + '/' + fmtMs(spMaxSettle, 3) + 'ms'

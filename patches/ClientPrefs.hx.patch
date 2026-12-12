@@ -2,7 +2,7 @@ diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
 index 3af5dae..594561b 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,25 @@ import states.TitleState;
+@@ -12,6 +12,27 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -14,6 +14,8 @@ index 3af5dae..594561b 100644
 +	public var cacheCharts:Bool = false;
 +	public var cacheLabel:String = '';        // 优先使用的谱面缓存档案（空=auto/自动）
 +	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
++	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）
++	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
 +	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）
 +	public var throttleSettle:Bool = true;     // 结算/HUD 节流（开=每 33ms 结算一次；关=每颗即刻结算，精度最高但最费）
 +	public var showNps:Bool = true;            // 显示并计算 NPS（关=不统计也不显示，省掉每帧桶运算与文本拼接）

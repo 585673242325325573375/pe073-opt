@@ -807,6 +807,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_note_limit_desc':
 				en ? 'Stop spawning new notes once this many exist at once. 0 = off. Too low makes notes arrive late.'
 				   : '同时存在的音符超过这个数就不再生成新的。0 = 关闭。设得太低音符会迟到（明显漏键）。';
+			case 'opt_jump_read':        en ? 'Jump-read generation' : '跳读生成（密集段抽样）';
+			case 'opt_jump_read_desc':
+				en ? 'ON: in dense sections, spawn notes in timed groups sampled by stride instead of walking every note. Broken chords and missing lanes are avoided by building the whole chord group. OFF: original per-note spawning (dense charts drop to ~30 fps). Requires Super Performance Mode + a full-table (.hcc) cache.'
+				   : '开：密集段按「和弦组」等间距抽样生成，不再逐颗走窗口；整组一起建，不会缺轨道。关：回到逐颗生成（亿级谱面掉到约 30 帧）。需要超级性能模式 + 整表 .hcc 缓存。';
+			case 'opt_jump_budget':      en ? 'Jump-read budget / frame:' : '跳读每帧预算：';
+			case 'opt_jump_budget_desc':
+				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper.'
+				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。';
 			case 'opt_cache_label':      en ? 'Cache profile' : '缓存档案';
 			case 'opt_cache_label_desc':
 				en ? 'Which saved profile to load for a chart. Empty / auto = default. In-game: F7 save new profile, F8 cycle+reload, F9 rename, Delete remove.'
