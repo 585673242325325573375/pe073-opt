@@ -1,8 +1,8 @@
 diff --git a/source/options/VisualsUISubState.hx b/source/options/VisualsUISubState.hx
-index 11b62e4..37a77ed 100644
+index 11b62e4..e193717 100644
 --- a/source/options/VisualsUISubState.hx
 +++ b/source/options/VisualsUISubState.hx
-@@ -77,6 +77,18 @@ class VisualsUISubState extends BaseOptionsMenu
+@@ -77,6 +77,36 @@ class VisualsUISubState extends BaseOptionsMenu
  			'bool');
  		addOption(option);
  		
@@ -15,6 +15,24 @@ index 11b62e4..37a77ed 100644
 +		var option:Option = new Option('Show Memory Usage',
 +			'If checked, a line like "Memory:540.14MB/1.14GB" appears at the top right corner: current heap usage on the left, the peak of this song on the right. Off by default.',
 +			'showMemoryHud',
++			'bool');
++		addOption(option);
++		
++		var option:Option = new Option('Rating Popup',
++			'Toggle the rating popup ("PERFECT" etc). On = show, Off = hide.',
++			'showRatingPopup',
++			'bool');
++		addOption(option);
++		
++		var option:Option = new Option('Combo Popup',
++			'Toggle the combo art and the combo number. On = show, Off = hide.',
++			'showComboText',
++			'bool');
++		addOption(option);
++		
++		var option:Option = new Option('All Notes',
++			'Toggle drawing all notes (arrows). On = show, Off = hide everything.',
++			'showNotes',
 +			'bool');
 +		addOption(option);
 +		

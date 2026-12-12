@@ -1,5 +1,5 @@
 diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
-index 4cb62d6..8a2b949 100644
+index 4cb62d6..aa824a8 100644
 --- a/source/options/GameplaySettingsSubState.hx
 +++ b/source/options/GameplaySettingsSubState.hx
 @@ -1,13 +1,28 @@
@@ -73,7 +73,7 @@ index 4cb62d6..8a2b949 100644
  		addOption(option);
  
  		var option:Option = new Option('Bad Hit Window',
-@@ -92,9 +117,27 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+@@ -92,11 +117,12 @@ class GameplaySettingsSubState extends BaseOptionsMenu
  			'badWindow',
  			'int');
  		option.displayFormat = '%vms';
@@ -83,24 +83,9 @@ index 4cb62d6..8a2b949 100644
 +		option.scrollSpeed = 50;
 +		option.minValue = 65;
 +		option.maxValue = 180;
-+		addOption(option);
-+
-+		var option:Option = new Option(Lang.t('gs_rating_popup'),
-+			Lang.t('gs_rating_popup_desc'),
-+			'showRatingPopup',
-+			'bool');
-+		addOption(option);
-+
-+		var option:Option = new Option(Lang.t('gs_combo_text'),
-+			Lang.t('gs_combo_text_desc'),
-+			'showComboText',
-+			'bool');
-+		addOption(option);
-+
-+		var option:Option = new Option(Lang.t('gs_all_notes'),
-+			Lang.t('gs_all_notes_desc'),
-+			'showNotes',
-+			'bool');
  		addOption(option);
  
++		// 判定弹图 / 连击弹窗 / 全部音符 三项已移到 Visuals and UI
  		var option:Option = new Option('Safe Frames',
+ 			'Changes how many frames you have for\nhitting a note earlier or late.',
+ 			'safeFrames',
