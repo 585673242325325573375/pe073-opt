@@ -30,6 +30,23 @@ class ChartCache
 	// ===== 前缀和（结算加速）=====
 	// 每 CK_STEP 颗记录一次「我方音符(mustPress)的累计数量」。结算时用两次查表 + 少量残余替代逐颗循环。
 	// 内存：2.5 亿颗 / 1024 × 4B ≈ 1MB。
+	// ===== 诊断日志（v160）：写 chartcache_log.txt，GUI 构建下 trace 没有控制台可去 =====
+	static var logBuf:StringBuf = null;
+	static var ckBadIndex:Int = -1;
+
+	public static function plog(s:String):Void
+	{
+		trace(s);
+		if (logBuf == null) logBuf = new StringBuf();
+		logBuf.add(s + '\n');
+		#if sys
+		try File.saveContent('chartcache_log.txt', logBuf.toString()) catch (e:Dynamic) {}
+		#end
+	}
+
+	public static function logText():String
+		return logBuf == null ? '' : logBuf.toString();
+
 	static inline var CK_STEP:Int = 1024;
 	static var ckPlayer:Vector<Int> = null;
 	static var ckSorted:Bool = true;
@@ -458,6 +475,17 @@ class ChartCache
 		{
 			var path:String = pathFor(k, lab);
 
+			logBuf = new StringBuf();
+			plog('=== ChartCache boot (v160) ===');
+			plog('key=' + k + ' label=' + lab);
+			plog('path=' + path);
+			plog('settings: cacheCharts=' + ClientPrefs.data.cacheCharts
+				+ ' chunkCache=' + ClientPrefs.data.chunkCache
+				+ ' superPerf=' + ClientPrefs.data.superPerf
+				+ ' turbo=' + ClientPrefs.data.turboMode
+				+ ' noteLimit=' + ClientPrefs.data.noteLimit
+				+ ' sortSpawn=' + ClientPrefs.data.sortSpawnNotes);
+
 			// 注意：这里绝不能 File.getBytes(path)。
 			// 单文件超 2^31-1 时 Haxe 的 Int 长度会溢出，整份读必然失败 —— v153 就是死在这。
 			var fin = File.read(path, true);
@@ -616,18 +644,23 @@ class ChartCache
 
 			cursor = 0;
 			active = total > 0;
+			// 先把状态写进日志，再跑诊断（诊断会把日志一起写进 diag_clusters.txt）
+			plog('[ChartCache] loaded ' + total + ' notes from ' + path
+				+ (multiPart ? (' (parts=' + partCount + ')') : ' (single file)')
+				+ (chunked ? ' [mode=chunked' + (multiPart ? '/parts' : '') + ']' : ' [mode=table]'));
+			plog('[ChartCache] prefix=' + ckMode + (ckMode == 'unsorted' ? (' at index=' + ckBadIndex) : '')
+				+ ' ckReady=' + ckReady + ' ckSlots=' + (ckPlayer == null ? 0 : ckPlayer.length)
+				+ ' settle=' + (hasCk() ? 'prefix' : 'linear'));
 			if (ClientPrefs.data.diagClusters)
 			{
-				try { diagClusters(); } catch (e:Dynamic) { trace('[ChartCache] diag failed: ' + e); }
+				try { diagClusters(); } catch (e:Dynamic) { plog('[ChartCache] diag failed: ' + e); }
 			}
-			trace('[ChartCache] loaded ' + total + ' notes from ' + path
-				+ (multiPart ? (' (parts=' + partCount + ')') : ''));
 
 			return buildSwag();
 		}
 		catch (e:Dynamic)
 		{
-			trace('[ChartCache] load failed: ' + e);
+			plog('[ChartCache] load FAILED: ' + e);
 			active = false;
 			total = 0;
 			return null;
@@ -657,6 +690,8 @@ class ChartCache
 		ckPlayer = null;
 		ckSorted = true;
 		ckMode = 'none';
+		ckBadIndex = -1;
+		var t0:Float = haxe.Timer.stamp();
 		if (times == null || packs == null || total <= 0)
 		{
 			ckMode = 'no-table';
@@ -676,7 +711,9 @@ class ChartCache
 				// 谱面没排好序：二分不可用。放弃检查点，退回线性（正确性优先）
 				ckSorted = false;
 				ckMode = 'unsorted';
-				trace('[ChartCache] times not sorted at ' + i + ', prefix disabled');
+				ckBadIndex = i;
+				plog('[ChartCache] times NOT sorted at index ' + i + ' (t=' + tv + ' < prev=' + Std.int(last)
+					+ '), prefix disabled -> linear settle');
 				return;
 			}
 			last = tv;
@@ -687,7 +724,8 @@ class ChartCache
 		ckPlayer = cp;
 		ckReady = true;
 		ckMode = 'prefix';
-		trace('[ChartCache] prefix checkpoints ready: step=' + CK_STEP + ' slots=' + (ci + 1) + ' for ' + total + ' notes');
+		plog('[ChartCache] prefix checkpoints ready: step=' + CK_STEP + ' slots=' + (ci + 1)
+			+ ' for ' + total + ' notes, build=' + Std.int((haxe.Timer.stamp() - t0) * 1000) + 'ms');
 	}
 
 	static inline function ckAt(i:Int):Int
@@ -1319,6 +1357,8 @@ class ChartCache
 
 		sb.add('--- summary ---\n');
 		sb.add('totalNotes=' + total + ' maxT=' + maxT + '\n');
+		sb.add('\n--- chartcache log ---\n');
+		sb.add(logText());
 		File.saveContent('diag_clusters.txt', sb.toString());
 		trace('[ChartCache] diag written, notes=' + total);
 	}
