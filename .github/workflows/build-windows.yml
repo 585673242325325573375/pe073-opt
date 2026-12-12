@@ -1,4 +1,4 @@
-# v171 build trigger — Freeplay texts follow the language setting (PERSONAL BEST / bottom hint)
+# v172 build trigger — renderer settings page ported from JSE (UI only, no behaviour yet)
 
 name: build-windows-patched
 
@@ -45,6 +45,7 @@ jobs:
           copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
           copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
+          copy /Y ..\add\options\RenderSettingsSubState.hx source\options\RenderSettingsSubState.hx
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
           copy /Y ..\add\substates\NumberInputSubstate.hx source\substates\NumberInputSubstate.hx
           if not exist assets\shared\images mkdir assets\shared\images

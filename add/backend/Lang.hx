@@ -405,6 +405,27 @@ Only works when Run in Background is enabled." => "如果选中，游戏失去�
 		"On" => "开启",
 		"Splash Skin" => "溅射皮肤",
 		"Hide HUD" => "隐藏大部分HUD",
+		"Renderer" => "渲染模式",
+		"Rendering Mode" => "渲染模式开关",
+		"Master switch of the rendering mode. NOT IMPLEMENTED YET: turning it on does nothing for now." => "渲染模式总开关。当前尚未实现：打开也不会有任何效果。",
+		"Rendering Framerate" => "渲染的帧率",
+		"The framerate of the output video.\nThis is NOT the game framerate: raising the game max framerate only makes rendering faster, it never changes the video framerate." => "输出视频的帧率。\n这不是游戏帧率：把游戏最大帧率调高只会让渲染更快，永远不会改变视频帧率。",
+		"Unlock Framerate" => "渲染时解除帧率上限",
+		"If checked, the framerate is uncapped while rendering, so frames are produced as fast as the machine can." => "选中后渲染期间不限制帧率，机器能画多快就画多快。",
+		"Video Bitrate" => "视频码率",
+		"Bitrate of the output video." => "输出视频的码率。",
+		"Video Encoder" => "视频编码器",
+		"Which video encoder to use. They differ in speed and quality." => "选择视频编码器，不同编码器在编码速度与画质上有差异。",
+		"Output Path" => "输出路径",
+		"Where the finished video is placed. Editing this is not available yet." => "成品视频的存放位置。当前暂不支持修改。",
+		"Classic Rendering Mode" => "经典渲染模式",
+		"If checked, frames are saved as image files instead of being piped into the encoder." => "选中后逐帧保存为图片文件，而不是直接送进编码器。",
+		"Lossless Screenshots" => "无损截图（PNG）",
+		"Classic mode only: save frames as PNG instead of JPEG." => "仅经典模式：保存为 PNG 而不是 JPEG。",
+		"JPEG Quality" => "JPEG 质量",
+		"Classic mode only: JPEG quality of the saved frames." => "仅经典模式：保存帧的 JPEG 质量。",
+		"Garbage Collection Rate" => "渲染时 GC 间隔",
+		"While rendering, force a garbage collection every N seconds. 0 = never." => "渲染期间每 N 秒强制回收一次内存，0 = 从不。",
 		"Detailed Results Display" => "详细结果显示（左侧栏）",
 		"If checked, the detailed stats (Hits, Combo, Perfect/Sick/Good/Bad/Shit/Miss, NPS) are shown on the left side of the screen. Off by default." => "如果选中，屏幕左侧会显示详细统计：命中数、连击、Perfect/Sick/Good/Bad/Shit/Miss 以及 NPS。默认关闭，关闭时左侧整列不显示，也不做物量统计。",
 		"Time Bar Type" => "时间条类型",
@@ -954,7 +975,7 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'notes':     en ? ' | Notes: ' : ' | Note总合: ';
 			case 'miss_cur':  en ? ' | Misses: ' : ' | 失误: ';
 			case 'rating':    en ? ' | Rating: ' : ' | 评级: ';
-			case 'clear':     en ? 'Clear' : '通关';
+			case 'clear':     'Clear'; // 结算标签一律英文（Clear / FC / SFC / GFC / PP / SDCB）
 			default: key;
 		}
 	}

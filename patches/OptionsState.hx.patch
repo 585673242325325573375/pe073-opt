@@ -1,5 +1,5 @@
 diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
-index 454c1ed..8159964 100644
+index 454c1ed..6e9d11c 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
 @@ -2,10 +2,11 @@ package options;
@@ -11,20 +11,22 @@ index 454c1ed..8159964 100644
  class OptionsState extends MusicBeatState
  {
 -	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'];
-+	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations'];
++	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations', 'Renderer'];
  	private var grpOptions:FlxTypedGroup<Alphabet>;
  	private static var curSelected:Int = 0;
  	public static var menuBG:FlxSprite;
-@@ -23,6 +24,8 @@ class OptionsState extends MusicBeatState
+@@ -23,6 +24,10 @@ class OptionsState extends MusicBeatState
  				openSubState(new options.VisualsUISubState());
  			case 'Gameplay':
  				openSubState(new options.GameplaySettingsSubState());
 +			case 'Optimizations':
 +				openSubState(new options.OptimizationSettingsSubState());
++			case 'Renderer':
++				openSubState(new options.RenderSettingsSubState());
  			case 'Adjust Delay and Combo':
  				MusicBeatState.switchState(new options.NoteOffsetState());
  		}
-@@ -44,12 +47,14 @@ class OptionsState extends MusicBeatState
+@@ -44,12 +49,14 @@ class OptionsState extends MusicBeatState
  		bg.screenCenter();
  		add(bg);
  
@@ -40,7 +42,7 @@ index 454c1ed..8159964 100644
  			optionText.screenCenter();
  			optionText.y += (100 * (i - (options.length / 2))) + 50;
  			grpOptions.add(optionText);
-@@ -60,6 +65,9 @@ class OptionsState extends MusicBeatState
+@@ -60,6 +67,9 @@ class OptionsState extends MusicBeatState
  		selectorRight = new Alphabet(0, 0, '<', true);
  		add(selectorRight);
  
@@ -50,7 +52,7 @@ index 454c1ed..8159964 100644
  		changeSelection();
  		ClientPrefs.saveSettings();
  
-@@ -68,6 +76,9 @@ class OptionsState extends MusicBeatState
+@@ -68,6 +78,9 @@ class OptionsState extends MusicBeatState
  
  	override function closeSubState() {
  		super.closeSubState();
@@ -60,7 +62,7 @@ index 454c1ed..8159964 100644
  		ClientPrefs.saveSettings();
  		#if DISCORD_ALLOWED
  		DiscordClient.changePresence("Options Menu", null);
-@@ -124,6 +135,7 @@ class OptionsState extends MusicBeatState
+@@ -124,6 +137,7 @@ class OptionsState extends MusicBeatState
  
  	override function destroy()
  	{

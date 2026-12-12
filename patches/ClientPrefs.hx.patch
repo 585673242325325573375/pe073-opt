@@ -1,5 +1,5 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..1cecbc4 100644
+index 3af5dae..60493d8 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
 @@ -12,6 +12,29 @@ import states.TitleState;
@@ -32,19 +32,31 @@ index 3af5dae..1cecbc4 100644
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +47,11 @@ import states.TitleState;
+@@ -24,6 +47,23 @@ import states.TitleState;
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
 +	/** 详细结果显示（左侧栏）：默认关闭；开启后左侧显示 Hits/Combo/判定明细/NPS 整列 */
 +	public var showDetailHud:Bool = false;
++
++	// ===== 渲染模式（设置项已就位，功能尚未实现）=====
++	public var ffmpegMode:Bool = false;        // 渲染模式总开关（当前不产生任何效果）
++	public var targetFPS:Float = 60.0;         // 渲染的帧率：输出视频的帧率，与游戏最大帧率无关
++	public var unlockFPS:Bool = false;         // 渲染时解除帧率上限（帧率越高渲染越快）
++	public var renderBitrate:Float = 5.0;      // 视频码率（Mbps）
++	public var vidEncoder:String = 'libx264';  // 视频编码器
++	public var renderPath:String = 'assets/gameRenders/'; // 输出路径
++	public var oldFFmpegMode:Bool = false;     // 经典渲染模式（逐帧截图，非管道）
++	public var lossless:Bool = false;          // 经典模式：PNG 无损 / JPEG
++	public var quality:Int = 50;               // 经典模式：JPEG 质量
++	public var renderGCRate:Float = 5.0;       // 渲染时每 N 秒强制一次 GC，0 = 不 GC
 +	public var showRatingPopup:Bool = true;
 +	public var showComboText:Bool = true;
 +	public var showNotes:Bool = true;
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +65,9 @@ import states.TitleState;
+@@ -37,6 +77,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -54,7 +66,7 @@ index 3af5dae..1cecbc4 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +100,7 @@ import states.TitleState;
+@@ -69,6 +112,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;
