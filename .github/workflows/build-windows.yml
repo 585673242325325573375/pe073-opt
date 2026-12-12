@@ -1,4 +1,4 @@
-# v162 build trigger — cluster-aligned jump read, jump prefs, real frame probe
+# v163 build trigger — number input dialog (Enter), jump budget up to 2,000,000
 
 name: build-windows-patched
 
@@ -44,6 +44,7 @@ jobs:
           copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
           copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
           copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
+          copy /Y ..\add\substates\NumberInputSubstate.hx source\substates\NumberInputSubstate.hx
           if not exist assets\shared\images mkdir assets\shared\images
           copy /Y ..\fonts\vcr.ttf assets\fonts\vcr.ttf
           copy /Y ..\images\perfect.png assets\shared\images\perfect.png
