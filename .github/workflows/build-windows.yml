@@ -1,4 +1,4 @@
-# v209 build trigger — full build v193..v209 (record mode v208, super-perf strum/char fx capped at frame rate)
+# v209b build trigger — full build v193..v209 (record mode v208, super-perf strum/char fx capped at frame rate)
 
 name: build-windows-patched
 
@@ -41,15 +41,7 @@ jobs:
           git apply --whitespace=nowarn ..\patches\Controls.hx.patch
           git apply --whitespace=nowarn ..\patches\MusicBeatState.hx.patch
           git apply --whitespace=nowarn ..\patches\MusicBeatSubstate.hx.patch
-          xcopy /E /I /Y ..\add\mobile source\mobile
-          copy /Y ..\add\backend\MemoryUtil.hx source\backend\MemoryUtil.hx
-          copy /Y ..\add\backend\Lang.hx source\backend\Lang.hx
-          copy /Y ..\add\backend\ChartCache.hx source\backend\ChartCache.hx
-          copy /Y ..\add\backend\RenderRecorder.hx source\backend\RenderRecorder.hx
-          copy /Y ..\add\options\OptimizationSettingsSubState.hx source\options\OptimizationSettingsSubState.hx
-          copy /Y ..\add\options\RenderSettingsSubState.hx source\options\RenderSettingsSubState.hx
-          copy /Y ..\add\substates\CacheNamingSubstate.hx source\substates\CacheNamingSubstate.hx
-          copy /Y ..\add\substates\NumberInputSubstate.hx source\substates\NumberInputSubstate.hx
+          xcopy /E /I /Y ..\add source
           if not exist assets\shared\images mkdir assets\shared\images
           copy /Y ..\fonts\vcr.ttf assets\fonts\vcr.ttf
           copy /Y ..\images\perfect.png assets\shared\images\perfect.png

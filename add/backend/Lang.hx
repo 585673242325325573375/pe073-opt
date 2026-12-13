@@ -16,7 +16,6 @@ class Lang
 		"Visuals and UI" => "视觉效果与界面",
 		"Gameplay" => "游玩设置",
 		"Optimizations" => "优化设置",
-		"Rendering mode" => "渲染模式",
 		"Record mode" => "录制模式",
 		"Invisible Hitbox" => "隐形判定区",
 		"If checked, the hitbox will become invisible." => "勾选后，判定区将变为不可见。",
