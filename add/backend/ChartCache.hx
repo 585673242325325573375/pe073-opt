@@ -1348,6 +1348,14 @@ class ChartCache
 		sections = null;
 		sectionSteps = [];
 		types = [];
+		// v196：上一首的元数据一起清掉 —— 否则关 hcc 换歌时舞台名/歌名会串味
+		key = '';
+		label = '';
+		metaSong = '';
+		metaStage = '';
+		metaPlayer1 = 'bf';
+		metaPlayer2 = 'dad';
+		metaGF = 'gf';
 	}
 
 	/**

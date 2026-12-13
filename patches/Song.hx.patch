@@ -1,5 +1,5 @@
 diff --git a/source/backend/Song.hx b/source/backend/Song.hx
-index 74d2458..e37a6e5 100644
+index 74d2458..0660a21 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
 @@ -1,9 +1,11 @@
@@ -14,10 +14,16 @@ index 74d2458..e37a6e5 100644
  
  typedef SwagSong =
  {
-@@ -92,6 +94,60 @@ class Song
+@@ -92,6 +94,66 @@ class Song
  
  	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
  	{
++		// v196：每次载谱先把上一次的「缓存占位」标记作废。
++		// 不清的话，关掉 hcc 之后换歌，PlayState.create 会拿旧的 stubJson 把上一首重载一遍，
++		// 表现就是「选 B 放出来的还是 A」。
++		ChartCache.stubJson = '';
++		ChartCache.stubFolder = '';
++
 +		var cacheKey:String = (folder == null || folder.length < 1 ? '' : Paths.formatToSongPath(folder) + '/') + Paths.formatToSongPath(jsonInput);
 +		var cacheLabel:String = '';
 +		if (jsonInput != 'events' && ClientPrefs.data.cacheCharts) cacheLabel = ChartCache.resolveLabel(cacheKey);
@@ -75,7 +81,7 @@ index 74d2458..e37a6e5 100644
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -137,8 +193,24 @@ class Song
+@@ -137,8 +199,24 @@ class Song
  				daBpm = songData.bpm; */
  
  		var songJson:Dynamic = parseJSONshit(rawJson);
@@ -101,7 +107,7 @@ index 74d2458..e37a6e5 100644
  		return songJson;
  	}
  
-@@ -146,4 +218,117 @@ class Song
+@@ -146,4 +224,117 @@ class Song
  	{
  		return cast Json.parse(rawJson).song;
  	}
