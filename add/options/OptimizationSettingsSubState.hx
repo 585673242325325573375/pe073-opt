@@ -91,6 +91,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_strum_fx'), Lang.t('opt_strum_fx_desc'), 'strumFx', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_sp_splash_fx'), Lang.t('opt_sp_splash_fx_desc'), 'spSplashFx', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_char_anim'), Lang.t('opt_char_anim_desc'), 'charAnim', 'bool');
 		addOption(option);
 

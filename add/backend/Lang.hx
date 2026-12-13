@@ -900,6 +900,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_strum_fx_desc':
 				en ? 'ON: vanilla behaviour, arrows play their confirm animation on hit; when NPS exceeds FPS it is treated as NPS = FPS (one play per frame). OFF: no arrow animation at all.'
 				   : '开：与原生一致，命中时箭头播 confirm 动作并按原速回弹；NPS 超过帧率时按每帧一次处理（等价 NPS=FPS）。关：箭头完全不动，最省。';
+			case 'opt_splash_fx':        en ? 'Note splashes' : '喷溅特效';
+			case 'opt_splash_fx_desc':
+				en ? 'ON: note splashes show on hit, on both your side and the opponent side. OFF: no splash at all in normal play.'
+				   : '开：命中时出现喷溅特效，自己侧和对手侧都有。关：普通模式下完全没有喷溅。';
+			case 'opt_sp_splash_fx':     en ? 'Note splashes (super mode)' : '喷溅特效（超级模式）';
+			case 'opt_sp_splash_fx_desc':
+				en ? 'ON: both sides show splashes at a fixed 105 BPM; when NPS exceeds FPS it is treated as NPS = FPS (at most one per lane per frame). OFF: no splash in super mode.'
+				   : '开：双方都出喷溅，固定按 105 BPM 播放；NPS 超过帧率时按每帧每轨最多一次处理（等价 NPS=FPS）。关：超级模式不出喷溅。';
 			case 'opt_char_anim':        en ? 'Character sing anim (super mode)' : '角色唱歌动画（超级模式）';
 			case 'opt_char_anim_desc':
 				en ? 'ON: characters sing along with hitting lanes, same as vanilla; when NPS exceeds FPS it is treated as NPS = FPS (one sing per frame). OFF: no singing at all, cheapest.'

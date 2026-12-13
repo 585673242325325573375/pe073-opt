@@ -1,8 +1,8 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..dc081cf 100644
+index 3af5dae..19ec908 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,6 +12,30 @@ import states.TitleState;
+@@ -12,18 +12,62 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -33,7 +33,14 @@ index 3af5dae..dc081cf 100644
  	public var flashing:Bool = true;
  	public var autoPause:Bool = true;
  	public var antialiasing:Bool = true;
-@@ -24,6 +48,24 @@ import states.TitleState;
+ 	public var noteSkin:String = 'Default';
+ 	public var splashSkin:String = 'Psych';
+ 	public var splashAlpha:Float = 0.6;
++	public var splashFx:Bool = true;             // v199：普通模式喷溅特效总开关（关=自己/对手都不出）
++	public var spSplashFx:Bool = true;           // v199：超级性能模式喷溅特效开关（双方都出，按 105 BPM）
+ 	public var lowQuality:Bool = false;
+ 	public var shaders:Bool = true;
+ 	public var cacheOnGPU:Bool = #if !switch false #else true #end; //From Stilic
  	public var framerate:Int = 60;
  	public var camZooms:Bool = true;
  	public var hideHud:Bool = false;
@@ -58,7 +65,7 @@ index 3af5dae..dc081cf 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +79,9 @@ import states.TitleState;
+@@ -37,6 +81,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -68,7 +75,7 @@ index 3af5dae..dc081cf 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +114,7 @@ import states.TitleState;
+@@ -69,6 +116,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;
@@ -76,7 +83,7 @@ index 3af5dae..dc081cf 100644
  	public var sickWindow:Int = 45;
  	public var goodWindow:Int = 90;
  	public var badWindow:Int = 135;
-@@ -183,7 +229,7 @@ class ClientPrefs {
+@@ -183,7 +231,7 @@ class ClientPrefs {
  
  		if(FlxG.save.data.framerate == null) {
  			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;

@@ -1,8 +1,26 @@
 diff --git a/source/options/VisualsUISubState.hx b/source/options/VisualsUISubState.hx
-index 11b62e4..4cc46b8 100644
+index 11b62e4..ee7049f 100644
 --- a/source/options/VisualsUISubState.hx
 +++ b/source/options/VisualsUISubState.hx
-@@ -77,6 +77,42 @@ class VisualsUISubState extends BaseOptionsMenu
+@@ -3,6 +3,7 @@ package options;
+ import objects.Note;
+ import objects.StrumNote;
+ import objects.Alphabet;
++import backend.Lang;
+ 
+ class VisualsUISubState extends BaseOptionsMenu
+ {
+@@ -71,12 +72,52 @@ class VisualsUISubState extends BaseOptionsMenu
+ 		option.decimals = 1;
+ 		addOption(option);
+ 
++		// v199：喷溅总开关（关掉后自己侧、对手侧都不出喷溅）
++		var option:Option = new Option(Lang.t('opt_splash_fx'), Lang.t('opt_splash_fx_desc'), 'splashFx', 'bool');
++		addOption(option);
++
+ 		var option:Option = new Option('Hide HUD',
+ 			'If checked, hides most HUD elements.',
+ 			'hideHud',
  			'bool');
  		addOption(option);
  		
