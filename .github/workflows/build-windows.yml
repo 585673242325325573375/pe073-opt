@@ -1,4 +1,4 @@
-# v204 build trigger — full rebuild v193..v204 (jump-read strum/char fx)
+# v207 build trigger — full build v193..v207 (sustain hold, opp-side counting, cache retry, pressed side)
 
 name: build-windows-patched
 
