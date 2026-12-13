@@ -1,5 +1,5 @@
 diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
-index 454c1ed..3d87ab8 100644
+index 454c1ed..dc0ab30 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
 @@ -2,10 +2,11 @@ package options;
@@ -26,7 +26,7 @@ index 454c1ed..3d87ab8 100644
  			case 'Adjust Delay and Combo':
  				MusicBeatState.switchState(new options.NoteOffsetState());
  		}
-@@ -44,12 +49,14 @@ class OptionsState extends MusicBeatState
+@@ -44,22 +49,34 @@ class OptionsState extends MusicBeatState
  		bg.screenCenter();
  		add(bg);
  
@@ -35,15 +35,26 @@ index 454c1ed..3d87ab8 100644
  		grpOptions = new FlxTypedGroup<Alphabet>();
  		add(grpOptions);
  
++		// v187：设置主界面共 8 项，原来行距 100 会超出屏幕，改成 66 并整体缩小字号，
++		// 这样一屏能完整看到 8 项，不用滚动
++		var rowH:Float = 66;
++		var textScale:Float = 0.65;
  		for (i in 0...options.length)
  		{
 -			var optionText:Alphabet = new Alphabet(0, 0, options[i], true);
 +			var optionText:Alphabet = new Alphabet(0, 0, Lang.tr(options[i]), true);
++			optionText.setScale(textScale, textScale);
  			optionText.screenCenter();
- 			optionText.y += (100 * (i - (options.length / 2))) + 50;
+-			optionText.y += (100 * (i - (options.length / 2))) + 50;
++			optionText.y += (rowH * (i - (options.length / 2))) + rowH * 0.5;
  			grpOptions.add(optionText);
-@@ -60,6 +67,9 @@ class OptionsState extends MusicBeatState
+ 		}
+ 
+ 		selectorLeft = new Alphabet(0, 0, '>', true);
++		selectorLeft.setScale(textScale, textScale);
+ 		add(selectorLeft);
  		selectorRight = new Alphabet(0, 0, '<', true);
++		selectorRight.setScale(textScale, textScale);
  		add(selectorRight);
  
 +		// ===== 手机版移植：设置主界面虚拟键 =====
@@ -52,7 +63,7 @@ index 454c1ed..3d87ab8 100644
  		changeSelection();
  		ClientPrefs.saveSettings();
  
-@@ -68,6 +78,9 @@ class OptionsState extends MusicBeatState
+@@ -68,6 +85,9 @@ class OptionsState extends MusicBeatState
  
  	override function closeSubState() {
  		super.closeSubState();
@@ -62,7 +73,23 @@ index 454c1ed..3d87ab8 100644
  		ClientPrefs.saveSettings();
  		#if DISCORD_ALLOWED
  		DiscordClient.changePresence("Options Menu", null);
-@@ -124,6 +137,7 @@ class OptionsState extends MusicBeatState
+@@ -113,10 +133,11 @@ class OptionsState extends MusicBeatState
+ 			item.alpha = 0.6;
+ 			if (item.targetY == 0) {
+ 				item.alpha = 1;
+-				selectorLeft.x = item.x - 63;
+-				selectorLeft.y = item.y;
+-				selectorRight.x = item.x + item.width + 15;
+-				selectorRight.y = item.y;
++				// v187：字号缩到 0.65，箭头跟着缩小并贴近文字
++				selectorLeft.x = item.x - 41;
++				selectorLeft.y = item.y + (item.height - selectorLeft.height) * 0.5;
++				selectorRight.x = item.x + item.width + 10;
++				selectorRight.y = item.y + (item.height - selectorRight.height) * 0.5;
+ 			}
+ 		}
+ 		FlxG.sound.play(Paths.sound('scrollMenu'));
+@@ -124,6 +145,7 @@ class OptionsState extends MusicBeatState
  
  	override function destroy()
  	{
