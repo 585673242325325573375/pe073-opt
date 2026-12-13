@@ -1,5 +1,5 @@
 diff --git a/source/options/OptionsState.hx b/source/options/OptionsState.hx
-index 454c1ed..dc0ab30 100644
+index 454c1ed..2b0ba47 100644
 --- a/source/options/OptionsState.hx
 +++ b/source/options/OptionsState.hx
 @@ -2,10 +2,11 @@ package options;
@@ -11,11 +11,11 @@ index 454c1ed..dc0ab30 100644
  class OptionsState extends MusicBeatState
  {
 -	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'];
-+	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations', 'Rendering mode'];
++	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay', 'Optimizations', 'Rendering mode', 'Record mode'];
  	private var grpOptions:FlxTypedGroup<Alphabet>;
  	private static var curSelected:Int = 0;
  	public static var menuBG:FlxSprite;
-@@ -23,6 +24,10 @@ class OptionsState extends MusicBeatState
+@@ -23,6 +24,12 @@ class OptionsState extends MusicBeatState
  				openSubState(new options.VisualsUISubState());
  			case 'Gameplay':
  				openSubState(new options.GameplaySettingsSubState());
@@ -23,10 +23,12 @@ index 454c1ed..dc0ab30 100644
 +				openSubState(new options.OptimizationSettingsSubState());
 +			case 'Rendering mode':
 +				openSubState(new options.RenderSettingsSubState());
++			case 'Record mode':
++				openSubState(new options.RecordSettingsSubState());
  			case 'Adjust Delay and Combo':
  				MusicBeatState.switchState(new options.NoteOffsetState());
  		}
-@@ -44,22 +49,34 @@ class OptionsState extends MusicBeatState
+@@ -44,22 +51,35 @@ class OptionsState extends MusicBeatState
  		bg.screenCenter();
  		add(bg);
  
@@ -37,8 +39,9 @@ index 454c1ed..dc0ab30 100644
  
 +		// v187：设置主界面共 8 项，原来行距 100 会超出屏幕，改成 66 并整体缩小字号，
 +		// 这样一屏能完整看到 8 项，不用滚动
-+		var rowH:Float = 66;
-+		var textScale:Float = 0.65;
++		// v208：加了「录制模式」变 9 项，行距收到 58、字号 0.6，一屏仍然装得下
++		var rowH:Float = 58;
++		var textScale:Float = 0.6;
  		for (i in 0...options.length)
  		{
 -			var optionText:Alphabet = new Alphabet(0, 0, options[i], true);
@@ -63,7 +66,7 @@ index 454c1ed..dc0ab30 100644
  		changeSelection();
  		ClientPrefs.saveSettings();
  
-@@ -68,6 +85,9 @@ class OptionsState extends MusicBeatState
+@@ -68,6 +88,9 @@ class OptionsState extends MusicBeatState
  
  	override function closeSubState() {
  		super.closeSubState();
@@ -73,7 +76,7 @@ index 454c1ed..dc0ab30 100644
  		ClientPrefs.saveSettings();
  		#if DISCORD_ALLOWED
  		DiscordClient.changePresence("Options Menu", null);
-@@ -113,10 +133,11 @@ class OptionsState extends MusicBeatState
+@@ -113,10 +136,11 @@ class OptionsState extends MusicBeatState
  			item.alpha = 0.6;
  			if (item.targetY == 0) {
  				item.alpha = 1;
@@ -89,7 +92,7 @@ index 454c1ed..dc0ab30 100644
  			}
  		}
  		FlxG.sound.play(Paths.sound('scrollMenu'));
-@@ -124,6 +145,7 @@ class OptionsState extends MusicBeatState
+@@ -124,6 +148,7 @@ class OptionsState extends MusicBeatState
  
  	override function destroy()
  	{

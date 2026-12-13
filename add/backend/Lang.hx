@@ -16,6 +16,8 @@ class Lang
 		"Visuals and UI" => "视觉效果与界面",
 		"Gameplay" => "游玩设置",
 		"Optimizations" => "优化设置",
+		"Rendering mode" => "渲染模式",
+		"Record mode" => "录制模式",
 		"Invisible Hitbox" => "隐形判定区",
 		"If checked, the hitbox will become invisible." => "勾选后，判定区将变为不可见。",
 		"Invisible Pause Button" => "隐形暂停键",
@@ -849,6 +851,32 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
+			case 'opt_record_mode':      en ? 'Record mode' : '录制模式';
+			case 'opt_record_mode_desc':
+				en ? 'ON: while you play, the screen is recorded into an MP4 in real time. Real-time means it records exactly what you see and hear at the frame rate the game actually runs at - it does not speed the song up. After the song ends you are asked whether to keep it (ENTER = save, ESC = discard). Requires ffmpeg.exe next to the game executable.'
+				   : '开：正常游玩的同时把画面实时录成 MP4。实时就是按游戏实际帧率录下你看到和听到的东西，不会把歌加速。打完会问是否保存（回车 = 保存，ESC = 不保存）。需要 ffmpeg.exe 放在游戏根目录。';
+			case 'opt_record_bitrate':   en ? 'Video bitrate:' : '视频码率：';
+			case 'opt_record_bitrate_desc':
+				en ? 'Bitrate of the output video. Higher = sharper but larger file.' : '输出视频的码率，越大越清晰、文件越大。';
+			case 'opt_record_encoder':   en ? 'Video encoder' : '视频编码器';
+			case 'opt_record_encoder_desc':
+				en ? 'Which encoder to use. They differ in speed and file size.' : '用哪个编码器，速度和体积各不相同。';
+			case 'opt_record_path':      en ? 'Output path' : '输出路径';
+			case 'opt_record_path_desc':
+				en ? 'Where the recording is saved. Folder is created if missing.' : '录像保存到哪里，文件夹不存在会自动创建。';
+			case 'opt_record_classic':   en ? 'Classic recording (frame images)' : '经典录制（逐帧存图）';
+			case 'opt_record_classic_desc':
+				en ? 'ON: every frame is saved as an image during play, then encoded into an MP4 at the end. Safer on weak machines but the song may stutter while recording. OFF: frames are piped straight into the encoder (recommended).'
+				   : '开：游玩时逐帧存成图片，结束时再合成 MP4。弱机更稳一点，但录制过程中可能卡顿。关：直接管道喂给编码器（推荐）。';
+			case 'opt_record_lossless':  en ? 'Lossless frames (classic only)' : '无损图片（仅经典模式）';
+			case 'opt_record_lossless_desc':
+				en ? 'Classic mode only: save PNG instead of JPEG. Much larger and slower.' : '仅经典模式：存 PNG 而不是 JPEG，体积大很多、也更慢。';
+			case 'opt_record_quality':   en ? 'JPEG quality (classic only):' : 'JPEG 质量（仅经典模式）：';
+			case 'opt_record_quality_desc':
+				en ? 'Classic mode only: JPEG quality of the saved frames.' : '仅经典模式：存下来的图片质量。';
+			case 'opt_record_gc':        en ? 'GC interval while recording:' : '录制时 GC 间隔：';
+			case 'opt_record_gc_desc':
+				en ? 'While recording, force a garbage collection every N seconds. 0 = never.' : '录制期间每 N 秒强制回收一次内存。0 = 不回收。';
 			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
 			case 'opt_jump_split_desc':
 				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'

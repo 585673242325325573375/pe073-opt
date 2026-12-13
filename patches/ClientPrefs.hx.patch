@@ -1,8 +1,8 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..3e3a798 100644
+index 3af5dae..33eb219 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,18 +12,63 @@ import states.TitleState;
+@@ -12,18 +12,64 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -51,6 +51,7 @@ index 3af5dae..3e3a798 100644
 +
 +	// ===== 渲染模式（v176 起可用：见 add/backend/RenderRecorder.hx）=====
 +	public var ffmpegMode:Bool = false;        // 渲染模式总开关（当前不产生任何效果）
++	public var recordMode:Bool = false;        // v208：录制模式总开关（实时录制，打完问是否保存）
 +	public var targetFPS:Float = 60.0;         // 渲染的帧率：输出视频的帧率，与游戏最大帧率无关
 +	public var unlockFPS:Bool = false;         // 渲染时解除帧率上限（帧率越高渲染越快）
 +	public var renderBitrate:Float = 5.0;      // 视频码率（Mbps）
@@ -66,7 +67,7 @@ index 3af5dae..3e3a798 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +82,9 @@ import states.TitleState;
+@@ -37,6 +83,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -76,7 +77,7 @@ index 3af5dae..3e3a798 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +117,7 @@ import states.TitleState;
+@@ -69,6 +118,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;
@@ -84,7 +85,7 @@ index 3af5dae..3e3a798 100644
  	public var sickWindow:Int = 45;
  	public var goodWindow:Int = 90;
  	public var badWindow:Int = 135;
-@@ -183,7 +232,7 @@ class ClientPrefs {
+@@ -183,7 +233,7 @@ class ClientPrefs {
  
  		if(FlxG.save.data.framerate == null) {
  			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
