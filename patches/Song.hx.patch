@@ -1,12 +1,13 @@
 diff --git a/source/backend/Song.hx b/source/backend/Song.hx
-index 74d2458..0660a21 100644
+index 74d2458..3b8b2e1 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
-@@ -1,9 +1,11 @@
+@@ -1,9 +1,12 @@
  package backend;
  
  import haxe.Json;
 +import haxe.io.Bytes;
++import flixel.FlxG;
  import lime.utils.Assets;
  
  import backend.Section;
@@ -14,9 +15,12 @@ index 74d2458..0660a21 100644
  
  typedef SwagSong =
  {
-@@ -92,6 +94,66 @@ class Song
+@@ -90,8 +93,98 @@ class Song
+ 		this.bpm = bpm;
+ 	}
  
- 	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
+-	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
++	public static function loadFromJson(jsonInput:String, ?folder:String, ?forceRaw:Bool = false):SwagSong
  	{
 +		// v196：每次载谱先把上一次的「缓存占位」标记作废。
 +		// 不清的话，关掉 hcc 之后换歌，PlayState.create 会拿旧的 stubJson 把上一首重载一遍，
@@ -24,9 +28,39 @@ index 74d2458..0660a21 100644
 +		ChartCache.stubJson = '';
 +		ChartCache.stubFolder = '';
 +
++		// v197：编辑器必须要完整的 sectionNotes。缓存表 / 大谱面瘦身都会把 SONG 换成占位谱，
++		// 编辑器拿到它等于一张空谱，保存时还会把空数组写回去。这里在编辑器里一律走完整解析。
++		var editorLoad:Bool = (forceRaw == true) || inChartEditor();
++
 +		var cacheKey:String = (folder == null || folder.length < 1 ? '' : Paths.formatToSongPath(folder) + '/') + Paths.formatToSongPath(jsonInput);
++		#if sys
++		if (editorLoad && jsonInput != 'events')
++		{
++			// 编辑器强制完整解析，大谱面会吃内存 —— 先量一下体积，给条明确提示，别让机器默默卡死
++			try
++			{
++				var ep:String = null;
++				#if MODS_ALLOWED
++				var emf:String = Paths.modsJson(cacheKey);
++				if (FileSystem.exists(emf)) ep = emf;
++				#end
++				if (ep == null)
++				{
++					var epf:String = Paths.json(cacheKey);
++					if (FileSystem.exists(epf)) ep = epf;
++				}
++				if (ep != null)
++				{
++					var esz:Float = FileSystem.stat(ep).size;
++					if (esz > 314572800) trace('[ChartEditor] 谱面 ' + Std.int(esz / 1048576) + 'MB，完整解析可能吃满内存');
++				}
++			}
++			catch (e:Dynamic) {}
++		}
++		#end
++
 +		var cacheLabel:String = '';
-+		if (jsonInput != 'events' && ClientPrefs.data.cacheCharts) cacheLabel = ChartCache.resolveLabel(cacheKey);
++		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts) cacheLabel = ChartCache.resolveLabel(cacheKey);
 +		if (cacheLabel.length > 0)
 +		{
 +			var cachedChart:SwagSong = cast ChartCache.boot(cacheKey, cacheLabel);
@@ -44,7 +78,7 @@ index 74d2458..0660a21 100644
 +		// 再加上整段文本，16G 机器直接 OOM —— 这就是「没有 hcc 就打不开高物量谱面」的真因。
 +		// 这里直接把文本按分节切片、逐节转成 12B/颗 的定长表（等价于内存里的 hcc），再走懒实例化。
 +		#if sys
-+		if (jsonInput != 'events')
++		if (!editorLoad && jsonInput != 'events')
 +		{
 +			var bigPath:String = null;
 +			#if MODS_ALLOWED
@@ -81,14 +115,14 @@ index 74d2458..0660a21 100644
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -137,8 +199,24 @@ class Song
+@@ -137,8 +230,24 @@ class Song
  				daBpm = songData.bpm; */
  
  		var songJson:Dynamic = parseJSONshit(rawJson);
 -		if(jsonInput != 'events') StageData.loadDirectory(songJson);
 +		if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) applyStage(songJson, folder, jsonInput);
  		onLoadJson(songJson);
-+		if (jsonInput != 'events' && ClientPrefs.data.cacheCharts)
++		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts)
 +		{
 +			var writeLabel:String = cacheLabel.length > 0 ? cacheLabel : 'auto';
 +			ChartCache.saveFrom(cacheKey, songJson, writeLabel);
@@ -107,10 +141,19 @@ index 74d2458..0660a21 100644
  		return songJson;
  	}
  
-@@ -146,4 +224,117 @@ class Song
+@@ -146,4 +255,126 @@ class Song
  	{
  		return cast Json.parse(rawJson).song;
  	}
++
++	/** v197：当前是否在谱面编辑器里。按类名判断，避免 backend 反向依赖 states 造成循环 import。 */
++	public static function inChartEditor():Bool
++	{
++		var st = FlxG.state;
++		if (st == null) return false;
++		var cn:String = Type.getClassName(Type.getClass(st));
++		return cn != null && cn.indexOf('ChartingState') >= 0;
++	}
 +
 +	// ===== v195：修「开了 stageFromJson 还是黑舞台」 =====
 +
