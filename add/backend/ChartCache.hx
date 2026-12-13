@@ -661,6 +661,12 @@ class ChartCache
 		catch (e:Dynamic)
 		{
 			plog('[ChartCache] load FAILED: ' + e);
+			// v202：读到一半失败时，文件头已经把 chunked / blockCount 写进去了，
+			// 不清掉的话下一次进歌会误以为还在分块模式
+			resetBlockState();
+			times = null;
+			susLens = null;
+			packs = null;
 			active = false;
 			total = 0;
 			return null;
@@ -813,6 +819,8 @@ class ChartCache
 
 	public static function upperBoundTime(t:Float):Int
 	{
+		// v202：分块状态不完整（读盘失败/已清空）时不要进分块二分
+		if (chunked && blockCount <= 0) return 0;
 		if (times == null && chunked) return ubChunked(t);
 		if (times == null) return total;
 		var lo:Int = 0;
@@ -1337,6 +1345,54 @@ class ChartCache
 		};
 	}
 
+	/**
+	 * v202：把分块/窗口/检查点这些「跟上一首歌绑定」的静态状态全部归零。
+	 * 以前 clear() 只清了表，chunked / blockCount / winBlock 这些还留着，
+	 * 开过 hcc 之后再次进歌（重开、从设置返回、编辑器退出）会被误判成「分块缓存」，
+	 * 拿着已经置空的分块表去读块 —— 表现就是谱面加载不出来。
+	 */
+	static function resetBlockState():Void
+	{
+		chunked = false;
+		multiPart = false;
+		v6Single = false;
+		blockSize = 0;
+		blockCount = 0;
+		blockBase = null;
+		blockFirst = null;
+		blockOff = null;
+		blockOffI = null;
+		blockPart = null;
+		partCount = 0;
+		blockCarryCount = null;
+		carryCount = 0;
+		carryTimes = null;
+		carrySus = null;
+		carryPacks = null;
+		winPath = '';
+		winStem = '';
+		winBlock = -1;
+		winFirst = 0;
+		winN = 0;
+		winTimes = null;
+		winSus = null;
+		winPacks = null;
+		winPrevBlock = -1;
+		winPrevFirst = 0;
+		winPrevN = 0;
+		winPrevT = null;
+		winPrevS = null;
+		winPrevP = null;
+		preBlock = -1;
+		preBytes = null;
+		preBusy = false;
+		ckReady = false;
+		ckPlayer = null;
+		ckSorted = true;
+		ckMode = 'none';
+		ckBadIndex = -1;
+	}
+
 	public static function clear():Void
 	{
 		active = false;
@@ -1348,6 +1404,9 @@ class ChartCache
 		sections = null;
 		sectionSteps = [];
 		types = [];
+		sectionCount = 0;
+		events = [];
+		resetBlockState();
 		// v196：上一首的元数据一起清掉 —— 否则关 hcc 换歌时舞台名/歌名会串味
 		key = '';
 		label = '';
