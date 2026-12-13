@@ -1,38 +1,75 @@
 diff --git a/source/debug/FPSCounter.hx b/source/debug/FPSCounter.hx
-index 424b94c..08898e0 100644
+index 424b94c..d0a386e 100644
 --- a/source/debug/FPSCounter.hx
 +++ b/source/debug/FPSCounter.hx
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,8 @@
  package debug;
  
 +import backend.MemoryUtil;
++import backend.ClientPrefs;
 +
  import flixel.FlxG;
  import openfl.text.TextField;
  import openfl.text.TextFormat;
-@@ -21,6 +23,14 @@ class FPSCounter extends TextField
+@@ -21,6 +24,18 @@ class FPSCounter extends TextField
  	**/
  	public var memoryMegas(get, never):Float;
  
 +	/**
-+		v183：本首歌的当前堆占用 / 峰值（字节）。由 PlayState 每 0.2 秒推进来，
-+		直接显示在 FPS 下面那一行「Memory: 当前 / 峰值」，不再单独画一条文字浮在左上角。
++		v183：本首歌的当前堆占用 / 峰值（字节），显示在 FPS 下面那行「Memory: 当前 / 峰值」。
++		v186：采样改由 FPSCounter 自己常驻执行（Main 里那个实例一直在场景里），
++		不再依赖 PlayState 推值，所以主菜单、设置页一进来就能显示 当前 / 峰值。
 +	**/
 +	public static var memCur:Float = 0;
 +	public static var memPeak:Float = 0;
-+	public static var peakEnabled:Bool = false;
++	/** 请求把峰值清零（PlayState 创建时置 true，下一帧采样生效） */
++	public static var peakResetPending:Bool = false;
++
++	private var memAccum:Float = 0;
 +
  	@:noCompletion private var times:Array<Float>;
  
  	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
-@@ -62,8 +72,17 @@ class FPSCounter extends TextField
+@@ -57,13 +72,49 @@ class FPSCounter extends TextField
+ 		while (times[0] < now - 1000) times.shift();
+ 
+ 		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
++		updateMemory(deltaTime);
+ 		updateText();
+ 		deltaTimeout += deltaTime;
  	}
  
++	/**
++		v186：常驻内存采样，0.2 秒一次。无论当前在标题、选歌还是谱面都有效，
++		所以 `showMemoryHud` 打开后不用先进一次谱面才有数字。
++	**/
++	function updateMemory(deltaTime:Float):Void
++	{
++		if (ClientPrefs.data == null || !ClientPrefs.data.showMemoryHud) {
++			peakResetPending = false;
++			return;
++		}
++
++		memAccum += deltaTime;
++		if (memAccum < 200) return;
++		memAccum = 0;
++
++		if (peakResetPending) {
++			peakResetPending = false;
++			memPeak = 0;
++		}
++
++		final cur:Float = MemoryUtil.usedBytes();
++		memCur = cur;
++		if (cur > memPeak) memPeak = cur;
++	}
++
  	public dynamic function updateText():Void { // so people can override it in hscript
-+		// 第二行就是 FPS 下面那栏 Memory：开了「内存占用显示」时是 当前 / 本首峰值，
++		// 第二行就是 FPS 下面那栏 Memory：开了「内存占用显示」时是 当前 / 峰值，
 +		// 没开时保持原版单值（当前堆占用），格式和以前一模一样。
++		var showPeak:Bool = ClientPrefs.data != null && ClientPrefs.data.showMemoryHud && memPeak > 0;
 +		var memLine:String = 'Memory: ';
-+		if (peakEnabled && memPeak > 0)
++		if (showPeak)
 +			memLine += MemoryUtil.fmtBytes(memCur) + ' / ' + MemoryUtil.fmtBytes(memPeak);
 +		else
 +			memLine += flixel.util.FlxStringUtil.formatBytes(memoryMegas);
