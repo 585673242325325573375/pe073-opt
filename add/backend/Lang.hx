@@ -895,8 +895,8 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 				   : '不判真实音符：按时间轴批量结算，箭头只作视觉、过判定线即销毁、数量由同屏物量上限截断，生成仍用原版时间窗（不再收紧地平线），角色不播动画。自动全 Perfect，手打不可用。必须走谱面缓存（.hcc）。';
 			case 'opt_art_limit':        en ? 'Rating popup speed limit' : '判定艺术字限速';
 			case 'opt_art_limit_desc':
-				en ? 'ON: judgement/combo popups fire at most 60 times per second (super perf mode). OFF: no limit, fires every frame (costs more).'
-				   : '开：判定图与连击字最多每秒弹 60 次（超级性能模式下生效）。关：不限速，每帧都弹（性能开销更大）。';
+				en ? 'ON: judgement/combo popups fire at most once per frame (i.e. capped at your FPS) in super perf mode. OFF: no limit, fires every frame anyway (costs more).'
+				   : '开：判定图与连击字每帧最多弹一次，也就是最多每秒 FPS 次（超级性能模式下生效）。关：不限速，每帧都弹（性能开销更大）。';
 			case 'opt_strum_fx':         en ? 'Arrow hit FX (super mode)' : '箭头打击特效（超级模式）';
 			case 'opt_strum_fx_desc':
 				en ? 'ON: vanilla behaviour, arrows play their confirm animation on hit; when NPS exceeds FPS it is treated as NPS = FPS (one play per frame). OFF: no arrow animation at all.'
