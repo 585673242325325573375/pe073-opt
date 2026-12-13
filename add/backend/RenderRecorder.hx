@@ -23,17 +23,33 @@ import sys.io.Process;
 class RenderRecorder
 {
 	public static var active:Bool = false;
+	/** v190：已登记但还没真正开录（等歌曲正式开始才 arm） */
+	public static var pending:Bool = false;
 	public static var frame:Int = 0;
 	public static var fps:Float = 60;
 	public static var outFile:String = '';
 	public static var lastError:String = '';
 	public static var finished:Bool = false;
+	public static var droppedFrames:Int = 0;
 
 	static var process:Process = null;
 	static var wroteFirstFrame:Bool = false;
 	static var gcAccum:Float = 0;
 	static var savedTimeScale:Float = 1;
 	static var hooked:Bool = false;
+	static var savedFixedTimestep:Bool = true;
+
+	// v190：抓到的帧先塞进队列，由后台线程写进 ffmpeg 的 stdin。
+	// 以前是在主线程里直接 writeBytes，ffmpeg 一旦编码慢（或者启动失败卡住），
+	// 主线程就阻塞在管道写入上，窗口直接被系统标成「未响应」。
+	#if cpp
+	static var wq:Array<haxe.io.Bytes> = [];
+	static var wqLock:sys.thread.Mutex = null;
+	static var writerAlive:Bool = false;
+	static var writerStarted:Bool = false;
+	static var writerBusy:Bool = false;
+	static var queueCap:Int = 3;
+	#end
 
 	// v184：上一帧的真实耗时（秒），用来把 timeScale 折算成「恰好 1/fps」
 	public static var lastRealDelta:Float = 0;
@@ -63,33 +79,25 @@ class RenderRecorder
 
 	public static function begin(songName:String):Void
 	{
-		if (active) return;
+		if (active || pending) return;
 		if (!ClientPrefs.data.ffmpegMode) return;
 
 		fps = ClientPrefs.data.targetFPS;
 		if (fps < 1) fps = 60;
 
-		active = true;
+		// v190：这里只做「登记」，绝不碰帧率 / fixedTimestep / timeScale。
+		// 真正开录放在 arm()（PlayState.startSong 里调）：
+		// 进谱面、加载资源、倒计时这几个阶段都按平时的帧率跑，
+		// 不会再出现「一开渲染模式就卡在未响应、谱面进不去」。
+		pending = true;
+		active = false;
 		frame = 0;
 		gcAccum = 0;
 		finished = false;
 		lastError = '';
+		droppedFrames = 0;
 		wroteFirstFrame = false;
 		process = null;
-
-		// v184：这里必须和视频帧率解耦。以前 loopRate 跟着目标 fps 走（30 帧就节流到 30Hz），
-		// 等于把渲染速度又钉回真实时间；现在一律不节流，机器能画多快就画多快，
-		// 每画一帧就写一帧进 ffmpeg，视频时长仍由 1/fps 的固定步长决定。
-		FlxG.updateFramerate = 1200;
-		FlxG.drawFramerate = 1200;
-		// v184：固定步长必须关掉。开着的话 FlxGame 会在慢帧里补跑多次 update，
-		// 每次 update 推 1/fps 的歌曲时间却只抓一帧图，结果就是「掉帧但没变慢」。
-		FlxG.fixedTimestep = false;
-		// 慢帧时别让 FlxG.elapsed 被 maxElapsed 截断，否则补间会偷偷卡一下
-		savedMaxElapsed = FlxG.maxElapsed;
-		FlxG.maxElapsed = 1.0;
-		FlxG.autoPause = false;
-		savedTimeScale = FlxG.timeScale;
 
 		lastRealDelta = step();
 		lastStamp = haxe.Timer.stamp();
@@ -119,7 +127,40 @@ class RenderRecorder
 			FlxG.signals.postDraw.add(onPostDraw);
 			FlxG.signals.preStateSwitch.add(onStateSwitch);
 		}
-		trace('[render] begin fps=' + fps + ' -> ' + outFile);
+		trace('[render] queued fps=' + fps + ' -> ' + outFile);
+	}
+
+	/**
+	 * v190：真正开录。由 PlayState.startSong() 在歌曲正式开始那一刻调用，
+	 * 这时候谱面已经完全建好，再提升帧率就不会把流程卡死。
+	 */
+	public static function arm():Void
+	{
+		if (!pending || active) return;
+		pending = false;
+		active = true;
+
+		// v184：渲染速度不受视频帧率限制，机器能画多快就画多快；
+		// v190：但上限从 1200 收到 240。1200 意味着每秒往管道里灌好几个 GB 的原始帧，
+		// ffmpeg 根本吃不下，队列/管道一堵就会拖死主线程。
+		var cap:Int = Std.int(Math.max(60, fps));
+		if (ClientPrefs.data.unlockFPS && cap < 240) cap = 240;
+		if (cap > 240) cap = 240;
+		FlxG.updateFramerate = cap;
+		FlxG.drawFramerate = cap;
+
+		// v184：固定步长必须关掉，一帧一 update 一抓图，掉帧就真的慢下来，不会偷帧
+		savedFixedTimestep = FlxG.fixedTimestep;
+		FlxG.fixedTimestep = false;
+		savedMaxElapsed = FlxG.maxElapsed;
+		FlxG.maxElapsed = 1.0;
+		FlxG.autoPause = false;
+		savedTimeScale = FlxG.timeScale;
+
+		lastRealDelta = step();
+		lastStamp = haxe.Timer.stamp();
+		startStamp = lastStamp;
+		trace('[render] arm fps=' + fps + ' cap=' + cap);
 	}
 
 	static function sanitize(s:String):String
@@ -219,10 +260,16 @@ class RenderRecorder
 			}
 		}
 
+		#if cpp
+		pushFrame(bytes);
+		wroteFirstFrame = true;
+		#else
 		try
 		{
 			process.stdin.writeBytes(bytes, 0, bytes.length);
 			process.stdin.flush();
+			wroteFirstFrame = true;
+			frame++;
 		}
 		catch (e:Dynamic)
 		{
@@ -230,9 +277,7 @@ class RenderRecorder
 			end();
 			return;
 		}
-
-		wroteFirstFrame = true;
-		frame++;
+		#end
 
 		// 按设置每 N 秒强制回收一次，防止亿级谱面的残留对象把内存顶爆
 		var rate:Float = ClientPrefs.data.renderGCRate;
@@ -249,6 +294,88 @@ class RenderRecorder
 		}
 	}
 
+	#if cpp
+	/**
+	 * v190：把这一帧的像素拷一份丢给后台线程去写管道。
+	 * 队列满了说明 ffmpeg 已经跟不上，直接丢帧并计数，主线程照常跑，绝不阻塞。
+	 */
+	static function pushFrame(src:haxe.io.Bytes):Void
+	{
+		if (src == null) return;
+		if (wqLock == null) wqLock = new sys.thread.Mutex();
+
+		// 背压：队列满就等一小会儿让 ffmpeg 追上，保证视频帧数不会凭空缩水；
+		// 只有极端慢（5 秒都腾不出位置）才丢帧，避免这里把主线程永远卡住。
+		var waited:Float = 0;
+		while (true)
+		{
+			wqLock.acquire();
+			var room:Bool = wq.length < queueCap;
+			wqLock.release();
+			if (room) break;
+			Sys.sleep(0.002);
+			waited += 0.002;
+			if (waited > 5.0)
+			{
+				droppedFrames++;
+				return;
+			}
+		}
+
+		var copy:haxe.io.Bytes = haxe.io.Bytes.alloc(src.length);
+		copy.blit(0, src, 0, src.length);
+
+		var startWriter:Bool = false;
+		wqLock.acquire();
+		if (wq.length < queueCap) wq.push(copy);
+		else droppedFrames++;
+		if (!writerStarted)
+		{
+			writerStarted = true;
+			writerAlive = true;
+			startWriter = true;
+		}
+		wqLock.release();
+
+		if (startWriter) sys.thread.Thread.create(writerLoop);
+	}
+
+	static function writerLoop():Void
+	{
+		while (writerAlive)
+		{
+			var b:haxe.io.Bytes = null;
+			wqLock.acquire();
+			if (wq.length > 0) b = wq.shift();
+			wqLock.release();
+
+			if (b == null)
+			{
+				Sys.sleep(0.002);
+				continue;
+			}
+
+			writerBusy = true;
+			var pr:Process = process;
+			if (pr != null)
+			{
+				try
+				{
+					pr.stdin.writeBytes(b, 0, b.length);
+					pr.stdin.flush();
+					frame++;
+				}
+				catch (e:Dynamic)
+				{
+					lastError = '写入 ffmpeg 失败：' + Std.string(e);
+					writerAlive = false;
+				}
+			}
+			writerBusy = false;
+		}
+	}
+	#end
+
 	static function onStateSwitch():Void
 	{
 		end();
@@ -257,20 +384,45 @@ class RenderRecorder
 	public static function end():Void
 	{
 		finished = true;
-		if (!hooked)
-		{
-			active = false;
-			return;
-		}
-		hooked = false;
+		var wasEngaged:Bool = active || pending;
+		pending = false;
 		active = false;
 
-		try FlxG.signals.postDraw.remove(onPostDraw) catch (e:Dynamic) {};
-		try FlxG.signals.preStateSwitch.remove(onStateSwitch) catch (e:Dynamic) {};
+		if (hooked)
+		{
+			hooked = false;
+			try FlxG.signals.postDraw.remove(onPostDraw) catch (e:Dynamic) {};
+			try FlxG.signals.preStateSwitch.remove(onStateSwitch) catch (e:Dynamic) {};
+		}
+
+		#if cpp
+		// 先停写线程、把队列里剩下的帧尽量冲完，再关管道
+		writerAlive = false;
+		if (wqLock != null)
+		{
+			var guard:Int = 0;
+			while (guard < 300)
+			{
+				wqLock.acquire();
+				var busy:Bool = wq.length > 0 || writerBusy;
+				wqLock.release();
+				if (!busy) break;
+				Sys.sleep(0.005);
+				guard++;
+			}
+			wqLock.acquire();
+			wq = [];
+			wqLock.release();
+		}
+		writerStarted = false;
+		#end
+
+		if (!wasEngaged) return;
+
 		FlxG.autoPause = ClientPrefs.data.autoPause;
 
 		// 还原固定步长与帧率上限：不还原的话渲染结束后整个游戏会一直跑在渲染用的帧率上
-		FlxG.fixedTimestep = false;
+		FlxG.fixedTimestep = savedFixedTimestep;
 		FlxG.timeScale = savedTimeScale;
 		FlxG.maxElapsed = savedMaxElapsed;
 		var restore:Int = ClientPrefs.data.framerate;
@@ -285,7 +437,7 @@ class RenderRecorder
 			try process.close() catch (e:Dynamic) {};
 			process = null;
 		}
-		trace('[render] done, frames=' + frame + ' -> ' + outFile);
+		trace('[render] done, frames=' + frame + ' dropped=' + droppedFrames + ' -> ' + outFile);
 		if (startStamp > 0)
 		{
 			var wall:Float = haxe.Timer.stamp() - startStamp;
