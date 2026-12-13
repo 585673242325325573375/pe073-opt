@@ -1,5 +1,5 @@
 diff --git a/source/debug/FPSCounter.hx b/source/debug/FPSCounter.hx
-index 424b94c..d0a386e 100644
+index 424b94c..8d47644 100644
 --- a/source/debug/FPSCounter.hx
 +++ b/source/debug/FPSCounter.hx
 @@ -1,5 +1,8 @@
@@ -11,30 +11,31 @@ index 424b94c..d0a386e 100644
  import flixel.FlxG;
  import openfl.text.TextField;
  import openfl.text.TextFormat;
-@@ -21,6 +24,18 @@ class FPSCounter extends TextField
+@@ -21,6 +24,19 @@ class FPSCounter extends TextField
  	**/
  	public var memoryMegas(get, never):Float;
  
 +	/**
-+		v183：本首歌的当前堆占用 / 峰值（字节），显示在 FPS 下面那行「Memory: 当前 / 峰值」。
++		v183：当前堆占用 / 峰值（字节），显示在 FPS 下面那行「Memory: 当前 / 峰值」。
 +		v186：采样改由 FPSCounter 自己常驻执行（Main 里那个实例一直在场景里），
 +		不再依赖 PlayState 推值，所以主菜单、设置页一进来就能显示 当前 / 峰值。
++		v189：峰值改为整个进程累计，不再随每首谱面清零（进新谱面不会从 3GB 掉回几百 MB）；
++		关闭开关时一并清空，重新打开从当前值重新累计。
 +	**/
 +	public static var memCur:Float = 0;
 +	public static var memPeak:Float = 0;
-+	/** 请求把峰值清零（PlayState 创建时置 true，下一帧采样生效） */
-+	public static var peakResetPending:Bool = false;
 +
-+	private var memAccum:Float = 0;
++	/** 下一次采样的时间点（haxe.Timer.stamp 秒），用绝对时间而不是累加 delta，避免时标不同步 */
++	private var nextMemSample:Float = 0;
 +
  	@:noCompletion private var times:Array<Float>;
  
  	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
-@@ -57,13 +72,49 @@ class FPSCounter extends TextField
+@@ -57,13 +73,49 @@ class FPSCounter extends TextField
  		while (times[0] < now - 1000) times.shift();
  
  		currentFPS = times.length < FlxG.updateFramerate ? times.length : FlxG.updateFramerate;		
-+		updateMemory(deltaTime);
++		updateMemory();
  		updateText();
  		deltaTimeout += deltaTime;
  	}
@@ -42,22 +43,22 @@ index 424b94c..d0a386e 100644
 +	/**
 +		v186：常驻内存采样，0.2 秒一次。无论当前在标题、选歌还是谱面都有效，
 +		所以 `showMemoryHud` 打开后不用先进一次谱面才有数字。
++		v189：改用绝对时间戳节流（不受 timeScale / deltaTime 单位影响）；
++		峰值全程累计，不再每首谱面清零；关闭开关时清空，重新打开重新累计。
 +	**/
-+	function updateMemory(deltaTime:Float):Void
++	function updateMemory():Void
 +	{
 +		if (ClientPrefs.data == null || !ClientPrefs.data.showMemoryHud) {
-+			peakResetPending = false;
++			// 关掉开关就把值清干净，免得重新打开时先闪一下很久以前的旧峰值
++			memCur = 0;
++			memPeak = 0;
++			nextMemSample = 0;
 +			return;
 +		}
 +
-+		memAccum += deltaTime;
-+		if (memAccum < 200) return;
-+		memAccum = 0;
-+
-+		if (peakResetPending) {
-+			peakResetPending = false;
-+			memPeak = 0;
-+		}
++		final now:Float = haxe.Timer.stamp();
++		if (now < nextMemSample) return;
++		nextMemSample = now + 0.2;
 +
 +		final cur:Float = MemoryUtil.usedBytes();
 +		memCur = cur;
