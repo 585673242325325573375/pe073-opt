@@ -1,4 +1,4 @@
-# v185 build trigger — new rating image + v183 + v184
+# v190 build trigger — v183 render + v186~v190 (memory peak, options 8-row, idle return, render fix)
 
 name: build-windows-patched
 
