@@ -1,4 +1,4 @@
-# v207 build trigger — full build v193..v207 (sustain hold, opp-side counting, cache retry, pressed side)
+# v209 build trigger — full build v193..v209 (record mode v208, super-perf strum/char fx capped at frame rate)
 
 name: build-windows-patched
 
