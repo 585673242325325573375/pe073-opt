@@ -805,6 +805,7 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 		"Health Loss Multiplier" => "血量损失倍率",
 		"Instakill on Miss" => "失误即死",
 		"Practice Mode" => "练习模式",
+		"Play Opponent Chart" => "游玩对手谱面",
 		"Botplay" => "自动演奏",
 		"multiplicative" => "乘法",
 		"constant" => "固定",
