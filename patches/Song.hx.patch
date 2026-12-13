@@ -1,8 +1,12 @@
 diff --git a/source/backend/Song.hx b/source/backend/Song.hx
-index 74d2458..3e44e4d 100644
+index 74d2458..e37a6e5 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
-@@ -4,6 +4,7 @@ import haxe.Json;
+@@ -1,9 +1,11 @@
+ package backend;
+ 
+ import haxe.Json;
++import haxe.io.Bytes;
  import lime.utils.Assets;
  
  import backend.Section;
@@ -10,7 +14,7 @@ index 74d2458..3e44e4d 100644
  
  typedef SwagSong =
  {
-@@ -92,6 +93,60 @@ class Song
+@@ -92,6 +94,60 @@ class Song
  
  	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
  	{
@@ -22,7 +26,7 @@ index 74d2458..3e44e4d 100644
 +			var cachedChart:SwagSong = cast ChartCache.boot(cacheKey, cacheLabel);
 +			if (cachedChart != null)
 +			{
-+				if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) StageData.loadDirectory(cachedChart);
++				if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) applyStage(cachedChart, folder, jsonInput);
 +				ChartCache.stubJson = jsonInput;
 +				ChartCache.stubFolder = (folder == null) ? '' : folder;
 +				return cachedChart;
@@ -57,7 +61,7 @@ index 74d2458..3e44e4d 100644
 +					bigRaw = null;
 +					if (streamed != null)
 +					{
-+						if (ClientPrefs.data.stageFromJson) StageData.loadDirectory(streamed);
++						if (ClientPrefs.data.stageFromJson) applyStage(streamed, folder, jsonInput);
 +						ChartCache.stubJson = jsonInput;
 +						ChartCache.stubFolder = (folder == null) ? '' : folder;
 +						trace('[Song] big json (' + Std.int(fsz / 1048576) + 'MB) -> table');
@@ -71,12 +75,12 @@ index 74d2458..3e44e4d 100644
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -137,8 +192,24 @@ class Song
+@@ -137,8 +193,24 @@ class Song
  				daBpm = songData.bpm; */
  
  		var songJson:Dynamic = parseJSONshit(rawJson);
 -		if(jsonInput != 'events') StageData.loadDirectory(songJson);
-+		if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) StageData.loadDirectory(songJson);
++		if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) applyStage(songJson, folder, jsonInput);
  		onLoadJson(songJson);
 +		if (jsonInput != 'events' && ClientPrefs.data.cacheCharts)
 +		{
@@ -90,10 +94,128 @@ index 74d2458..3e44e4d 100644
 +				ChartCache.stubJson = jsonInput;
 +				ChartCache.stubFolder = (folder == null) ? '' : folder;
 +				songJson = null;
-+				if (ClientPrefs.data.stageFromJson) StageData.loadDirectory(freshChart);
++				if (ClientPrefs.data.stageFromJson) applyStage(freshChart, folder, jsonInput);
 +				return freshChart;
 +			}
 +		}
  		return songJson;
  	}
  
+@@ -146,4 +218,117 @@ class Song
+ 	{
+ 		return cast Json.parse(rawJson).song;
+ 	}
++
++	// ===== v195：修「开了 stageFromJson 还是黑舞台」 =====
++
++	/** 把 stage 数据喂给 StageData，并做两处兜底：
++	 *  1) 缓存/hcc 里的 stage 为空或被兜底成 'stage' 时，直接扫谱面 json 文本把真正的 stage 捞出来
++	 *     （流式扫描，最多前 64MB，命中即停，不会把几十 GB 的谱面整个读进内存）；
++	 *  2) stage json 里 directory 不是原版关卡库时，强制回退 shared —— 否则 mod 的图片全会被
++	 *     Paths 拼成 week_assets/<dir>/... 而找不到，表现就是舞台纯黑。 */
++	static function applyStage(chart:Dynamic, folder:String, jsonInput:String):Void
++	{
++		if (chart == null) return;
++		var st:String = null;
++		try st = cast chart.stage catch (e:Dynamic) {}
++		if (st == null || st.length < 1 || st == 'stage')
++		{
++			var scan:String = scanStageInFile(folder, jsonInput);
++			if (scan != null && scan.length > 0 && scan != 'stage')
++			{
++				try chart.stage = scan catch (e:Dynamic) {}
++				st = scan;
++			}
++		}
++		StageData.loadDirectory(chart);
++		StageData.forceNextDirectory = safeLevelDir(StageData.forceNextDirectory);
++		trace('[Stage] stage=' + st + ' levelDir=' + StageData.forceNextDirectory);
++	}
++
++	/** 只有原版关卡才有对应的 week_assets 库；其余一律 shared，避免 mod 资源被拼错路径。 */
++	static function safeLevelDir(dir:String):String
++	{
++		if (dir == null || dir.length < 1) return dir;
++		switch (dir.toLowerCase())
++		{
++			case 'stage' | 'spooky' | 'philly' | 'limo' | 'mall' | 'mallevil' | 'school' | 'schoolevil' | 'tank'
++				| 'week1' | 'week2' | 'week3' | 'week4' | 'week5' | 'week6' | 'week7':
++				return dir;
++		}
++		trace('[Stage] level dir "' + dir + '" 没有对应资源库，回退 shared');
++		return '';
++	}
++
++	/** 在谱面 json 文件里流式找 "stage": "xxx"，最多扫 limit 字节。 */
++	static function scanStageInFile(folder:String, jsonInput:String):String
++	{
++		var found:String = null;
++		#if sys
++		var path:String = null;
++		#if MODS_ALLOWED
++		var mf:String = Paths.modsJson(Paths.formatToSongPath(folder) + '/' + Paths.formatToSongPath(jsonInput));
++		if (FileSystem.exists(mf)) path = mf;
++		#end
++		if (path == null)
++		{
++			var pf:String = Paths.json(Paths.formatToSongPath(folder) + '/' + Paths.formatToSongPath(jsonInput));
++			if (FileSystem.exists(pf)) path = pf;
++		}
++		if (path == null) return null;
++
++		try
++		{
++			var fin = File.read(path, true);
++			var chunkSize:Int = 1048576;
++			var buf:Bytes = Bytes.alloc(chunkSize);
++			var carry:String = '';
++			var scanned:Int = 0;
++			var limit:Int = 67108864;
++			while (scanned < limit)
++			{
++				var n:Int = fin.readBytes(buf, 0, chunkSize);
++				if (n <= 0) break;
++				scanned += n;
++				var str:String = carry + buf.getString(0, n);
++				found = findStageInText(str);
++				if (found != null) break;
++				carry = (str.length > 64) ? str.substr(str.length - 64) : str;
++			}
++			fin.close();
++		}
++		catch (e:Dynamic) { trace('[Stage] scan failed: ' + e); }
++		#end
++		return found;
++	}
++
++	static function findStageInText(s:String):String
++	{
++		var key:String = '"stage"';
++		var len:Int = s.length;
++		var i:Int = s.indexOf(key, 0);
++		while (i >= 0)
++		{
++			var j:Int = i + key.length;
++			while (j < len && isSpaceChar(s, j)) j++;
++			if (j < len && s.charAt(j) == ':')
++			{
++				j++;
++				while (j < len && isSpaceChar(s, j)) j++;
++				if (j < len && s.charAt(j) == '"')
++				{
++					var k:Int = s.indexOf('"', j + 1);
++					if (k > j) return s.substring(j + 1, k);
++				}
++				return null;
++			}
++			i = s.indexOf(key, j);
++		}
++		return null;
++	}
++
++	inline static function isSpaceChar(s:String, i:Int):Bool
++	{
++		var c:Int = s.charCodeAt(i);
++		return c == 32 || c == 9 || c == 10 || c == 13;
++	}
+ }
