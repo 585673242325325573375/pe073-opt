@@ -1,11 +1,11 @@
-# v192 build trigger — v191 rating names (upstream ratingStuff) + v192 play opponent chart
+# v198 build trigger
 
 name: build-windows-patched
 
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, 'build/**']
     paths: ['.github/workflows/build-windows.yml']
 
 permissions:
