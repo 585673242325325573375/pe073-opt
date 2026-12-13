@@ -1,11 +1,11 @@
-# v192 build trigger — v191 rating names (upstream ratingStuff) + v192 play opponent chart
+# v199 build trigger — splash toggle + opponent splash + super-mode splash
 
 name: build-windows-patched
 
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, 'build/**']
     paths: ['.github/workflows/build-windows.yml']
 
 permissions:
