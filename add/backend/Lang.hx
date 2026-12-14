@@ -876,6 +876,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
+			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
+			case 'opt_jump_split_desc':
+				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'
+				   : '开（默认）：上面的预算按「每侧各自」算 —— 设 400 万就是我这 400 万、对方也 400 万，对方物量再大也吃不掉我的额度，合唱谱不会互相拖垮。关：两侧共用一个预算，按谱面实际密度分配，一侧吃多了另一侧就少。';
 			case 'opt_horizon':          en ? 'Visible-horizon spawn clamp' : '可视地平线收紧';
 			case 'opt_horizon_desc':
 				en ? 'ON: only build notes that are actually inside the screen travel range (about 250-400 ms ahead), instead of the full 2 s spawn window. Same on-screen limit now all lands on visible arrows, so the chart looks ~8x denser at the same object count and the same fps. OFF: old behaviour (most objects sit off-screen).'

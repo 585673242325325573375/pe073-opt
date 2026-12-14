@@ -1,4 +1,4 @@
-# v204+208 build trigger — v204 base + record mode only
+# v204+205+208 build trigger — 204 base + 2e8 jump budget/split quota + record mode
 
 name: build-windows-patched
 
