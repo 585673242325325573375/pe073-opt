@@ -1,5 +1,5 @@
 diff --git a/source/backend/Song.hx b/source/backend/Song.hx
-index 74d2458..3a1394a 100644
+index 74d2458..8737b6a 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
 @@ -1,9 +1,12 @@
@@ -15,7 +15,7 @@ index 74d2458..3a1394a 100644
  
  typedef SwagSong =
  {
-@@ -90,8 +93,107 @@ class Song
+@@ -90,8 +93,115 @@ class Song
  		this.bpm = bpm;
  	}
  
@@ -64,6 +64,14 @@ index 74d2458..3a1394a 100644
 +		if (cacheLabel.length > 0)
 +		{
 +			var cachedChart:SwagSong = cast ChartCache.boot(cacheKey, cacheLabel);
++			if (cachedChart != null && !ChartCache.active)
++			{
++				// v210b：缓存文件读出来了但总音符数是 0（空表）。拿它当谱面就是「只有音乐和倒计时」。
++				// 当成坏缓存丢掉，让它回落 json —— 至少有谱可打。
++				trace('[Song] empty hcc table, fallback to json: ' + cacheKey);
++				ChartCache.clear();
++				cachedChart = null;
++			}
 +			if (cachedChart == null && ChartCache.exists(cacheKey, cacheLabel))
 +			{
 +				// v210：重置谱面 / 暂停进设置再返回 / 编辑器退出之后，上一轮可能留下半截静态状态
@@ -124,7 +132,7 @@ index 74d2458..3a1394a 100644
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -137,8 +239,24 @@ class Song
+@@ -137,8 +247,24 @@ class Song
  				daBpm = songData.bpm; */
  
  		var songJson:Dynamic = parseJSONshit(rawJson);
@@ -150,7 +158,7 @@ index 74d2458..3a1394a 100644
  		return songJson;
  	}
  
-@@ -146,4 +264,126 @@ class Song
+@@ -146,4 +272,126 @@ class Song
  	{
  		return cast Json.parse(rawJson).song;
  	}
