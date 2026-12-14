@@ -16,7 +16,6 @@ class Lang
 		"Visuals and UI" => "视觉效果与界面",
 		"Gameplay" => "游玩设置",
 		"Optimizations" => "优化设置",
-		"Record mode" => "录制模式",
 		"Invisible Hitbox" => "隐形判定区",
 		"If checked, the hitbox will become invisible." => "勾选后，判定区将变为不可见。",
 		"Invisible Pause Button" => "隐形暂停键",
@@ -407,6 +406,7 @@ Only works when Run in Background is enabled." => "如果选中，游戏失去�
 		"Splash Skin" => "溅射皮肤",
 		"Hide HUD" => "隐藏大部分HUD",
 		"Rendering mode" => "渲染模式",
+		"Record mode" => "录制模式",
 		"Rendering Mode" => "渲染模式开关",
 		"If checked, the next song you play is rendered frame by frame into an MP4 instead of being played with audio. Requires ffmpeg.exe next to the game executable." => "选中后，下一首歌会被逐帧渲染成 MP4，而不是带音频正常游玩。需要把 ffmpeg.exe 放在游戏程序同目录。",
 		"Rendering Framerate" => "渲染的帧率",
@@ -846,14 +846,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_read_desc':
 				en ? 'ON: in dense sections, spawn notes in timed groups sampled by stride instead of walking every note. Broken chords and missing lanes are avoided by building the whole chord group. OFF: original per-note spawning (dense charts drop to ~30 fps). Requires Super Performance Mode + a full-table (.hcc) cache.'
 				   : '开：密集段按「和弦组」等间距抽样生成，不再逐颗走窗口；整组一起建，不会缺轨道。关：回到逐颗生成（亿级谱面掉到约 30 帧）。需要超级性能模式 + 整表 .hcc 缓存。';
-			case 'opt_jump_budget':      en ? 'Jump-read budget / frame:' : '跳读每帧预算：';
-			case 'opt_jump_budget_desc':
-				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
-				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
 			case 'opt_record_mode':      en ? 'Record mode' : '录制模式';
 			case 'opt_record_mode_desc':
-				en ? 'ON: while you play, the screen is recorded into an MP4 in real time. Real-time means it records exactly what you see and hear at the frame rate the game actually runs at - it does not speed the song up. After the song ends you are asked whether to keep it (ENTER = save, ESC = discard). Requires ffmpeg.exe next to the game executable.'
-				   : '开：正常游玩的同时把画面实时录成 MP4。实时就是按游戏实际帧率录下你看到和听到的东西，不会把歌加速。打完会问是否保存（回车 = 保存，ESC = 不保存）。需要 ffmpeg.exe 放在游戏根目录。';
+				en ? 'ON: while you play, the screen is recorded into an MP4 in real time, at the frame rate the game actually runs at. After the song ends you are asked whether to keep it (ENTER = save, ESC = discard). Requires ffmpeg.exe next to the game executable.'
+				   : '开：正常游玩的同时把画面实时录成 MP4，帧率就是游戏实际跑的帧率。打完会问是否保存（回车 = 保存，ESC = 不保存）。需要 ffmpeg.exe 放在游戏根目录。';
 			case 'opt_record_bitrate':   en ? 'Video bitrate:' : '视频码率：';
 			case 'opt_record_bitrate_desc':
 				en ? 'Bitrate of the output video. Higher = sharper but larger file.' : '输出视频的码率，越大越清晰、文件越大。';
@@ -865,8 +861,8 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 				en ? 'Where the recording is saved. Folder is created if missing.' : '录像保存到哪里，文件夹不存在会自动创建。';
 			case 'opt_record_classic':   en ? 'Classic recording (frame images)' : '经典录制（逐帧存图）';
 			case 'opt_record_classic_desc':
-				en ? 'ON: every frame is saved as an image during play, then encoded into an MP4 at the end. Safer on weak machines but the song may stutter while recording. OFF: frames are piped straight into the encoder (recommended).'
-				   : '开：游玩时逐帧存成图片，结束时再合成 MP4。弱机更稳一点，但录制过程中可能卡顿。关：直接管道喂给编码器（推荐）。';
+				en ? 'ON: every frame is saved as an image during play, then encoded at the end. OFF: frames are piped straight into the encoder (recommended).'
+				   : '开：游玩时逐帧存成图片，结束时再合成。关：直接管道喂给编码器（推荐）。';
 			case 'opt_record_lossless':  en ? 'Lossless frames (classic only)' : '无损图片（仅经典模式）';
 			case 'opt_record_lossless_desc':
 				en ? 'Classic mode only: save PNG instead of JPEG. Much larger and slower.' : '仅经典模式：存 PNG 而不是 JPEG，体积大很多、也更慢。';
@@ -876,10 +872,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_record_gc':        en ? 'GC interval while recording:' : '录制时 GC 间隔：';
 			case 'opt_record_gc_desc':
 				en ? 'While recording, force a garbage collection every N seconds. 0 = never.' : '录制期间每 N 秒强制回收一次内存。0 = 不回收。';
-			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
-			case 'opt_jump_split_desc':
-				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'
-				   : '开（默认）：上面的预算按「每侧各自」算 —— 设 400 万就是我这 400 万、对方也 400 万，对方物量再大也吃不掉我的额度，合唱谱不会互相拖垮。关：两侧共用一个预算，按谱面实际密度分配，一侧吃多了另一侧就少。';
+			case 'opt_jump_budget':      en ? 'Jump-read budget / frame:' : '跳读每帧预算：';
+			case 'opt_jump_budget_desc':
+				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
+				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
 			case 'opt_horizon':          en ? 'Visible-horizon spawn clamp' : '可视地平线收紧';
 			case 'opt_horizon_desc':
 				en ? 'ON: only build notes that are actually inside the screen travel range (about 250-400 ms ahead), instead of the full 2 s spawn window. Same on-screen limit now all lands on visible arrows, so the chart looks ~8x denser at the same object count and the same fps. OFF: old behaviour (most objects sit off-screen).'

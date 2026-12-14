@@ -1,4 +1,4 @@
-# v209b build trigger — full build v193..v209 (record mode v208, super-perf strum/char fx capped at frame rate)
+# v204+208 build trigger — v204 base + record mode only
 
 name: build-windows-patched
 

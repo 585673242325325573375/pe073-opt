@@ -1,8 +1,8 @@
 diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
-index 3af5dae..33eb219 100644
+index 3af5dae..e35e5f9 100644
 --- a/source/backend/ClientPrefs.hx
 +++ b/source/backend/ClientPrefs.hx
-@@ -12,18 +12,64 @@ import states.TitleState;
+@@ -12,18 +12,63 @@ import states.TitleState;
  	public var middleScroll:Bool = false;
  	public var opponentStrums:Bool = true;
  	public var showFPS:Bool = true;
@@ -16,7 +16,6 @@ index 3af5dae..33eb219 100644
 +	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
 +	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）
 +	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
-+	public var jumpSplit:Bool = true;          // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
 +	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
 +	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
 +	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）
@@ -67,7 +66,7 @@ index 3af5dae..33eb219 100644
  	public var noteOffset:Int = 0;
  	public var arrowRGB:Array<Array<FlxColor>> = [
  		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],
-@@ -37,6 +83,9 @@ import states.TitleState;
+@@ -37,6 +82,9 @@ import states.TitleState;
  		[0xFFFF884E, 0xFFFFFAF5, 0xFF6C0000]];
  
  	public var ghostTapping:Bool = true;
@@ -77,7 +76,7 @@ index 3af5dae..33eb219 100644
  	public var timeBarType:String = 'Time Left';
  	public var scoreZoom:Bool = true;
  	public var noReset:Bool = false;
-@@ -69,6 +118,7 @@ import states.TitleState;
+@@ -69,6 +117,7 @@ import states.TitleState;
  
  	public var comboOffset:Array<Int> = [0, 0, 0, 0];
  	public var ratingOffset:Int = 0;
@@ -85,7 +84,7 @@ index 3af5dae..33eb219 100644
  	public var sickWindow:Int = 45;
  	public var goodWindow:Int = 90;
  	public var badWindow:Int = 135;
-@@ -183,7 +233,7 @@ class ClientPrefs {
+@@ -183,7 +232,7 @@ class ClientPrefs {
  
  		if(FlxG.save.data.framerate == null) {
  			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;

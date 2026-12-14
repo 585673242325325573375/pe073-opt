@@ -42,14 +42,11 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 
 		var option:Option = new Option(Lang.t('opt_jump_budget'), Lang.t('opt_jump_budget_desc'), 'jumpBudget', 'float');
 		option.displayFormat = Lang.isEn() ? '%v' : '%v 颗/帧';
-		option.scrollSpeed = 6000.0;
+		option.scrollSpeed = 800.0;
 		option.minValue = 0.0;
-		option.maxValue = 200000000.0; // v205：200 万 → 2 亿
-		option.changeValue = 10000.0;
+		option.maxValue = 2000000.0;
+		option.changeValue = 100.0;
 		option.decimals = 0;
-		addOption(option);
-
-		var option:Option = new Option(Lang.t('opt_jump_split'), Lang.t('opt_jump_split_desc'), 'jumpSplit', 'bool');
 		addOption(option);
 
 		var option:Option = new Option(Lang.t('opt_horizon'), Lang.t('opt_horizon_desc'), 'spHorizon', 'bool');
