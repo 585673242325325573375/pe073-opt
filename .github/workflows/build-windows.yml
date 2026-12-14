@@ -1,4 +1,4 @@
-# v204+205+208 build trigger — 204 base + 2e8 jump budget/split quota + record mode
+# v210 build trigger — 204 base + 205 (2e8 jump/split) + 208 (record) + 210 (hcc json fallback fix)
 
 name: build-windows-patched
 
