@@ -1,4 +1,4 @@
-# v210 build trigger — 204 base + 205 (2e8 jump/split) + 208 (record) + 210 (hcc json fallback fix)
+# v212 build trigger — 204 base + 205 + 208 + 210 + 211 (empty chart fix) + 212 (better swallow, opp stats)
 
 name: build-windows-patched
 
