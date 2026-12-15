@@ -55,6 +55,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_sp_swallow'), Lang.t('opt_sp_swallow_desc'), 'spBetterSwallow', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_sp_sustain'), Lang.t('opt_sp_sustain_desc'), 'spBetterSustain', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_horizon'), Lang.t('opt_horizon_desc'), 'spHorizon', 'bool');
 		addOption(option);
 

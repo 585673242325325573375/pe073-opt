@@ -23,6 +23,7 @@ import states.TitleState;
 	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）
 	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
 	public var spBetterSwallow:Bool = true;    // v212：更好的箭头吞食（超性不做抽样，箭头到线才被吞；关 = 最省）
+	public var spBetterSustain:Bool = true;    // v221：更好的吞食长条（只管长条，可单独开：长条逐格被啃 + 按住期间 confirm/角色动作不断）
 	public var jumpSplit:Bool = true;          // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
 	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
 	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
