@@ -1,4 +1,4 @@
-# v220 build trigger - 204..220 (better-swallow full fall distance)
+# v224 build trigger - 204..224 (3-way swallow, hitch fix, shaderless arrows)
 
 name: build-windows-patched
 
