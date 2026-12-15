@@ -1,4 +1,4 @@
-# v218 build trigger - 204..218 (swallow port, hold-sustain gated by better-swallow)
+# v220 build trigger - 204..220 (better-swallow full fall distance)
 
 name: build-windows-patched
 
