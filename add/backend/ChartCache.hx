@@ -80,6 +80,8 @@ class ChartCache
 	public static var label:String = '';    // 当前档案名
 	public static var stubJson:String = '';  // 上次从缓存载入时的 json 名（重开用）
 	public static var stubFolder:String = ''; // 上次从缓存载入时的目录名
+	/** v216：刚从谱面编辑器回来 —— 下次 PlayState.create 要强制重挂一次缓存（同一首才有效） */
+	public static var editorRestore:Bool = false;
 
 	static inline var MAGIC:Int = 0x48434331; // 'HCC1'
 	static inline var VERSION:Int = 5;

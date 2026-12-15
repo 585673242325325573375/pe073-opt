@@ -1,5 +1,5 @@
 diff --git a/source/backend/Song.hx b/source/backend/Song.hx
-index 74d2458..8737b6a 100644
+index 74d2458..fab20de 100644
 --- a/source/backend/Song.hx
 +++ b/source/backend/Song.hx
 @@ -1,9 +1,12 @@
@@ -15,18 +15,29 @@ index 74d2458..8737b6a 100644
  
  typedef SwagSong =
  {
-@@ -90,8 +93,115 @@ class Song
+@@ -90,8 +93,126 @@ class Song
  		this.bpm = bpm;
  	}
  
 -	public static function loadFromJson(jsonInput:String, ?folder:String):SwagSong
 +	public static function loadFromJson(jsonInput:String, ?folder:String, ?forceRaw:Bool = false):SwagSong
  	{
-+		// v196：每次载谱先把上一次的「缓存占位」标记作废。
-+		// 不清的话，关掉 hcc 之后换歌，PlayState.create 会拿旧的 stubJson 把上一首重载一遍，
-+		// 表现就是「选 B 放出来的还是 A」。
-+		ChartCache.stubJson = '';
-+		ChartCache.stubFolder = '';
++		// v216：不再无条件作废「缓存占位」。
++		// 无条件的后果是：重置歌曲 / 暂停进设置再回来 / 编辑器退出后，stubJson 已经被清掉，
++		// PlayState.create 没有东西可以重挂，只能回落完整 json（谱一大就是加载不出来）。
++		// 现在只在「换成另一首谱面」时作废；同一首（重置、设置返回、编辑器回来）保留，events 也不动它。
++		var stubFolderNow:String = (folder == null) ? '' : folder;
++		if (jsonInput != 'events')
++		{
++			var sameSongAsStub:Bool = (ChartCache.stubJson.length > 0
++				&& ChartCache.stubJson == jsonInput && ChartCache.stubFolder == stubFolderNow);
++			if (!sameSongAsStub)
++			{
++				ChartCache.stubJson = '';
++				ChartCache.stubFolder = '';
++				ChartCache.editorRestore = false;
++			}
++		}
 +
 +		// v197：编辑器必须要完整的 sectionNotes。缓存表 / 大谱面瘦身都会把 SONG 换成占位谱，
 +		// 编辑器拿到它等于一张空谱，保存时还会把空数组写回去。这里在编辑器里一律走完整解析。
@@ -132,7 +143,7 @@ index 74d2458..8737b6a 100644
  		var rawJson = null;
  		
  		var formattedFolder:String = Paths.formatToSongPath(folder);
-@@ -137,8 +247,24 @@ class Song
+@@ -137,8 +258,24 @@ class Song
  				daBpm = songData.bpm; */
  
  		var songJson:Dynamic = parseJSONshit(rawJson);
@@ -158,7 +169,7 @@ index 74d2458..8737b6a 100644
  		return songJson;
  	}
  
-@@ -146,4 +272,126 @@ class Song
+@@ -146,4 +283,126 @@ class Song
  	{
  		return cast Json.parse(rawJson).song;
  	}
