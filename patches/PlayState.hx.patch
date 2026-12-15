@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..b6cb6a3 100644
+index 9c5903c..1b16e3a 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -293,7 +293,7 @@ index 9c5903c..b6cb6a3 100644
  			ease: FlxEase.cubeInOut,
  			onComplete: function(twn:FlxTween)
  			{
-@@ -1111,25 +1251,829 @@ class PlayState extends MusicBeatState
+@@ -1111,25 +1251,865 @@ class PlayState extends MusicBeatState
  	// `updateScore = function(miss:Bool = false) { ... }
  	// its like if it was a variable but its just a function!
  	// cool right? -Crow
@@ -864,6 +864,11 @@ index 9c5903c..b6cb6a3 100644
 +		}
 +	}
 +
++	// v217：长条「按住保持」到期时间（毫秒，每侧每轨）。
++	// 长条的段与段之间有间隔，只按「这一帧有没有段到点」点亮，confirm 会一闪一闪、角色也早回待机。
++	private var spHoldP:Array<Float> = [-1e9, -1e9, -1e9, -1e9];
++	private var spHoldO:Array<Float> = [-1e9, -1e9, -1e9, -1e9];
++
 +	// v213：吞箭头（移植 NoHitNote Lite V1.5 的思路）；每帧每侧每轨最多点一次 confirm
 +
 +	// v212：对手侧动画节流（每 lane 每帧一次），对齐我方 botplay
@@ -893,7 +898,6 @@ index 9c5903c..b6cb6a3 100644
 +		var songPos:Float = Conductor.songPosition - ClientPrefs.data.noteOffset;
 +		var win:Float = 12.0;        // 到点容差：这一帧刚到点的
 +		var lateWin:Float = 220.0;   // 掉帧时补吞：已经飘过去但还没被引擎收掉的
-+		var anyHit:Bool = false;
 +		var maskP:Int = 0;
 +		var maskO:Int = 0;
 +
@@ -925,8 +929,15 @@ index 9c5903c..b6cb6a3 100644
 +			// 先标成「已打」，免得同一帧引擎把它判成 miss 或再走一次 opponentNoteHit
 +			n.wasGoodHit = true;
 +			n.hitByOpponent = true;
-+			anyHit = true;
 +			if (oppSide) maskO |= 1 << lane; else maskP |= 1 << lane;
++
++			// v217：长条段记录「这一条还要按到什么时候」，段间空档也靠它续 confirm / 角色动作
++			if (n.isSustainNote)
++			{
++				var untilT:Float = n.strumTime + Conductor.stepCrochet;
++				if (oppSide) { if (untilT > spHoldO[lane]) spHoldO[lane] = untilT; }
++				else { if (untilT > spHoldP[lane]) spHoldP[lane] = untilT; }
++			}
 +
 +			swallowCharAnim(n, oppSide, lane);
 +
@@ -936,7 +947,14 @@ index 9c5903c..b6cb6a3 100644
 +			invalidateNote(n);
 +		}
 +
-+		if (!anyHit) return;
++		// v217：长条按住期间，即使这一帧没有新段到点，也要继续点亮这条轨道
++		for (l in 0...4)
++		{
++			if (songPos < spHoldP[l]) maskP |= 1 << l;
++			if (songPos < spHoldO[l]) maskO |= 1 << l;
++		}
++		if (maskP == 0 && maskO == 0) return;
++
 +		vocals.volume = 1;
 +
 +		// 帧末统一点亮：每侧每轨一次，0.15 秒后回 static（长条期间每帧都在续，所以是「一直按住」）
@@ -954,6 +972,24 @@ index 9c5903c..b6cb6a3 100644
 +				if (spr2 != null) { spr2.playAnim('confirm', true); spr2.resetAnim = resetT; }
 +			}
 +		}
++
++		// 长条按住期间保持角色 sing 动作（唱完才重播，不做每帧重启）
++		for (l in 0...4)
++		{
++			if (songPos < spHoldP[l]) swallowHoldSing(false, l);
++			if (songPos < spHoldO[l]) swallowHoldSing(true, l);
++		}
++	}
++
++	/** v217：长条按住期间保持对应轨道的 sing —— 动作播完或已被别的动作顶掉时才重播 */
++	private function swallowHoldSing(oppSide:Bool, lane:Int):Void
++	{
++		var singer:Character = oppSide ? dad : boyfriend;
++		if (singer == null) return;
++		var nm:String = singAnimations[Std.int(Math.min(singAnimations.length - 1, lane))];
++		var ca = singer.animation.curAnim;
++		if (ca == null || ca.name != nm || ca.finished) singer.playAnim(nm, true);
++		singer.holdTimer = 0;
 +	}
 +
 +	/** 吞箭头时的角色动作：每帧每侧每轨最多一次；长条只续 holdTimer，不重播 sing */
@@ -1136,7 +1172,7 @@ index 9c5903c..b6cb6a3 100644
  
  		if (!miss && !cpuControlled)
  			doScoreBop();
-@@ -1139,17 +2083,17 @@ class PlayState extends MusicBeatState
+@@ -1139,17 +2119,17 @@ class PlayState extends MusicBeatState
  
  	public dynamic function fullComboFunction()
  	{
@@ -1159,7 +1195,7 @@ index 9c5903c..b6cb6a3 100644
  		}
  		else {
  			if (songMisses < 10) ratingFC = 'SDCB';
-@@ -1210,6 +2154,37 @@ class PlayState extends MusicBeatState
+@@ -1210,6 +2190,37 @@ class PlayState extends MusicBeatState
  
  	function startSong():Void
  	{
@@ -1197,7 +1233,7 @@ index 9c5903c..b6cb6a3 100644
  		startingSong = false;
  
  		@:privateAccess
-@@ -1312,107 +2287,750 @@ class PlayState extends MusicBeatState
+@@ -1312,107 +2323,750 @@ class PlayState extends MusicBeatState
  				for (i in 0...event[1].length)
  					makeEvent(event, i);
  		}
@@ -2028,7 +2064,7 @@ index 9c5903c..b6cb6a3 100644
  	}
  
  	// called only once per different event (Used for precaching)
-@@ -1491,7 +3109,7 @@ class PlayState extends MusicBeatState
+@@ -1491,7 +3145,7 @@ class PlayState extends MusicBeatState
  			var targetAlpha:Float = 1;
  			if (player < 1)
  			{
@@ -2037,7 +2073,7 @@ index 9c5903c..b6cb6a3 100644
  				else if(ClientPrefs.data.middleScroll) targetAlpha = 0.35;
  			}
  
-@@ -1595,6 +3213,7 @@ class PlayState extends MusicBeatState
+@@ -1595,6 +3249,7 @@ class PlayState extends MusicBeatState
  	function resyncVocals():Void
  	{
  		if(finishTimer != null) return;
@@ -2045,7 +2081,7 @@ index 9c5903c..b6cb6a3 100644
  
  		vocals.pause();
  		opponentVocals.pause();
-@@ -1626,6 +3245,14 @@ class PlayState extends MusicBeatState
+@@ -1626,6 +3281,14 @@ class PlayState extends MusicBeatState
  
  	override public function update(elapsed:Float)
  	{
@@ -2060,7 +2096,7 @@ index 9c5903c..b6cb6a3 100644
  		if(!inCutscene && !paused && !freezeCamera) {
  			FlxG.camera.followLerp = 2.4 * cameraSpeed * playbackRate;
  			if(!startingSong && !endingSong && boyfriend.getAnimationName().startsWith('idle')) {
-@@ -1638,10 +3265,31 @@ class PlayState extends MusicBeatState
+@@ -1638,10 +3301,31 @@ class PlayState extends MusicBeatState
  			}
  		}
  		else FlxG.camera.followLerp = 0;
@@ -2092,7 +2128,7 @@ index 9c5903c..b6cb6a3 100644
  		setOnScripts('curDecStep', curDecStep);
  		setOnScripts('curDecBeat', curDecBeat);
  
-@@ -1673,7 +3321,23 @@ class PlayState extends MusicBeatState
+@@ -1673,7 +3357,23 @@ class PlayState extends MusicBeatState
  		updateIconsPosition();
  
  		if (startedCountdown && !paused)
@@ -2117,7 +2153,7 @@ index 9c5903c..b6cb6a3 100644
  
  		if (startingSong)
  		{
-@@ -1715,11 +3379,26 @@ class PlayState extends MusicBeatState
+@@ -1715,11 +3415,26 @@ class PlayState extends MusicBeatState
  		}
  		doDeathCheck();
  
@@ -2146,7 +2182,7 @@ index 9c5903c..b6cb6a3 100644
  
  			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
  			{
-@@ -1727,42 +3406,118 @@ class PlayState extends MusicBeatState
+@@ -1727,42 +3442,118 @@ class PlayState extends MusicBeatState
  				notes.insert(0, dunceNote);
  				dunceNote.spawned = true;
  
@@ -2275,7 +2311,7 @@ index 9c5903c..b6cb6a3 100644
  								opponentNoteHit(daNote);
  
  							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
-@@ -1777,6 +3532,14 @@ class PlayState extends MusicBeatState
+@@ -1777,6 +3568,14 @@ class PlayState extends MusicBeatState
  								invalidateNote(daNote);
  							}
  						});
@@ -2290,7 +2326,7 @@ index 9c5903c..b6cb6a3 100644
  					}
  					else
  					{
-@@ -1878,6 +3641,28 @@ class PlayState extends MusicBeatState
+@@ -1878,6 +3677,28 @@ class PlayState extends MusicBeatState
  
  	function openChartEditor()
  	{
@@ -2319,7 +2355,7 @@ index 9c5903c..b6cb6a3 100644
  		FlxG.camera.followLerp = 0;
  		persistentUpdate = false;
  		paused = true;
-@@ -2264,8 +4049,26 @@ class PlayState extends MusicBeatState
+@@ -2264,8 +4085,26 @@ class PlayState extends MusicBeatState
  		}
  	}
  
@@ -2346,7 +2382,7 @@ index 9c5903c..b6cb6a3 100644
  		updateTime = false;
  		FlxG.sound.music.volume = 0;
  
-@@ -2287,6 +4090,8 @@ class PlayState extends MusicBeatState
+@@ -2287,6 +4126,8 @@ class PlayState extends MusicBeatState
  	public var transitioning = false;
  	public function endSong()
  	{
@@ -2355,7 +2391,7 @@ index 9c5903c..b6cb6a3 100644
  		//Should kill you if you tried to cheat
  		if(!startingSong) {
  			notes.forEach(function(daNote:Note) {
-@@ -2327,7 +4132,7 @@ class PlayState extends MusicBeatState
+@@ -2327,7 +4168,7 @@ class PlayState extends MusicBeatState
  			#if !switch
  			var percent:Float = ratingPercent;
  			if(Math.isNaN(percent)) percent = 0;
@@ -2364,7 +2400,7 @@ index 9c5903c..b6cb6a3 100644
  			#end
  			playbackRate = 1;
  
-@@ -2355,7 +4160,7 @@ class PlayState extends MusicBeatState
+@@ -2355,7 +4196,7 @@ class PlayState extends MusicBeatState
  					// if ()
  					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')) {
  						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
@@ -2373,7 +2409,7 @@ index 9c5903c..b6cb6a3 100644
  
  						FlxG.save.data.weekCompleted = StoryMenuState.weekCompleted;
  						FlxG.save.flush();
-@@ -2406,6 +4211,49 @@ class PlayState extends MusicBeatState
+@@ -2406,6 +4247,49 @@ class PlayState extends MusicBeatState
  	}
  
  	public var totalPlayed:Int = 0;
@@ -2423,7 +2459,7 @@ index 9c5903c..b6cb6a3 100644
  	public var totalNotesHit:Float = 0.0;
  
  	public var showCombo:Bool = false;
-@@ -2435,11 +4283,16 @@ class PlayState extends MusicBeatState
+@@ -2435,11 +4319,16 @@ class PlayState extends MusicBeatState
  			Paths.image(uiPrefix + 'num' + i + uiSuffix);
  	}
  
@@ -2442,7 +2478,7 @@ index 9c5903c..b6cb6a3 100644
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
  			for (spr in comboGroup) {
  				spr.destroy();
-@@ -2452,27 +4305,49 @@ class PlayState extends MusicBeatState
+@@ -2452,27 +4341,49 @@ class PlayState extends MusicBeatState
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -2498,7 +2534,7 @@ index 9c5903c..b6cb6a3 100644
  		var uiPrefix:String = "";
  		var uiSuffix:String = '';
  		var antialias:Bool = ClientPrefs.data.antialiasing;
-@@ -2484,53 +4359,65 @@ class PlayState extends MusicBeatState
+@@ -2484,53 +4395,65 @@ class PlayState extends MusicBeatState
  			antialias = !isPixelStage;
  		}
  
@@ -2585,7 +2621,7 @@ index 9c5903c..b6cb6a3 100644
  
  		var daLoop:Int = 0;
  		var xThing:Float = 0;
-@@ -2541,7 +4428,7 @@ class PlayState extends MusicBeatState
+@@ -2541,7 +4464,7 @@ class PlayState extends MusicBeatState
  		{
  			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.int(i) + uiSuffix));
  			numScore.screenCenter();
@@ -2594,7 +2630,7 @@ index 9c5903c..b6cb6a3 100644
  			numScore.y += 80 - ClientPrefs.data.comboOffset[3];
  
  			if (!PlayState.isPixelStage) numScore.setGraphicSize(Std.int(numScore.width * 0.5));
-@@ -2551,7 +4438,7 @@ class PlayState extends MusicBeatState
+@@ -2551,7 +4474,7 @@ class PlayState extends MusicBeatState
  			numScore.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
  			numScore.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
  			numScore.velocity.x = FlxG.random.float(-5, 5) * playbackRate;
@@ -2603,7 +2639,7 @@ index 9c5903c..b6cb6a3 100644
  			numScore.antialiasing = antialias;
  
  			//if (combo >= 10 || combo == 0)
-@@ -2563,7 +4450,7 @@ class PlayState extends MusicBeatState
+@@ -2563,7 +4486,7 @@ class PlayState extends MusicBeatState
  				{
  					numScore.destroy();
  				},
@@ -2612,7 +2648,7 @@ index 9c5903c..b6cb6a3 100644
  			});
  
  			daLoop++;
-@@ -2571,7 +4458,7 @@ class PlayState extends MusicBeatState
+@@ -2571,7 +4494,7 @@ class PlayState extends MusicBeatState
  		}
  		comboSpr.x = xThing + 50;
  		FlxTween.tween(rating, {alpha: 0}, 0.2 / playbackRate, {
@@ -2621,7 +2657,7 @@ index 9c5903c..b6cb6a3 100644
  		});
  
  		FlxTween.tween(comboSpr, {alpha: 0}, 0.2 / playbackRate, {
-@@ -2580,7 +4467,7 @@ class PlayState extends MusicBeatState
+@@ -2580,7 +4503,7 @@ class PlayState extends MusicBeatState
  				comboSpr.destroy();
  				rating.destroy();
  			},
@@ -2630,7 +2666,7 @@ index 9c5903c..b6cb6a3 100644
  		});
  	}
  
-@@ -2630,7 +4517,7 @@ class PlayState extends MusicBeatState
+@@ -2630,7 +4553,7 @@ class PlayState extends MusicBeatState
  
  				if (doubleNote.noteData == funnyNote.noteData) {
  					// if the note has a 0ms distance (is on top of the current note), kill it
@@ -2639,7 +2675,7 @@ index 9c5903c..b6cb6a3 100644
  						invalidateNote(doubleNote);
  					else if (doubleNote.strumTime < funnyNote.strumTime)
  					{
-@@ -2711,6 +4598,148 @@ class PlayState extends MusicBeatState
+@@ -2711,6 +4634,148 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
@@ -2788,7 +2824,7 @@ index 9c5903c..b6cb6a3 100644
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2771,7 +4800,7 @@ class PlayState extends MusicBeatState
+@@ -2771,7 +4836,7 @@ class PlayState extends MusicBeatState
  	function noteMiss(daNote:Note):Void { //You didn't hit the key and let it go offscreen, also used by Hurt Notes
  		//Dupe note remove
  		notes.forEachAlive(function(note:Note) {
@@ -2797,7 +2833,7 @@ index 9c5903c..b6cb6a3 100644
  				invalidateNote(note);
  		});
  
-@@ -2844,9 +4873,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +4909,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -2808,7 +2844,7 @@ index 9c5903c..b6cb6a3 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,16 +4901,21 @@ class PlayState extends MusicBeatState
+@@ -2872,16 +4937,21 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -2834,7 +2870,7 @@ index 9c5903c..b6cb6a3 100644
  		} else if(!note.noAnimation) {
  			var altAnim:String = note.animSuffix;
  
-@@ -2889,20 +4923,37 @@ class PlayState extends MusicBeatState
+@@ -2889,20 +4959,37 @@ class PlayState extends MusicBeatState
  				if (SONG.notes[curSection].altAnim && !SONG.notes[curSection].gfSection)
  					altAnim = '-alt';
  
@@ -2876,7 +2912,7 @@ index 9c5903c..b6cb6a3 100644
  		
  		var result:Dynamic = callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
-@@ -2912,6 +4963,7 @@ class PlayState extends MusicBeatState
+@@ -2912,6 +4999,7 @@ class PlayState extends MusicBeatState
  
  	public function goodNoteHit(note:Note):Void
  	{
@@ -2884,7 +2920,7 @@ index 9c5903c..b6cb6a3 100644
  		if(note.wasGoodHit) return;
  		if(cpuControlled && note.ignoreNote) return;
  
-@@ -2939,7 +4991,7 @@ class PlayState extends MusicBeatState
+@@ -2939,7 +5027,7 @@ class PlayState extends MusicBeatState
  			}
  
  			noteMiss(note);
@@ -2893,7 +2929,7 @@ index 9c5903c..b6cb6a3 100644
  			if(!note.isSustainNote) invalidateNote(note);
  			return;
  		}
-@@ -2947,7 +4999,7 @@ class PlayState extends MusicBeatState
+@@ -2947,7 +5035,7 @@ class PlayState extends MusicBeatState
  		if(!note.noAnimation) {
  			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];
  
@@ -2902,7 +2938,7 @@ index 9c5903c..b6cb6a3 100644
  			var animCheck:String = 'hey';
  			if(note.gfNote)
  			{
-@@ -2972,16 +5024,20 @@ class PlayState extends MusicBeatState
+@@ -2972,16 +5060,20 @@ class PlayState extends MusicBeatState
  
  		if(!cpuControlled)
  		{
@@ -2927,7 +2963,7 @@ index 9c5903c..b6cb6a3 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -2994,27 +5050,85 @@ class PlayState extends MusicBeatState
+@@ -2994,27 +5086,85 @@ class PlayState extends MusicBeatState
  		if(!note.isSustainNote) invalidateNote(note);
  	}
  
@@ -3016,7 +3052,7 @@ index 9c5903c..b6cb6a3 100644
  		#if LUA_ALLOWED
  		for (lua in luaArray)
  		{
-@@ -3148,6 +5262,31 @@ class PlayState extends MusicBeatState
+@@ -3148,6 +5298,31 @@ class PlayState extends MusicBeatState
  	}
  
  	#if LUA_ALLOWED
