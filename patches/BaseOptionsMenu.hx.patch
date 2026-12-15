@@ -1,5 +1,5 @@
 diff --git a/source/options/BaseOptionsMenu.hx b/source/options/BaseOptionsMenu.hx
-index 6a0e739..c06a63f 100644
+index 6a0e739..74131f5 100644
 --- a/source/options/BaseOptionsMenu.hx
 +++ b/source/options/BaseOptionsMenu.hx
 @@ -1,5 +1,7 @@
@@ -121,7 +121,24 @@ index 6a0e739..c06a63f 100644
  									//trace(curOption.options[num]);
  							}
  							updateTextFrom(curOption);
-@@ -469,6 +515,13 @@ class BaseOptionsMenu extends MusicBeatSubstate
+@@ -462,6 +508,16 @@ class BaseOptionsMenu extends MusicBeatSubstate
+ 			return;
+ 		}
+ 
++		// v222：int 选项可以给一组文字标签（三选一之类的），直接显示标签而不是数字
++		if (option.valueLabels != null && option.valueLabels.length > 0)
++		{
++			var idx:Int = Std.int(option.getValue());
++			if (idx < 0) idx = 0;
++			if (idx >= option.valueLabels.length) idx = option.valueLabels.length - 1;
++			option.text = option.valueLabels[idx];
++			return;
++		}
++
+ 		var text:String = option.displayFormat;
+ 		var val:Dynamic = option.getValue();
+ 		if(option.type == 'percent') val *= 100;
+@@ -469,6 +525,13 @@ class BaseOptionsMenu extends MusicBeatSubstate
  		option.text = text.replace('%v', val).replace('%d', def);
  	}
  	

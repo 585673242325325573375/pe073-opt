@@ -1,5 +1,5 @@
 diff --git a/source/options/Option.hx b/source/options/Option.hx
-index 2f7038f..7ddbab9 100644
+index 2f7038f..d7fe4d3 100644
 --- a/source/options/Option.hx
 +++ b/source/options/Option.hx
 @@ -1,5 +1,7 @@
@@ -10,7 +10,15 @@ index 2f7038f..7ddbab9 100644
  typedef Keybind = {
  	keyboard:String,
  	gamepad:String
-@@ -35,8 +37,8 @@ class Option
+@@ -21,6 +23,7 @@ class Option
+ 
+ 	public var curOption:Int = 0; //Don't change this
+ 	public var options:Array<String> = null; //Only used in string type
++	public var valueLabels:Array<String> = null; //v222: for int options, show these labels instead of the raw number
+ 	public var changeValue:Dynamic = 1; //Only used in int/float/percent type, how much is changed when you PRESS
+ 	public var minValue:Dynamic = null; //Only used in int/float/percent type
+ 	public var maxValue:Dynamic = null; //Only used in int/float/percent type
+@@ -35,8 +38,8 @@ class Option
  
  	public function new(name:String, description:String = '', variable:String, type:String = 'bool', ?options:Array<String> = null)
  	{

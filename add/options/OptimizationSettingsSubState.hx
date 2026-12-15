@@ -52,10 +52,14 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_jump_split'), Lang.t('opt_jump_split_desc'), 'jumpSplit', 'bool');
 		addOption(option);
 
-		var option:Option = new Option(Lang.t('opt_sp_swallow'), Lang.t('opt_sp_swallow_desc'), 'spBetterSwallow', 'bool');
-		addOption(option);
-
-		var option:Option = new Option(Lang.t('opt_sp_sustain'), Lang.t('opt_sp_sustain_desc'), 'spBetterSustain', 'bool');
+		// v222：两个开关合成一个三选一，默认「仅长条」
+		var option:Option = new Option(Lang.t('opt_sp_swallow'), Lang.t('opt_sp_swallow_desc'), 'spSwallowMode', 'int');
+		option.valueLabels = [Lang.t('sp_swallow_all'), Lang.t('sp_swallow_sustain'), Lang.t('sp_swallow_none')];
+		option.scrollSpeed = 2.0;
+		option.minValue = 0;
+		option.maxValue = 2;
+		option.changeValue = 1;
+		option.decimals = 0;
 		addOption(option);
 
 		var option:Option = new Option(Lang.t('opt_horizon'), Lang.t('opt_horizon_desc'), 'spHorizon', 'bool');

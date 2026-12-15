@@ -500,8 +500,8 @@ class Note extends FlxSprite
 		// v219：超级性能模式 + 更好的箭头吞食时，超性的长条是 ignoreNote（只是视觉），
 		// 但要像普通模式那样被判定线逐格啃掉，所以这一侧也放行裁剪。
 		// v221：长条走「更好的吞食长条」，普通箭头走「更好的箭头吞食」，两个开关互不绑定
-		var spSustainClip:Bool = ClientPrefs.data.spBetterSwallow || ClientPrefs.data.spBetterSustain;
-		var spClip:Bool = ClientPrefs.data.superPerf && (isSustainNote ? spSustainClip : ClientPrefs.data.spBetterSwallow);
+		var spClip:Bool = ClientPrefs.data.superPerf
+			&& (isSustainNote ? ClientPrefs.data.spSwallowSustains() : ClientPrefs.data.spSwallowArrows());
 		if(isSustainNote && (mustPress || !ignoreNote || spClip) &&
 			(!mustPress || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit))))
 		{

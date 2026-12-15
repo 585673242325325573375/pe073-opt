@@ -876,14 +876,13 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「同屏物量上限」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
-			case 'opt_sp_swallow':       en ? 'Better arrow swallow' : '更好的箭头吞食';
+			case 'opt_sp_swallow':       en ? 'Better swallow mode' : '更好的吞食方式';
 			case 'opt_sp_swallow_desc':
-				en ? 'ON (default): in Super Performance mode every arrow is built, so it reaches the receptor and gets swallowed like in normal mode - looks clean but costs more. OFF: sampled arrows are skipped entirely, cheapest possible.'
-				   : '开（默认）：超级性能模式下箭头不再被抽样省掉，会正常到达判定线再被吞，观感和普通模式一样，代价是密集段更吃 CPU。关：跳读抽样照旧，箭头会缺，但性能最省。';
-			case 'opt_sp_sustain':       en ? 'Better sustain swallow' : '更好的吞食长条';
-			case 'opt_sp_sustain_desc':
-				en ? 'ON (default): sustain notes are chewed cell by cell at the receptor exactly like when "Better arrow swallow" is on, and the receptor confirm plus the character sing keep running while you hold. It works on its own - you can leave "Better arrow swallow" OFF and only pay for sustains. OFF: sustains fall back to the old look (disappear in chunks).'
-				   : '开（默认）：长条会像开着「更好的箭头吞食」时那样，在判定线上一格一格被啃掉，按住期间轨道 confirm 和角色动作一直保持。这个开关能单独用 —— 「更好的箭头吞食」关着，也能只让长条享受这个效果，箭头那边仍然最省。关：长条恢复旧表现（一节节消失）。';
+				en ? 'All: arrows are built one by one and swallowed when they reach the receptor, and sustain notes get chewed cell by cell - looks cleanest, costs the most. Sustains only (default): only sustain notes get the smooth treatment, arrows stay as cheap as possible. None: arrows are not swallowed and sustains just keep the receptor lit - cheapest.'
+				   : '全部：箭头不再被抽样、会一颗颗走到判定线再被吞，长条也一格一格被啃，观感最好但最吃 CPU。仅长条（默认）：只有长条享受逐格吞 + 按住不断 confirm/角色动作，箭头保持最省。关闭：箭头不吞、长条只把轨道点亮，性能最省。';
+			case 'sp_swallow_all':       en ? 'All (arrows + sustains)' : '全部（箭头 + 长条）';
+			case 'sp_swallow_sustain':   en ? 'Sustains only' : '仅长条';
+			case 'sp_swallow_none':      en ? 'None' : '关闭';
 			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
 			case 'opt_jump_split_desc':
 				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'

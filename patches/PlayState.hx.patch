@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..3906a92 100644
+index 9c5903c..87cc25f 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -1022,10 +1022,10 @@ index 9c5903c..3906a92 100644
 +	private function swallowTick():Void
 +	{
 +		var superOn:Bool = ClientPrefs.data.superPerf;
-+		var better:Bool = ClientPrefs.data.spBetterSwallow;
++		var better:Bool = ClientPrefs.data.spSwallowArrows();
 +		// v221：「更好的吞食长条」独立开关。只影响长条，箭头仍只看 better ——
 +		// 所以可以「箭头最省 + 长条好看」，两边互不绑定。
-+		var sustainBetter:Bool = better || ClientPrefs.data.spBetterSustain;
++		var sustainBetter:Bool = ClientPrefs.data.spSwallowSustains();
 +		if (notes.length < 1) return;
 +
 +		var songPos:Float = Conductor.songPosition - ClientPrefs.data.noteOffset;
@@ -1924,7 +1924,7 @@ index 9c5903c..3906a92 100644
 +		// v220：开启「更好的箭头吞食」时不做可视地平线收紧。
 +		// 收紧会让箭头只在判定线前 200 多毫秒出现，一碰到线就成片消失 —— 看起来就是「吞掉了但不是一颗颗经过」。
 +		// 放开后箭头有完整的下落过程，跟普通模式一样顺着轨道走到判定线再被吞。
-+		if (ClientPrefs.data.superPerf && ClientPrefs.data.spBetterSwallow) return limit;
++		if (ClientPrefs.data.superPerf && ClientPrefs.data.spSwallowArrows()) return limit;
 +		if (!ClientPrefs.data.spHorizon) return limit;
 +		var lim:Float = ClientPrefs.data.spHorizonMs;
 +		if (lim <= 0)
@@ -1983,7 +1983,7 @@ index 9c5903c..3906a92 100644
 +		// 开启时这里不抽样：窗口内逐颗建，箭头照常到判定线再被吞，观感与普通模式一致。
 +		// 代价是密集段每帧建得更多（所以要给用户一个关掉的最省档）。
 +		// v221：只开「更好的吞食长条」时也要逐颗建，否则抽样会把长条段抽碎、长条断成几截
-+		if (ClientPrefs.data.spBetterSwallow || ClientPrefs.data.spBetterSustain)
++		if (ClientPrefs.data.spSwallowSustains())
 +		{
 +			var i2:Int = start;
 +			// v220：这一档要的是「箭头真的从屏幕上方走下来」，所以不被同屏物量上限截断，
@@ -2584,8 +2584,8 @@ index 9c5903c..3906a92 100644
 +							{
 +								// v219：更好的箭头吞食开启时，长条不在这里立即收掉 ——
 +								// 留在场上由 clipToStrumNote 逐格啃，观感跟普通模式一致。
-+								// v221：长条看自己的开关（spBetterSustain 可单独开）
-+								var slowSustain:Bool = (ClientPrefs.data.spBetterSwallow || ClientPrefs.data.spBetterSustain) && daNote.isSustainNote;
++								// v222：长条看三选一选项（「全部」和「仅长条」都算）
++								var slowSustain:Bool = ClientPrefs.data.spSwallowSustains() && daNote.isSustainNote;
 +								// 长条尾段按自己的时间逐格收回，不会一碰到判定线整条消失
 +								if (!slowSustain && Conductor.songPosition >= daNote.strumTime)
 +								{
@@ -2633,7 +2633,7 @@ index 9c5903c..3906a92 100644
  						});
 +						// v215：超性 + 更好的箭头吞食时，confirm / 角色动画已经由 swallowTick 统一驱动，
 +						// 这里再按掩码播一次只会让动作被重复重启（看起来更抖）。
-+						if (spFxOn && !(ClientPrefs.data.superPerf && ClientPrefs.data.spBetterSwallow))
++						if (spFxOn && !(ClientPrefs.data.superPerf && ClientPrefs.data.spSwallowArrows()))
 +						{
 +							if (ClientPrefs.data.strumFx) spStrumFx();
 +							if (ClientPrefs.data.charAnim) spCharSing();
