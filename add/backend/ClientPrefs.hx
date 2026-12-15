@@ -49,6 +49,8 @@ import states.TitleState;
 	public var flashing:Bool = true;
 	public var autoPause:Bool = true;
 	public var antialiasing:Bool = true;
+	// v224：无着色器的箭头（箭头不再走 RGB 染色 shader，改用它图集里原本的颜色，便于合批）
+	public var noteNoShader:Bool = false;
 	public var noteSkin:String = 'Default';
 	public var splashSkin:String = 'Psych';
 	public var splashAlpha:Float = 0.6;

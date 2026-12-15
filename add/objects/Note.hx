@@ -149,6 +149,17 @@ class Note extends FlxSprite
 		return value;
 	}
 
+	/** v224：无着色器的箭头。
+	 *  每颗箭头都会挂一个 RGB 染色 shader（RGBShaderReference），绘制前要灌一次通道参数，
+	 *  等于每颗一次独立 draw call —— 密集段几千颗就是几千次。关掉后 shader 置空，
+	 *  箭头回到默认 bitmap shader，全场景共用一个贴图状态，可以合批。
+	 *  注意 set_r/g/b 里有 cloneOriginal() 会把 shader 装回去，所以每次改色之后都要再关一次。 */
+	public function spApplyNoShader():Void
+	{
+		if (ClientPrefs.data.noteNoShader && rgbShader != null && rgbShader.enabled)
+			rgbShader.enabled = false;
+	}
+
 	public function defaultRGB()
 	{
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[noteData];
@@ -160,6 +171,7 @@ class Note extends FlxSprite
 			rgbShader.g = arr[1];
 			rgbShader.b = arr[2];
 		}
+		spApplyNoShader();
 	}
 
 	private function set_noteType(value:String):String {
@@ -198,6 +210,7 @@ class Note extends FlxSprite
 				case 'GF Sing':
 					gfNote = true;
 			}
+			spApplyNoShader();   // v224：Hurt Note 之类的改色会把 shader 装回来，这里再关一次
 			if (value != null && value.length > 1) NoteTypesConfig.applyNoteTypeData(this, value);
 			if (hitsound != 'hitsound' && ClientPrefs.data.hitsoundVolume > 0) Paths.sound(hitsound); //precache new sound for being idiot-proof
 			noteType = value;
@@ -295,6 +308,7 @@ class Note extends FlxSprite
 			centerOrigin();
 		}
 		x += offsetX;
+		spApplyNoShader();   // v224：构造里也可能改过颜色，最后统一关一次
 	}
 
 	public static function initializeGlobalRGBShader(noteData:Int)

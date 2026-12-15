@@ -1,5 +1,5 @@
 diff --git a/source/options/VisualsUISubState.hx b/source/options/VisualsUISubState.hx
-index 11b62e4..ee7049f 100644
+index 11b62e4..a16ac8e 100644
 --- a/source/options/VisualsUISubState.hx
 +++ b/source/options/VisualsUISubState.hx
 @@ -3,6 +3,7 @@ package options;
@@ -10,10 +10,14 @@ index 11b62e4..ee7049f 100644
  
  class VisualsUISubState extends BaseOptionsMenu
  {
-@@ -71,12 +72,52 @@ class VisualsUISubState extends BaseOptionsMenu
+@@ -71,12 +72,56 @@ class VisualsUISubState extends BaseOptionsMenu
  		option.decimals = 1;
  		addOption(option);
  
++		// v224：无着色器的箭头（关掉每颗箭头的 RGB 染色 shader，换来箭头合批）
++		var option:Option = new Option(Lang.t('opt_note_no_shader'), Lang.t('opt_note_no_shader_desc'), 'noteNoShader', 'bool');
++		addOption(option);
++
 +		// v199：喷溅总开关（关掉后自己侧、对手侧都不出喷溅）
 +		var option:Option = new Option(Lang.t('opt_splash_fx'), Lang.t('opt_splash_fx_desc'), 'splashFx', 'bool');
 +		addOption(option);
