@@ -1,4 +1,4 @@
-# v210 build trigger — 204 base + 205 (2e8 jump/split) + 208 (record) + 210 (hcc json fallback fix)
+# v239 build trigger — 212 base + 234 (rename) + 236 (shaderless) + 237 (load fix) + 238 (smooth sustain) + 239 (pause zh)
 
 name: build-windows-patched
 
