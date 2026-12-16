@@ -46,6 +46,7 @@ import states.TitleState;
 	public var splashAlpha:Float = 0.6;
 	public var splashFx:Bool = true;             // v199：普通模式喷溅特效总开关（关=自己/对手都不出）
 	public var spSplashFx:Bool = true;           // v199：超级性能模式喷溅特效开关（双方都出，按 105 BPM）
+	public var noteNoShader:Bool = false;        // v236：无着色器渲染（箭头/打击特效/喷溅三层一起不走 RGB 染色 shader）
 	public var lowQuality:Bool = false;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = #if !switch false #else true #end; //From Stilic

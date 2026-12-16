@@ -952,6 +952,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_stage_json_desc':
 				en ? 'Only matters when using .hcc cache. ON: load stage/background from the chart JSON as usual. OFF: skip it and use the default stage (faster load, less memory).'
 				   : '只在用 .hcc 缓存时生效。开：照常从谱面 JSON 读舞台与背景图。关：不读，直接用默认舞台（加载更快、省内存）。';
+			case 'opt_note_no_shader':   en ? 'Shaderless: arrows / hit FX / splashes' : '无着色器渲染（箭头/打击特效/喷溅）';
+			case 'opt_note_no_shader_desc':
+				en ? 'ON: arrows, strum hit FX and note splashes all skip their RGB recolour shader and use the colours baked into their atlases. Everything then shares one texture state and batches together - draw calls drop from thousands to dozens in dense sections. Note skins that rely on the shader to colour a grayscale atlas will look washed out. OFF (default): recoloured by shader as usual.'
+				   : '开：箭头、判定按钮的打击特效、喷溅特效三层一起不走 RGB 染色着色器，直接用各自图集里本来就有的颜色。三层共用贴图状态、能合批，密集段的绘制调用从几千次降到几十次。代价是靠着色器给灰度图上色的自定义皮肤会变淡。关（默认）：照常由着色器染色。';
 			case 'opt_combo_opp':        en ? 'Combo counts opponent notes' : '连击含对手物量';
 			case 'opt_combo_opp_desc':
 				en ? 'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.'
