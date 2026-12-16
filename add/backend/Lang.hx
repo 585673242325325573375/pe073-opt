@@ -952,6 +952,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_stage_json_desc':
 				en ? 'Only matters when using .hcc cache. ON: load stage/background from the chart JSON as usual. OFF: skip it and use the default stage (faster load, less memory).'
 				   : '只在用 .hcc 缓存时生效。开：照常从谱面 JSON 读舞台与背景图。关：不读，直接用默认舞台（加载更快、省内存）。';
+			case 'pause_deaths':          en ? 'Blueballed: ' : '死亡次数：';
+			case 'pause_practice':        en ? 'PRACTICE MODE' : '练习模式';
+			case 'pause_charting':        en ? 'CHARTING MODE' : '编辑模式';
+			case 'pause_load_error':      en ? 'ERROR WHILE LOADING CHART:' : '谱面加载失败：';
 			case 'opt_note_no_shader':   en ? 'Shaderless: arrows / hit FX / splashes' : '无着色器渲染（箭头/打击特效/喷溅）';
 			case 'opt_note_no_shader_desc':
 				en ? 'ON: arrows, strum hit FX and note splashes all skip their RGB recolour shader and use the colours baked into their atlases. Everything then shares one texture state and batches together - draw calls drop from thousands to dozens in dense sections. Note skins that rely on the shader to colour a grayscale atlas will look washed out. OFF (default): recoloured by shader as usual.'
@@ -1040,6 +1044,28 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'clear':     'Clear'; // 结算标签一律英文（Clear / FC / SFC / GFC / PP / SDCB）
 			default: key;
 		}
+	}
+
+	/** v239：暂停界面菜单项。数组里存的仍然是英文（那是判定用的 key，不能动），
+	 *  这里只负责「显示成什么」。英文语言原样返回。 */
+	public static function pauseLabel(s:String):String
+	{
+		if (isEn()) return s;
+		return switch (s)
+		{
+			case 'Resume':                '继续';
+			case 'Restart Song':          '重新开始';
+			case 'Change Difficulty':     '切换难度';
+			case 'Options':               '设置';
+			case 'Exit to menu':          '退出到菜单';
+			case 'Leave Charting Mode':   '退出编辑模式';
+			case 'Skip Time':             '跳转时间';
+			case 'End Song':              '直接结束';
+			case 'Toggle Practice Mode':  '练习模式开关';
+			case 'Toggle Botplay':        '自动演奏开关';
+			case 'BACK':                  '返回';
+			default:                      diffName(s);   // 难度名（Easy/Normal/Hard）在这里一起翻译
+		};
 	}
 
 	public static function diffName(n:String):String
