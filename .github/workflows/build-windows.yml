@@ -1,4 +1,4 @@
-# v229 build trigger - 204..229 (sustain strum fx, splash switch, spawn pacing)
+# v230 build trigger - 204..230 (lua-style strum confirm)
 
 name: build-windows-patched
 
