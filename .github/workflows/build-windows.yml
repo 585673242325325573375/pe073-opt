@@ -1,4 +1,4 @@
-# v226 build trigger - 204..226 (fx toggles, unified strum fx, shaderless strums/splashes)
+# v229 build trigger - 204..229 (sustain strum fx, splash switch, spawn pacing)
 
 name: build-windows-patched
 
