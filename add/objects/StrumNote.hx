@@ -63,6 +63,7 @@ class StrumNote extends FlxSprite
 
 	public function reloadNote()
 	{
+		spApplyNoShader();   // v235：换皮重载之后也可能把 shader 装回来
 		var lastAnim:String = null;
 		if(animation.curAnim != null) lastAnim = animation.curAnim.name;
 
@@ -165,11 +166,20 @@ class StrumNote extends FlxSprite
 			centerOffsets();
 			centerOrigin();
 		}
-		// v226：开了「无着色器的箭头」后，判定按钮也一起走默认 bitmap shader ——
-		// 否则按钮每播一次 confirm 都要挂回 RGB 染色 shader，照样打断合批。
-		if(useRGBShader && !ClientPrefs.data.noteNoShader)
+		spApplyNoShader();   // v235：统一收口，先看总开关
+		if (ClientPrefs.data.noteNoShader) return;
+		if(useRGBShader)
 			rgbShader.enabled = (animation.curAnim != null && animation.curAnim.name != 'static');
 		else
+			rgbShader.enabled = false;
+	}
+
+	/** v235：无着色器渲染 —— 判定按钮（打击特效）这一层。
+	 *  开关打开时把 rgbShader 整个停掉：内部会让 owner.shader 回到默认 bitmap shader，
+	 *  8 个按钮 + 所有箭头共用一个贴图状态，不再每帧灌通道参数、不再打断合批。 */
+	public function spApplyNoShader():Void
+	{
+		if (ClientPrefs.data.noteNoShader && rgbShader != null)
 			rgbShader.enabled = false;
 	}
 }

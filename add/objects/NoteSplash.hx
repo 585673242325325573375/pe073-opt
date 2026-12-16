@@ -25,6 +25,14 @@ class NoteSplash extends FlxSprite
 	public static var defaultNoteSplash(default, never):String = 'noteSplashes/noteSplashes';
 	public static var configs:Map<String, NoteSplashConfig> = new Map<String, NoteSplashConfig>();
 
+	/** v235：无着色器渲染 —— 喷溅特效这一层。
+	 *  直接把 shader 摘掉，喷溅回到默认 bitmap shader；本来喷溅的颜色也是 shader 现算的，
+	 *  摘掉之后颜色走图集原色（喷溅图集本身就是彩色的，肉眼看不出差别）。 */
+	public function spApplyNoShader():Void
+	{
+		shader = ClientPrefs.data.noteNoShader ? null : rgbShader.shader;
+	}
+
 	public function new(x:Float = 0, y:Float = 0) {
 		super(x, y);
 
@@ -35,8 +43,8 @@ class NoteSplash extends FlxSprite
 		else skin = defaultNoteSplash + getSplashSkinPostfix();
 		
 		rgbShader = new PixelSplashShaderRef();
-		// v226：开了「无着色器的箭头」后喷溅也不上 shader，跟箭头一起合批
-		shader = ClientPrefs.data.noteNoShader ? null : rgbShader.shader;
+		// v235：喷溅层也归「无着色器渲染」管，构造时先判定一次
+		spApplyNoShader();
 		precacheConfig(skin);
 		_configLoaded = skin;
 		scrollFactor.set();
@@ -83,6 +91,9 @@ class NoteSplash extends FlxSprite
 		alpha = ClientPrefs.data.splashAlpha;
 		if(note != null) alpha = note.noteSplashData.a;
 		rgbShader.copyValues(tempShader);
+		// v235：喷溅是池化复用的，shader 只在构造时设一次的话，
+		// 开关改动后池里的老实例还会带着染色 shader —— 每次复用都重新判定。
+		spApplyNoShader();
 
 		if(note != null) antialiasing = note.noteSplashData.antialiasing;
 		if(PlayState.isPixelStage || !ClientPrefs.data.antialiasing) antialiasing = false;

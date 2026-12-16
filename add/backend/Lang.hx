@@ -939,10 +939,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_strum_fx_desc':
 				en ? 'ON: vanilla behaviour, arrows play their confirm animation on hit; when NPS exceeds FPS it is treated as NPS = FPS (one play per frame). OFF: no arrow animation at all.'
 				   : '开：与原生一致，命中时箭头播 confirm 动作并按原速回弹；NPS 超过帧率时按每帧一次处理（等价 NPS=FPS）。关：箭头完全不动，最省。';
-			case 'opt_note_no_shader':   en ? 'Shaderless arrows' : '无着色器的箭头';
+			case 'opt_note_no_shader':   en ? 'Shaderless: arrows / hit FX / splashes' : '无着色器渲染（箭头/打击特效/喷溅）';
 			case 'opt_note_no_shader_desc':
-				en ? 'ON: arrows skip their RGB recolour shader and use the colours already baked into the atlas. All arrows then share one texture, so they batch together - draw calls drop from thousands to dozens in dense sections. Note skins that rely on the shader to colour a grayscale atlas will look washed out. OFF (default): arrows are recoloured by the shader as usual.'
-				   : '开：箭头不再走 RGB 染色着色器，直接用图集里本来就有的颜色。这样所有箭头共用一张贴图、能合批，密集段的绘制调用从几千次降到几十次，物量大的时候明显更省。代价是靠着色器给灰度图上色的自定义皮肤会变淡。关（默认）：照常由着色器染色。';
+				en ? 'ON: arrows, strum hit FX and note splashes all skip their RGB recolour shader and use the colours baked into their atlases. Everything then shares one texture state and batches together - draw calls drop from thousands to dozens in dense sections. Note skins that rely on the shader to colour a grayscale atlas will look washed out. OFF (default): recoloured by shader as usual.'
+				   : '开：箭头、判定按钮的打击特效、喷溅特效三层一起不走 RGB 染色着色器，直接用各自图集里本来就有的颜色。三层共用贴图状态、能合批，密集段的绘制调用从几千次降到几十次。代价是靠着色器给灰度图上色的自定义皮肤会变淡。关（默认）：照常由着色器染色。';
 			case 'opt_splash_fx':        en ? 'Note splashes' : '喷溅特效';
 			case 'opt_splash_fx_desc':
 				en ? 'ON: note splashes show on hit, on both your side and the opponent side. OFF: no splash at all in normal play.'
