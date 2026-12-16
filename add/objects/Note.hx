@@ -51,6 +51,8 @@ class Note extends FlxSprite
 	public var missed:Bool = false;
 
 	public var ignoreNote:Bool = false;
+	/** v238：长条段自己那一格的时长（毫秒）。超级性能模式下要按这个把「过线到收回」摊开，而不是到点整段消失。 */
+	public var spStepMs:Float = 0;
 	public var hitByOpponent:Bool = false;
 	public var noteWasHit:Bool = false;
 	public var prevNote:Note;
@@ -511,8 +513,11 @@ class Note extends FlxSprite
 	public function clipToStrumNote(myStrum:StrumNote)
 	{
 		var center:Float = myStrum.y + offsetY + Note.swagWidth / 2;
-		if(isSustainNote && (mustPress || !ignoreNote) &&
-			(!mustPress || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit))))
+		// v238：超级性能模式 + 更好的箭头吞食时，被判定线吞掉的长条也要走这条裁剪 ——
+		// 以前它被排除在外，只能整段整段消失，观感就是一节一节的。
+		var spCare:Bool = isSustainNote && ignoreNote && ClientPrefs.data.superPerf && ClientPrefs.data.spBetterSwallow;
+		if(isSustainNote && (mustPress || !ignoreNote || spCare) &&
+			(!mustPress || spCare || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit))))
 		{
 			var swagRect:FlxRect = clipRect;
 			if(swagRect == null) swagRect = new FlxRect(0, 0, frameWidth, frameHeight);
