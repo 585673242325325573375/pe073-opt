@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..c77c815 100644
+index 9c5903c..d7c0a3c 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -2756,7 +2756,22 @@ index 9c5903c..c77c815 100644
  						invalidateNote(doubleNote);
  					else if (doubleNote.strumTime < funnyNote.strumTime)
  					{
-@@ -2711,6 +4716,150 @@ class PlayState extends MusicBeatState
+@@ -2639,7 +4644,14 @@ class PlayState extends MusicBeatState
+ 					}
+ 				}
+ 			}
++			var v250LenBefore:Int = v250HitExpire.length;
+ 			goodNoteHit(funnyNote);
++			// v251：普通模式手打的命中记录改为在「按键确认命中」处兜底记入：
++			// goodNoteHit 内部若已记（长度变化）则不重复；没记上（例如内部条件未走 / 长条外异常提前返回）就在这里补记。
++			if (!cpuControlled && !(ClientPrefs.data.superPerf && ChartCache.active)
++				&& !funnyNote.isSustainNote && funnyNote.wasGoodHit && !funnyNote.hitCausesMiss
++				&& v250HitExpire.length == v250LenBefore)
++				v250HitExpire.push(Conductor.songPosition + 1000.0);
+ 		}
+ 		else if(shouldMiss)
+ 		{
+@@ -2711,6 +4723,150 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
@@ -2907,7 +2922,7 @@ index 9c5903c..c77c815 100644
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2771,7 +4920,7 @@ class PlayState extends MusicBeatState
+@@ -2771,7 +4927,7 @@ class PlayState extends MusicBeatState
  	function noteMiss(daNote:Note):Void { //You didn't hit the key and let it go offscreen, also used by Hurt Notes
  		//Dupe note remove
  		notes.forEachAlive(function(note:Note) {
@@ -2916,7 +2931,7 @@ index 9c5903c..c77c815 100644
  				invalidateNote(note);
  		});
  
-@@ -2844,9 +4993,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +5000,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -2927,7 +2942,7 @@ index 9c5903c..c77c815 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,16 +5021,21 @@ class PlayState extends MusicBeatState
+@@ -2872,16 +5028,21 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -2953,7 +2968,7 @@ index 9c5903c..c77c815 100644
  		} else if(!note.noAnimation) {
  			var altAnim:String = note.animSuffix;
  
-@@ -2889,29 +5043,53 @@ class PlayState extends MusicBeatState
+@@ -2889,29 +5050,53 @@ class PlayState extends MusicBeatState
  				if (SONG.notes[curSection].altAnim && !SONG.notes[curSection].gfSection)
  					altAnim = '-alt';
  
@@ -3011,7 +3026,7 @@ index 9c5903c..c77c815 100644
  		if(note.wasGoodHit) return;
  		if(cpuControlled && note.ignoreNote) return;
  
-@@ -2939,7 +5117,7 @@ class PlayState extends MusicBeatState
+@@ -2939,7 +5124,7 @@ class PlayState extends MusicBeatState
  			}
  
  			noteMiss(note);
@@ -3020,7 +3035,7 @@ index 9c5903c..c77c815 100644
  			if(!note.isSustainNote) invalidateNote(note);
  			return;
  		}
-@@ -2947,7 +5125,7 @@ class PlayState extends MusicBeatState
+@@ -2947,7 +5132,7 @@ class PlayState extends MusicBeatState
  		if(!note.noAnimation) {
  			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];
  
@@ -3029,7 +3044,7 @@ index 9c5903c..c77c815 100644
  			var animCheck:String = 'hey';
  			if(note.gfNote)
  			{
-@@ -2972,17 +5150,25 @@ class PlayState extends MusicBeatState
+@@ -2972,17 +5157,25 @@ class PlayState extends MusicBeatState
  
  		if(!cpuControlled)
  		{
@@ -3060,7 +3075,7 @@ index 9c5903c..c77c815 100644
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
  		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
-@@ -2994,27 +5180,85 @@ class PlayState extends MusicBeatState
+@@ -2994,27 +5187,85 @@ class PlayState extends MusicBeatState
  		if(!note.isSustainNote) invalidateNote(note);
  	}
  
@@ -3149,7 +3164,7 @@ index 9c5903c..c77c815 100644
  		#if LUA_ALLOWED
  		for (lua in luaArray)
  		{
-@@ -3148,6 +5392,31 @@ class PlayState extends MusicBeatState
+@@ -3148,6 +5399,31 @@ class PlayState extends MusicBeatState
  	}
  
  	#if LUA_ALLOWED
