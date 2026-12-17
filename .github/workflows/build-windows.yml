@@ -1,4 +1,4 @@
-# v245+v246 build trigger — 212 base + 234-242 + 243/245 (stats panel above health bar, uniform 28 font, shifted up 20px) + 244 (botplay combo w/ opponent) + 246 (zh label 渲染/跳过)
+# v247 build trigger — 212 base + 234-247 (stats panel above health bar 28px shifted up + zh label; normal botplay combo-with-opponent total popups)
 
 name: build-windows-patched
 
