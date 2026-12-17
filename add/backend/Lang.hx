@@ -1049,6 +1049,7 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'notes':     en ? ' | Notes: ' : ' | Note总合: ';
 			case 'miss_cur':  en ? ' | Misses: ' : ' | 失误: ';
 			case 'rating':    en ? ' | Rating: ' : ' | 评级: ';
+			case 'render_skip': en ? 'Rendered/Skipped: ' : '渲染/跳过: ';
 			case 'clear':     'Clear'; // 结算标签一律英文（Clear / FC / SFC / GFC / PP / SDCB）
 			default: key;
 		}
