@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..bf395b1 100644
+index 9c5903c..0498ebc 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -2729,7 +2729,7 @@ index 9c5903c..bf395b1 100644
  						invalidateNote(doubleNote);
  					else if (doubleNote.strumTime < funnyNote.strumTime)
  					{
-@@ -2711,6 +4689,148 @@ class PlayState extends MusicBeatState
+@@ -2711,6 +4689,150 @@ class PlayState extends MusicBeatState
  		return -1;
  	}
  
@@ -2840,7 +2840,9 @@ index 9c5903c..bf395b1 100644
 +			// 判定艺术字 + 连击艺术字（bot 固定 Perfect）
 +			combo++;
 +			if (combo > maxComboSeen) maxComboSeen = combo;
-+			popUpScore(n);
++			// v247：普通模式 botplay + 「连击含对手物量」：我方物量弹出的数字也用 自己连击 + 对方物量，
++			// 与对手物量的弹出（opponentNoteHit）口径一致，不再出现「自己弹纯连击、对方弹总和」来回跳
++			popUpScore(n, false, false, (cpuControlled && ClientPrefs.data.comboWithOpponent) ? (combo + oppHits) : null);
 +
 +			invalidateNote(n);   // 会从 notes 里 splice 掉，索引 i 保持在原位
 +			doneCount++;
@@ -2878,7 +2880,7 @@ index 9c5903c..bf395b1 100644
  	// Hold notes
  	private function keysCheck():Void
  	{
-@@ -2771,7 +4891,7 @@ class PlayState extends MusicBeatState
+@@ -2771,7 +4893,7 @@ class PlayState extends MusicBeatState
  	function noteMiss(daNote:Note):Void { //You didn't hit the key and let it go offscreen, also used by Hurt Notes
  		//Dupe note remove
  		notes.forEachAlive(function(note:Note) {
@@ -2887,7 +2889,7 @@ index 9c5903c..bf395b1 100644
  				invalidateNote(note);
  		});
  
-@@ -2844,9 +4964,9 @@ class PlayState extends MusicBeatState
+@@ -2844,9 +4966,9 @@ class PlayState extends MusicBeatState
  		combo = 0;
  
  		health -= subtract * healthLoss;
@@ -2898,7 +2900,7 @@ index 9c5903c..bf395b1 100644
  		RecalculateRating(true);
  
  		// play character anims
-@@ -2872,16 +4992,21 @@ class PlayState extends MusicBeatState
+@@ -2872,16 +4994,21 @@ class PlayState extends MusicBeatState
  
  	function opponentNoteHit(note:Note):Void
  	{
@@ -2924,7 +2926,7 @@ index 9c5903c..bf395b1 100644
  		} else if(!note.noAnimation) {
  			var altAnim:String = note.animSuffix;
  
-@@ -2889,29 +5014,53 @@ class PlayState extends MusicBeatState
+@@ -2889,29 +5016,53 @@ class PlayState extends MusicBeatState
  				if (SONG.notes[curSection].altAnim && !SONG.notes[curSection].gfSection)
  					altAnim = '-alt';
  
@@ -2982,7 +2984,7 @@ index 9c5903c..bf395b1 100644
  		if(note.wasGoodHit) return;
  		if(cpuControlled && note.ignoreNote) return;
  
-@@ -2939,7 +5088,7 @@ class PlayState extends MusicBeatState
+@@ -2939,7 +5090,7 @@ class PlayState extends MusicBeatState
  			}
  
  			noteMiss(note);
@@ -2991,7 +2993,7 @@ index 9c5903c..bf395b1 100644
  			if(!note.isSustainNote) invalidateNote(note);
  			return;
  		}
-@@ -2947,7 +5096,7 @@ class PlayState extends MusicBeatState
+@@ -2947,7 +5098,7 @@ class PlayState extends MusicBeatState
  		if(!note.noAnimation) {
  			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];
  
@@ -3000,7 +3002,7 @@ index 9c5903c..bf395b1 100644
  			var animCheck:String = 'hey';
  			if(note.gfNote)
  			{
-@@ -2972,16 +5121,20 @@ class PlayState extends MusicBeatState
+@@ -2972,17 +5123,22 @@ class PlayState extends MusicBeatState
  
  		if(!cpuControlled)
  		{
@@ -3022,10 +3024,13 @@ index 9c5903c..bf395b1 100644
  		{
  			combo++;
 -			if(combo > 9999) combo = 9999;
- 			popUpScore(note);
+-			popUpScore(note);
++			// v247：同上（cpuControlled 走 goodNoteHit 的兜底路径也统一总和口径）
++			popUpScore(note, false, false, (cpuControlled && ClientPrefs.data.comboWithOpponent) ? (combo + oppHits) : null);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -2994,27 +5147,85 @@ class PlayState extends MusicBeatState
+ 		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
+@@ -2994,27 +5150,85 @@ class PlayState extends MusicBeatState
  		if(!note.isSustainNote) invalidateNote(note);
  	}
  
@@ -3114,7 +3119,7 @@ index 9c5903c..bf395b1 100644
  		#if LUA_ALLOWED
  		for (lua in luaArray)
  		{
-@@ -3148,6 +5359,31 @@ class PlayState extends MusicBeatState
+@@ -3148,6 +5362,31 @@ class PlayState extends MusicBeatState
  	}
  
  	#if LUA_ALLOWED
