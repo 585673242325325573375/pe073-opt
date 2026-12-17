@@ -1,4 +1,4 @@
-# v247 build trigger — 212 base + 234-247 (stats panel above health bar 28px shifted up + zh label; normal botplay combo-with-opponent total popups)
+# v250 build trigger — 212 base + 234-250 (stats panel + zh label; botplay combo w/ opp total; normal hand-play player NPS = hit-expiry list, opponent TE, botplay/super TE)
 
 name: build-windows-patched
 
