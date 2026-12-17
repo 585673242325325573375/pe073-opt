@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..b964fc4 100644
+index 9c5903c..bf395b1 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -417,7 +417,7 @@ index 9c5903c..b964fc4 100644
 +			if (v243Rendered > v243MaxRendered) v243MaxRendered = v243Rendered;
 +			v243Skipped = v243SkipFrame;
 +			if (v243Skipped > v243MaxSkipped) v243MaxSkipped = v243Skipped;
-+			var s3:String = 'Rendered/Skipped: ' + v243Rendered + '/' + v243Skipped + '/' + v243MaxRendered + '/' + v243MaxSkipped;
++			var s3:String = Lang.hud('render_skip') + v243Rendered + '/' + v243Skipped + '/' + v243MaxRendered + '/' + v243MaxSkipped;
 +			if (v243Last[3] != s3) { v243Last[3] = s3; v243Texts[3].text = s3; }
 +		}
 +	}
