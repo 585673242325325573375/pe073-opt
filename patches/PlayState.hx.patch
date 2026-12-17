@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..934edca 100644
+index 9c5903c..b964fc4 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -352,10 +352,10 @@ index 9c5903c..934edca 100644
 +		v243Texts = [];
 +		v243Last = ['', '', '', ''];
 +		var fN:Int = 28;
-+		var fS:Int = 20;
++		var fS:Int = 28; // v245：第四行字体与前三行一致（20 → 28）
 +		var lhN:Int = 32;
-+		var lhS:Int = 24;
-+		var top:Float = healthBar.y - 10 - (lhN * 3 + lhS);
++		var lhS:Int = 32;
++		var top:Float = healthBar.y - 30 - (lhN * 3 + lhS); // v245：整块上移 20px（离血条间隙 10 → 30）
 +		var ys:Array<Float> = [top, top + lhN, top + lhN * 2, top + lhN * 3];
 +		var fsz:Array<Int> = [fN, fN, fN, fS];
 +		for (i in 0...4)
