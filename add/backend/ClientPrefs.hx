@@ -56,6 +56,10 @@ import states.TitleState;
 	/** 详细结果显示（左侧栏）：默认关闭；开启后左侧显示 Hits/Combo/判定明细/NPS 整列 */
 	public var showDetailHud:Bool = false;
 	public var showMemoryHud:Bool = false;
+	/** v243：血条正上方的 NPS 统计面板（对手/我方/相加 三行），默认关闭 */
+	public var showNpsPanel:Bool = false;
+	/** v243：血条正上方第 4 行 Rendered/Skipped 统计，默认关闭 */
+	public var showRenderStats:Bool = false;
 
 	// ===== 渲染模式（v176 起可用：见 add/backend/RenderRecorder.hx）=====
 	public var ffmpegMode:Bool = false;        // 渲染模式总开关（当前不产生任何效果）
