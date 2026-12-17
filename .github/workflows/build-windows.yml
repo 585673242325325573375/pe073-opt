@@ -1,4 +1,4 @@
-# v242 build trigger — 212 base + 234-240 + 241 (super sustain sing + hold FX w/ better swallow off) + 242 (TE NPS port)
+# v243+v244 build trigger — 212 base + 234-242 + 243 (NPS/Rendered-Skipped stats panel above health bar, 2 switches) + 244 (normal-mode botplay + combo-with-opponent popup)
 
 name: build-windows-patched
 
