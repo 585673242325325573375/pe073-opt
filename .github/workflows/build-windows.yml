@@ -1,4 +1,4 @@
-# v250 build trigger — 212 base + 234-250 (stats panel + zh label; botplay combo w/ opp total; normal hand-play player NPS = hit-expiry list, opponent TE, botplay/super TE)
+# v250 build trigger (retry) — 212 base + 234-250 (stats panel + zh label; botplay combo total; normal hand-play player NPS hit-expiry list, opponent TE)
 
 name: build-windows-patched
 
