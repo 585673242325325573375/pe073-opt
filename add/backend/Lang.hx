@@ -961,6 +961,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 				en ? 'ON: arrows, strum hit FX and note splashes all skip their RGB recolour shader and use the colours baked into their atlases. Everything then shares one texture state and batches together - draw calls drop from thousands to dozens in dense sections. Note skins that rely on the shader to colour a grayscale atlas will look washed out. OFF (default): recoloured by shader as usual.'
 				   : '开：箭头、判定按钮的打击特效、喷溅特效三层一起不走 RGB 染色着色器，直接用各自图集里本来就有的颜色。三层共用贴图状态、能合批，密集段的绘制调用从几千次降到几十次。代价是靠着色器给灰度图上色的自定义皮肤会变淡。关（默认）：照常由着色器染色。';
 			case 'opt_combo_opp':        en ? 'Combo counts opponent notes' : '连击含对手物量';
+			case 'opt_nps_panel':       en ? 'NPS panel above health bar (3 lines)' : '血条上方 NPS 统计面板（三行）';
+			case 'opt_nps_panel_desc':
+				en ? 'ON: draws three numbers centred right above the health bar - line 1 opponent NPS, line 2 your NPS, line 3 the sum (each as current/max). Off (default): hidden.'
+				   : '开：在血条正上方居中显示三行数字——第一行对手 NPS、第二行我方 NPS、第三行两者相加（每行均为 当前/最大）。关（默认）：不显示。';
+			case 'opt_render_stats':    en ? 'Rendered/Skipped line above health bar' : '血条上方 Rendered/Skipped 统计行';
+			case 'opt_render_stats_desc':
+				en ? 'ON: draws a fourth line "Rendered/Skipped: current rendered/current skipped/max rendered/max skipped" just under the NPS panel, still above the health bar. Independent from the NPS panel switch. Off (default): hidden.'
+				   : '开：在 NPS 面板下方（仍在血条上方）显示第四行「Rendered/Skipped: 当前渲染/当前跳过/最大渲染/最大跳过」。与 NPS 面板开关互相独立。关（默认）：不显示。';
 			case 'opt_combo_opp_desc':
 				en ? 'ON (auto-play only): combo counts your notes + opponent notes, and opponent-only moments pop the combo number without a rating icon. OFF: vanilla behaviour (combo = your notes only). Hand play is never affected.'
 				   : '开（仅自动播放生效）：连击数 = 自己物量 + 对方物量，对手侧只弹连击数字、不弹评级图标。关：原版口径（连击只算自己的音符）。手打永远不受影响。';
