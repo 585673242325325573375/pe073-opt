@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..0693b60 100644
+index 9c5903c..934edca 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -953,7 +953,7 @@ index 9c5903c..0693b60 100644
 +		if (k < 1)
 +		{
 +			hudDirty = true;
-+			return;
+ 			return;
 +		}
 +		songNotes += k;
 +		songHits += k;
@@ -973,11 +973,15 @@ index 9c5903c..0693b60 100644
 +		spFakeGroup.cameras = [camHUD];
 +		noteGroup.add(spFakeGroup);
 +	}
-+
+ 
+-		var str:String = ratingName;
+-		if(totalPlayed != 0)
 +	private function spFakeAt(i:Int):Note
 +	{
 +		while (spFakeNotes.length <= i)
-+		{
+ 		{
+-			var percent:Float = CoolUtil.floorDecimal(ratingPercent * 100, 2);
+-			str += ' (${percent}%) - ${ratingFC}';
 +			var nn:Note = new Note(0, spFakeNotes.length & 3, null);
 +			nn.mustPress = true;
 +			nn.ignoreNote = true;
@@ -985,10 +989,16 @@ index 9c5903c..0693b60 100644
 +			nn.scrollFactor.set();
 +			spFakeGroup.add(nn);
 +			spFakeNotes.push(nn);
-+		}
+ 		}
 +		return spFakeNotes[i];
 +	}
-+
+ 
+-		var tempScore:String = 'Score: ${songScore}'
+-		+ (!instakillOnMiss ? ' | Misses: ${songMisses}' : "")
+-		+ ' | Rating: ${str}';
+-		// "tempScore" variable is used to prevent another memory leak, just in case
+-		// "\n" here prevents the text from being cut off by beat zooms
+-		scoreTxt.text = '${tempScore}\n';
 +	private function superUpdateFakeNotes(t:Float):Void
 +	{
 +		if (!spInited) spInitFakeNotes();
@@ -1132,16 +1142,14 @@ index 9c5903c..0693b60 100644
 +		if (cpuControlled)
 +		{
 +			songScore = songNotes * 500.0;
- 			return;
++			return;
 +		}
 +		var sc:Float = 0;
 +		for (r in ratingsData) sc += r.hits * 1.0 * r.score;
 +		sc -= songMisses * 10.0;
 +		songScore = sc;
 +	}
- 
--		var str:String = ratingName;
--		if(totalPlayed != 0)
++
 +	/** 把 64 位分数格式化成不带科学计数法的整数字符串 */
 +	public static function fmtBig(v:Float):String
 +	{
@@ -1151,9 +1159,7 @@ index 9c5903c..0693b60 100644
 +		var whole:Float = Math.ffloor(v);
 +		var str:String = Std.string(whole);
 +		if (str.indexOf('e') >= 0 || str.indexOf('E') >= 0)
- 		{
--			var percent:Float = CoolUtil.floorDecimal(ratingPercent * 100, 2);
--			str += ' (${percent}%) - ${ratingFC}';
++		{
 +			var out:String = '';
 +			var d:Float = whole;
 +			if (d < 1) out = '0';
@@ -1164,7 +1170,7 @@ index 9c5903c..0693b60 100644
 +				d = Math.ffloor(d / 10);
 +			}
 +			str = out;
- 		}
++		}
 +		return (neg ? '-' : '') + str;
 +	}
 +
@@ -1193,13 +1199,7 @@ index 9c5903c..0693b60 100644
 +		var ret:Dynamic = callOnScripts('preUpdateScore', [miss], true);
 +		if (ret == LuaUtils.Function_Stop)
 +			return;
- 
--		var tempScore:String = 'Score: ${songScore}'
--		+ (!instakillOnMiss ? ' | Misses: ${songMisses}' : "")
--		+ ' | Rating: ${str}';
--		// "tempScore" variable is used to prevent another memory leak, just in case
--		// "\n" here prevents the text from being cut off by beat zooms
--		scoreTxt.text = '${tempScore}\n';
++
 +		// ===== Optimization Pack: 记分板走统一口径 =====
 +		scoreTxt.text = '${buildHudText()}\n';
  
@@ -1846,7 +1846,7 @@ index 9c5903c..0693b60 100644
 +				{
 +					g0--;
 +					back++;
- 				}
++				}
 +				// 组右边界＝和「组头」比，并且硬限 64 颗。
 +				// 千万不能用「相邻两颗」串联：40 万颗/秒的段落里相邻间隔只有 0.0025ms，
 +				// 一串联就把整个窗口并成一个「组」，一帧建十万颗 → 直接卡死。
@@ -1863,7 +1863,7 @@ index 9c5903c..0693b60 100644
 +					buildCacheNote(k);
 +					used++;
 +					k++;
-+				}
+ 				}
 +				builtCnt = used;
 +				nextFree = g1;
 +				i = g1 + stride - 1;
@@ -2533,7 +2533,7 @@ index 9c5903c..0693b60 100644
  		if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0) {
  			for (spr in comboGroup) {
  				spr.destroy();
-@@ -2452,27 +4396,49 @@ class PlayState extends MusicBeatState
+@@ -2452,26 +4396,48 @@ class PlayState extends MusicBeatState
  		var score:Int = 350;
  
  		//tryna do MS based judgment due to popular demand
@@ -2580,15 +2580,14 @@ index 9c5903c..0693b60 100644
 +					RecalculateRating(false);
  			}
 +			recalcSongScore();
-+		}
  		}
- 
++		}
++
 +		// 判定图与连击字都关掉时，跳过整段弹图创建（高 NPS 下省掉大头）
 +		if (!ClientPrefs.data.showRatingPopup && !ClientPrefs.data.showComboText) return;
-+
+ 
  		var uiPrefix:String = "";
  		var uiSuffix:String = '';
- 		var antialias:Bool = ClientPrefs.data.antialiasing;
 @@ -2484,53 +4450,65 @@ class PlayState extends MusicBeatState
  			antialias = !isPixelStage;
  		}
@@ -2925,7 +2924,7 @@ index 9c5903c..0693b60 100644
  		} else if(!note.noAnimation) {
  			var altAnim:String = note.animSuffix;
  
-@@ -2889,20 +5014,37 @@ class PlayState extends MusicBeatState
+@@ -2889,29 +5014,53 @@ class PlayState extends MusicBeatState
  				if (SONG.notes[curSection].altAnim && !SONG.notes[curSection].gfSection)
  					altAnim = '-alt';
  
@@ -2967,7 +2966,15 @@ index 9c5903c..0693b60 100644
  		
  		var result:Dynamic = callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
  		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
-@@ -2912,6 +5054,7 @@ class PlayState extends MusicBeatState
+ 
++		// v244：普通模式（未开超级性能）下 botplay + 「连击含对手物量」：
++		// 对手物量也弹连击数字（只弹数字，不弹评级图标），弹出来的数字 = 自己连击 + 对方物量，
++		// 与超级性能模式 wantOppOnly 的口径完全一致。
++		if (!note.isSustainNote && cpuControlled && ClientPrefs.data.comboWithOpponent && ClientPrefs.data.showComboText)
++			popUpScore(note, true, true, combo + oppHits);
++
+ 		if (!note.isSustainNote) invalidateNote(note);
+ 	}
  
  	public function goodNoteHit(note:Note):Void
  	{
@@ -2975,7 +2982,7 @@ index 9c5903c..0693b60 100644
  		if(note.wasGoodHit) return;
  		if(cpuControlled && note.ignoreNote) return;
  
-@@ -2939,7 +5082,7 @@ class PlayState extends MusicBeatState
+@@ -2939,7 +5088,7 @@ class PlayState extends MusicBeatState
  			}
  
  			noteMiss(note);
@@ -2984,7 +2991,7 @@ index 9c5903c..0693b60 100644
  			if(!note.isSustainNote) invalidateNote(note);
  			return;
  		}
-@@ -2947,7 +5090,7 @@ class PlayState extends MusicBeatState
+@@ -2947,7 +5096,7 @@ class PlayState extends MusicBeatState
  		if(!note.noAnimation) {
  			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];
  
@@ -2993,7 +3000,7 @@ index 9c5903c..0693b60 100644
  			var animCheck:String = 'hey';
  			if(note.gfNote)
  			{
-@@ -2972,16 +5115,20 @@ class PlayState extends MusicBeatState
+@@ -2972,16 +5121,20 @@ class PlayState extends MusicBeatState
  
  		if(!cpuControlled)
  		{
@@ -3018,7 +3025,7 @@ index 9c5903c..0693b60 100644
  			popUpScore(note);
  		}
  		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
-@@ -2994,27 +5141,85 @@ class PlayState extends MusicBeatState
+@@ -2994,27 +5147,85 @@ class PlayState extends MusicBeatState
  		if(!note.isSustainNote) invalidateNote(note);
  	}
  
@@ -3107,7 +3114,7 @@ index 9c5903c..0693b60 100644
  		#if LUA_ALLOWED
  		for (lua in luaArray)
  		{
-@@ -3148,6 +5353,31 @@ class PlayState extends MusicBeatState
+@@ -3148,6 +5359,31 @@ class PlayState extends MusicBeatState
  	}
  
  	#if LUA_ALLOWED
