@@ -857,6 +857,24 @@ class ChartCache
 		return r;
 	}
 
+	/** v242：移植 Threadripper 的 NoteStore.passed(t, side) —— t 时刻「已过线」的音符头数量。
+	 *  语义与 TE 一致：按谱面时间（time ≤ t）数音符头，长条只算 1 颗（susLen 不展开），
+	 *  我方/对手分开（player=true 数 mustPress 一侧）。
+	 *  有整表走「upperBoundTime + 检查点前缀」（O(log n) + ≤CK_STEP 残余）；
+	 *  分块态/检查点未就绪没有常驻 packs，按总颗数比例插值（对应 TE 未加载块的线性插值）。 */
+	public static function passed(t:Float, player:Bool):Float
+	{
+		var b:Int = upperBoundTime(t);
+		if (b <= 0) return 0;
+		if (packs == null || !hasCk())
+		{
+			if (total <= 0) return 0;
+			return total * 0.5 * (b / total);
+		}
+		var must:Int = countMust(0, b);
+		return player ? must : (b - must);
+	}
+
 	static function countMustLinear(from:Int, to:Int):Int
 	{
 		var r:Int = 0;
