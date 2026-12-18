@@ -1,5 +1,5 @@
 diff --git a/source/options/VisualsUISubState.hx b/source/options/VisualsUISubState.hx
-index 11b62e4..562d317 100644
+index 11b62e4..23686e2 100644
 --- a/source/options/VisualsUISubState.hx
 +++ b/source/options/VisualsUISubState.hx
 @@ -3,6 +3,7 @@ package options;
@@ -10,12 +10,16 @@ index 11b62e4..562d317 100644
  
  class VisualsUISubState extends BaseOptionsMenu
  {
-@@ -71,12 +72,62 @@ class VisualsUISubState extends BaseOptionsMenu
+@@ -71,12 +72,66 @@ class VisualsUISubState extends BaseOptionsMenu
  		option.decimals = 1;
  		addOption(option);
  
 +		// v236：无着色器渲染（箭头 / 打击特效 / 喷溅 三层一起关 shader，换合批）
 +		var option:Option = new Option(Lang.t('opt_note_no_shader'), Lang.t('opt_note_no_shader_desc'), 'noteNoShader', 'bool');
++		addOption(option);
++
++		// v253：长条箭头不透明（默认关，开启后长条段不再半透明）
++		var option:Option = new Option(Lang.t('opt_solid_sustain'), Lang.t('opt_solid_sustain_desc'), 'solidSustain', 'bool');
 +		addOption(option);
 +
 +		// v243：血条正上方统计面板（两个独立开关，默认关）
