@@ -1,4 +1,4 @@
-# v251 build trigger — fallback record manual hit into NPS expiry list at keyPressed
+# v252 build trigger — independent hit counter for HUD Notes Hit
 
 name: build-windows-patched
 
