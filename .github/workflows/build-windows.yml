@@ -1,4 +1,4 @@
-# v254 build trigger — window title Singularity Engine (HCC Engine) + solid sustain (v253)
+# v256 build trigger — editor exit reloads from hcc cache
 
 name: build-windows-patched
 
