@@ -1,5 +1,5 @@
 diff --git a/Project.xml b/Project.xml
-index 1da29eb..eaf49b7 100644
+index 1da29eb..4cf1d36 100644
 --- a/Project.xml
 +++ b/Project.xml
 @@ -2,7 +2,7 @@
@@ -7,7 +7,7 @@ index 1da29eb..eaf49b7 100644
  	<!-- _________________________ Application Settings _________________________ -->
  
 -	<app title="Friday Night Funkin': Psych Engine" file="PsychEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
-+	<app title="Singularity Engine (HCC Engine)" file="PsychEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
++	<app title="Friday Night Funkin': Singularity Engine (HCC Engine)" file="PsychEngine" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="ShadowMario" />
  
  	<!--Switch Export with Unique ApplicationID and Icon-->
  	<set name="APP_ID" value="0x0100f6c013bbc000" />

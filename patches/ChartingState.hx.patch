@@ -1,0 +1,38 @@
+diff --git a/source/states/editors/ChartingState.hx b/source/states/editors/ChartingState.hx
+index a50bb0c..043a632 100644
+--- a/source/states/editors/ChartingState.hx
++++ b/source/states/editors/ChartingState.hx
+@@ -1847,6 +1847,33 @@ class ChartingState extends MusicBeatState
+ 			{
+ 				autosaveSong();
+ 				FlxG.mouse.visible = false;
++				// v256：开 hcc 时，退出编辑器进游戏不能把内存里的完整谱面直接丢给 PlayState ——
++				// 亿级谱面会回落成 json 全量逐颗生成（卡死 / 爆内存）。这里先把内存谱（含未保存的改动）
++				// 写成 hcc 缓存，再让 PlayState 按缓存重新装载；那时已不在编辑器里，
++				// 不会命中「编辑器必须完整解析」的分支。
++				#if sys
++				try
++				{
++					if (ClientPrefs.data.cacheCharts && _song != null && _song.notes != null && _song.notes.length > 0)
++					{
++						var eceSong:String = Paths.formatToSongPath(_song.song);
++						var eceDiff:String = Difficulty.getString();
++						var eceJson:String = eceSong;
++						if (eceDiff != null && eceDiff != Difficulty.getDefault()) eceJson += '-' + eceDiff;
++						var eceKey:String = Paths.formatToSongPath(eceSong) + '/' + Paths.formatToSongPath(eceJson);
++						backend.ChartCache.saveFrom(eceKey, _song);
++						if (backend.ChartCache.exists(eceKey))
++						{
++							backend.ChartCache.stubJson = eceJson;
++							backend.ChartCache.stubFolder = eceSong;
++							backend.ChartCache.forceReloadFromCache = true;
++							trace('[ChartEditor] exit -> hcc ' + eceKey);
++						}
++						else trace('[ChartEditor] exit hcc write failed, keep in-memory chart');
++					}
++				}
++				catch (e:Dynamic) trace('[ChartEditor] exit hcc failed: ' + e);
++				#end
+ 				PlayState.SONG = _song;
+ 				FlxG.sound.music.stop();
+ 				if(vocals != null) vocals.stop();
