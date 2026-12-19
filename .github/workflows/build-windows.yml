@@ -1,4 +1,4 @@
-# v256 build trigger — editor exit reloads from hcc cache
+# v258 build trigger — 212 base + v257 (chart editor edits .hcc directly) + v258 (Skip Time / seek on hcc charts)
 
 name: build-windows-patched
 

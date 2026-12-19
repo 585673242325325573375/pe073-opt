@@ -50,6 +50,11 @@ class PauseSubState extends MusicBeatSubstate
 			menuItemsOG.insert(4 + num, 'Toggle Practice Mode');
 			menuItemsOG.insert(5 + num, 'Toggle Botplay');
 		}
+		else if(PlayState.instance != null && !PlayState.instance.startingSong)
+		{
+			// v258：时间跳转不再只在 charting mode 里能用到 —— 普通游玩时暂停菜单第 3 项常驻
+			menuItemsOG.insert(2, 'Skip Time');
+		}
 		menuItems = menuItemsOG;
 
 		for (i in 0...Difficulty.list.length) {
@@ -216,7 +221,8 @@ class PauseSubState extends MusicBeatSubstate
 					holdTime += elapsed;
 					if(holdTime > 0.5)
 					{
-						curTime += 45000 * elapsed * (controls.UI_LEFT ? -1 : 1);
+						// v258：长按加速 45x → 200x（原来跳到 10 分钟要按住十几秒，现在 3 秒左右到位）
+						curTime += 200000 * elapsed * (controls.UI_LEFT ? -1 : 1);
 					}
 
 					if(curTime >= FlxG.sound.music.length) curTime -= FlxG.sound.music.length;

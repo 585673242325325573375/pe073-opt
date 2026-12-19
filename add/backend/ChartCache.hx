@@ -88,6 +88,7 @@ class ChartCache
 	static inline var VERSION_CHUNK:Int = 6;
 	static inline var VERSION_PARTS:Int = 7;      // 分卷：Haxe 的 seek() 是 32 位，单文件超 2GB 定不了位
 	static inline var PART_MAX:Int = 1800000000;  // 单卷上限 1.8GB
+	static inline var EDIT_MAX:Int = 3000000;      // v257：编辑器从表重建全谱的上限（3M 颗 ≈ 450MB 树）
 	static inline var CACHE_DIR:String = 'mods/cache';
 
 	static var oldNoteTypeList:Array<String> = ['', 'Alt Animation', 'Hey!', 'Hurt Note', 'GF Sing', 'No Animation'];
@@ -299,11 +300,22 @@ class ChartCache
 			for (t in typeTable) writeStr(out, t);
 
 			out.writeInt32(secs.length);
+			// v257：startTime 为空（编辑器保存出来的谱面通常没有这个字段）时按节长累加补出来，
+			// 否则表里的时间轴全 0，编辑器就无法按时间把颗还原到正确的节（>1024 节时 pack 的
+			// secIdx 只有 10bit，全部会被压在 1023）。
+			var accSecT:Float = 0;
+			var songBpmV:Float = (songJson.bpm == null) ? 0 : songJson.bpm;
 			for (sec in secs)
 			{
-				out.writeFloat(sec.startTime == null ? 0 : sec.startTime);
-				out.writeInt32(sec.lengthInSteps == null ? 16 : Std.int(sec.lengthInSteps));
-				out.writeFloat(sec.bpm == null ? 0 : sec.bpm);
+				var secLis:Int = (sec.lengthInSteps == null) ? 16 : Std.int(sec.lengthInSteps);
+				var secBpm:Float = (sec.bpm == null) ? 0 : sec.bpm;
+				var secSt:Float = (sec.startTime == null) ? 0 : sec.startTime;
+				if (secSt <= 0 && accSecT > 0) secSt = accSecT;
+				out.writeFloat(secSt);
+				out.writeInt32(secLis);
+				out.writeFloat(secBpm);
+				var useBpmS:Float = (secBpm > 0) ? secBpm : songBpmV;
+				accSecT = secSt + ((useBpmS > 0) ? secLis * (((60 / useBpmS) * 1000) / 4) : 0);
 				var flags:Int = 0;
 				if (sec.mustHitSection == true) flags |= 1;
 				if (sec.changeBPM == true) flags |= 2;
@@ -452,6 +464,109 @@ class ChartCache
 		catch (e:Dynamic)
 			trace('[ChartCache] save failed: ' + e);
 		#end
+	}
+
+	/** v257：按 startTime 时间轴二分出分节下标（用于把表里的颗还原到正确的节）。 */
+	static function secIndexForTime(t:Float, nSec:Int):Int
+	{
+		if (sections == null || nSec <= 0) return 0;
+		var lo:Int = 0;
+		var hi:Int = nSec - 1;
+		var res:Int = 0;
+		while (lo <= hi)
+		{
+			var mid:Int = (lo + hi) >> 1;
+			var st:Float = (sections[mid].startTime == null) ? 0 : sections[mid].startTime;
+			if (st <= t) { res = mid; lo = mid + 1; }
+			else hi = mid - 1;
+		}
+		return res;
+	}
+
+	/** v257：把当前内存表反向构造成一份 SwagSong（sectionNotes 全谱），供谱面编辑器直接编辑 hcc。
+	 *  不读 json、不 Json.parse，编辑器数据源就是 .hcc 本身。
+	 *  超过 EDIT_MAX 返回 null —— 树是 150B/颗，再大编辑器吃不住。 */
+	public static function songObjectFromTable():Dynamic
+	{
+		if (!active || times == null || packs == null || susLens == null) return null;
+		if (total <= 0) return null;
+		if (total > EDIT_MAX)
+		{
+			trace('[ChartCache] edit table too big: ' + total + ' > ' + EDIT_MAX);
+			return null;
+		}
+		var nSec:Int = sectionCount;
+		if (nSec <= 0)
+		{
+			sections = [{ startTime: 0.0, lengthInSteps: 16, bpm: metaBpm, mustHitSection: true,
+				changeBPM: false, altAnim: false, gfSection: false, typeOfSection: 0 }];
+			sectionCount = 1;
+			sectionSteps = [metaBpm > 0 ? ((60 / metaBpm) * 1000) / 4 : 0];
+			nSec = 1;
+		}
+		var secs:Array<Dynamic> = [];
+		for (i in 0...nSec)
+		{
+			var m:Dynamic = (sections != null && i < sections.length) ? sections[i] : null;
+			secs.push({
+				sectionNotes: [],
+				lengthInSteps: (m == null || m.lengthInSteps == null) ? 16 : Std.int(m.lengthInSteps),
+				bpm: (m == null || m.bpm == null) ? metaBpm : m.bpm,
+				changeBPM: (m != null && m.changeBPM == true),
+				mustHitSection: (m != null && m.mustHitSection == true),
+				altAnim: (m != null && m.altAnim == true),
+				gfSection: (m != null && m.gfSection == true),
+				typeOfSection: (m == null || m.typeOfSection == null) ? 0 : Std.int(m.typeOfSection),
+				startTime: (m == null || m.startTime == null) ? 0.0 : m.startTime
+			});
+		}
+		// pack 里的 secIdx 只有 10bit（saveFrom 会把 >1023 的节压到 1023），
+		// 所以节的归属优先按 startTime 时间轴反推；时间轴不可用时才退回 pack。
+		var secTimeUsable:Bool = (nSec > 1);
+		if (secTimeUsable && sections != null && sections.length >= nSec)
+		{
+			var s0:Float = (sections[0].startTime == null) ? 0 : sections[0].startTime;
+			var s1:Float = (sections[nSec - 1].startTime == null) ? 0 : sections[nSec - 1].startTime;
+			if (s0 == 0 && s1 == 0) secTimeUsable = false;
+		}
+		var typeCount:Int = (types == null) ? 0 : types.length;
+		for (i in 0...total)
+		{
+			var p:Int = packs[i];
+			var sec:Int = secTimeUsable ? secIndexForTime(times[i], nSec) : ((p >> 15) & 1023);
+			if (sec < 0) sec = 0;
+			if (sec >= nSec) sec = nSec - 1;
+			var lane:Int = p & 7;
+			if (lane > 3) lane = lane & 3;
+			var ti:Int = (p >> 3) & 1023;
+			var mustP:Bool = (p & (1 << 13)) != 0;
+			var subMs:Int = (p >>> 25) & 127;
+			var t:Float = times[i] + subMs / 128.0;
+			var mustHit:Bool = (secs[sec].mustHitSection == true);
+			// d 与 mustHitSection 的关系（saveFrom 里就是这么拆的）：相等 → lane，不等 → lane+4
+			var d:Int = lane + ((mustP == mustHit) ? 0 : 4);
+			var ty:String = (types != null && ti < typeCount) ? types[ti] : '';
+			secs[sec].sectionNotes.push([t, d, susLens[i], ty]);
+		}
+		return {
+			song: metaSong,
+			notes: secs,
+			events: (events == null ? [] : events),
+			bpm: metaBpm,
+			needsVoices: metaVoices,
+			speed: metaSpeed,
+			player1: metaPlayer1,
+			player2: metaPlayer2,
+			gfVersion: metaGF,
+			stage: metaStage,
+			disableNoteRGB: metaRGB,
+			arrowSkin: (metaArrow != null && metaArrow.length > 0) ? metaArrow : null,
+			splashSkin: (metaSplash != null && metaSplash.length > 0) ? metaSplash : null,
+			gameOverChar: (metaGoChar != null && metaGoChar.length > 0) ? metaGoChar : null,
+			gameOverSound: (metaGoSound != null && metaGoSound.length > 0) ? metaGoSound : null,
+			gameOverLoop: (metaGoLoop != null && metaGoLoop.length > 0) ? metaGoLoop : null,
+			gameOverEnd: (metaGoEnd != null && metaGoEnd.length > 0) ? metaGoEnd : null
+		};
 	}
 
 	static function writeStr(out:BytesOutput, s:String):Void

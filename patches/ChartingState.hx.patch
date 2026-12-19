@@ -1,8 +1,27 @@
 diff --git a/source/states/editors/ChartingState.hx b/source/states/editors/ChartingState.hx
-index a50bb0c..043a632 100644
+index a50bb0c..18433d6 100644
 --- a/source/states/editors/ChartingState.hx
 +++ b/source/states/editors/ChartingState.hx
-@@ -1847,6 +1847,33 @@ class ChartingState extends MusicBeatState
+@@ -127,6 +127,7 @@ class ChartingState extends MusicBeatState
+ 	var curUndoIndex = 0;
+ 	var curRedoIndex = 0;
+ 	var _song:SwagSong;
++	var useHccEdit:Bool = false;   // v257：编辑器数据源是 .hcc 表（不读 json）
+ 	/*
+ 	 * WILL BE THE CURRENT / LAST PLACED NOTE
+ 	**/
+@@ -211,6 +212,10 @@ class ChartingState extends MusicBeatState
+ 			PlayState.SONG = _song;
+ 		}
+ 
++		// v257：开 hcc 且有可用表时，编辑器直接以 .hcc 为数据源 —— 不读 json、不 Json.parse，
++		// 保存也直接写回 .hcc，彻底避开「亿级谱面进编辑器」和「退出后回落 json」这两件事。
++		tryUseHccEdit();
++
+ 		// Paths.clearMemory();
+ 
+ 		#if DISCORD_ALLOWED
+@@ -1847,6 +1852,33 @@ class ChartingState extends MusicBeatState
  			{
  				autosaveSong();
  				FlxG.mouse.visible = false;
@@ -36,3 +55,96 @@ index a50bb0c..043a632 100644
  				PlayState.SONG = _song;
  				FlxG.sound.music.stop();
  				if(vocals != null) vocals.stop();
+@@ -3137,8 +3169,81 @@ class ChartingState extends MusicBeatState
+ 		}
+ 	}
+ 
++	/** v257：把编辑器数据源切到 .hcc 表。成功返回 true。 */
++	function tryUseHccEdit():Bool
++	{
++		useHccEdit = false;
++		if (!ClientPrefs.data.cacheCharts) return false;
++		#if sys
++		try
++		{
++			// 表还没装（从 Freeplay 直接进编辑器）就按当前歌名/难度把 .hcc 装一次
++			if (!backend.ChartCache.active && _song != null)
++			{
++				var hSong:String = Paths.formatToSongPath(_song.song);
++				var hDiff:String = Difficulty.getString();
++				var hJson:String = hSong;
++				if (hDiff != null && hDiff != Difficulty.getDefault()) hJson += '-' + hDiff;
++				var hKey:String = Paths.formatToSongPath(hSong) + '/' + Paths.formatToSongPath(hJson);
++				var hLab:String = backend.ChartCache.resolveLabel(hKey);
++				if (hLab.length > 0) backend.ChartCache.boot(hKey, hLab);
++			}
++			if (!backend.ChartCache.active) return false;
++			var hs:Dynamic = backend.ChartCache.songObjectFromTable();
++			if (hs == null) return false;
++			_song = cast hs;
++			useHccEdit = true;
++			trace('[ChartEditor] hcc edit mode, notes=' + backend.ChartCache.total);
++			return true;
++		}
++		catch (e:Dynamic) trace('[ChartEditor] hcc edit failed: ' + e);
++		#end
++		return false;
++	}
++
++	/** v257：把编辑后的谱面直接写回 .hcc（同时静默同步一份 json，关掉 hcc 后数据不会不一致）。 */
++	#if sys
++	function saveHccAndJson():Bool
++	{
++		try
++		{
++			var sSong:String = Paths.formatToSongPath(_song.song);
++			var sDiff:String = Difficulty.getString();
++			var sJson:String = sSong;
++			if (sDiff != null && sDiff != Difficulty.getDefault()) sJson += '-' + sDiff;
++			var sKey:String = Paths.formatToSongPath(sSong) + '/' + Paths.formatToSongPath(sJson);
++			backend.ChartCache.saveFrom(sKey, _song);
++			if (!backend.ChartCache.exists(sKey))
++			{
++				trace('[ChartEditor] hcc save failed: ' + sKey);
++				return false;
++			}
++			var txt:String = haxe.Json.stringify({ "song": _song }, "\t");
++			if (txt != null && txt.length > 0)
++			{
++				var jp:String = Paths.json(sKey);
++				try sys.FileSystem.createDirectory(haxe.io.Path.directory(jp)) catch (e:Dynamic) {}
++				try sys.io.File.saveContent(jp, txt.trim()) catch (e:Dynamic) trace('[ChartEditor] json sync failed: ' + e);
++			}
++			trace('[ChartEditor] saved hcc + json: ' + sKey);
++			FlxG.log.notice('Saved HCC: ' + sKey);
++			return true;
++		}
++		catch (e:Dynamic) trace('[ChartEditor] save hcc failed: ' + e);
++		return false;
++	}
++	#end
++
+ 	function autosaveSong():Void
+ 	{
++		#if sys
++		// v257：hcc 编辑模式下的大谱面不做字符串自动存档（一次 stringify 几百 MB，纯卡）
++		if (useHccEdit && backend.ChartCache.total > 300000)
++		{
++			trace('[ChartEditor] autosave skipped (hcc edit, big chart)');
++			return;
++		}
++		#end
+ 		FlxG.save.data.autosave = haxe.Json.stringify({
+ 			"song": _song
+ 		});
+@@ -3153,6 +3258,10 @@ class ChartingState extends MusicBeatState
+ 	private function saveLevel()
+ 	{
+ 		if(_song.events != null && _song.events.length > 1) _song.events.sort(sortByTime);
++		#if sys
++		// v257：hcc 编辑模式 → 直接写回 .hcc（+ 静默同步 json），不再弹「另存为 json」对话框
++		if (useHccEdit && ClientPrefs.data.cacheCharts && saveHccAndJson()) return;
++		#end
+ 		var json = {
+ 			"song": _song
+ 		};
