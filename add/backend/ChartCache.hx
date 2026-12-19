@@ -546,7 +546,10 @@ class ChartCache
 			// d 与 mustHitSection 的关系（saveFrom 里就是这么拆的）：相等 → lane，不等 → lane+4
 			var d:Int = lane + ((mustP == mustHit) ? 0 : 4);
 			var ty:String = (types != null && ti < typeCount) ? types[ti] : '';
-			secs[sec].sectionNotes.push([t, d, susLens[i], ty]);
+			// 显式 Array<Dynamic>：sectionNotes 的每颗是 [strumTime:Float, data:Int, sus:Float, type:String]，
+			// 直接写数组字面量会被推断成混合类型数组并报错
+			var noteArr:Array<Dynamic> = [t, d, susLens[i], ty];
+			secs[sec].sectionNotes.push(noteArr);
 		}
 		return {
 			song: metaSong,
