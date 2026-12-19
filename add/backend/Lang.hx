@@ -940,6 +940,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_splash_fx_desc':
 				en ? 'ON: note splashes show on hit, on both your side and the opponent side. OFF: no splash at all in normal play.'
 				   : '开：命中时出现喷溅特效，自己侧和对手侧都有。关：普通模式下完全没有喷溅。';
+			case 'opt_solid_sustain':    en ? 'Solid sustain arrows (no transparency)' : '长条箭头不透明';
+			case 'opt_solid_sustain_desc':
+				en ? 'ON: sustain (hold) arrows are drawn fully opaque instead of the default 60% transparency, so long notes read as one solid bar. OFF (default): vanilla 60% transparency.'
+				   : '开：长条（hold）箭头按完全不透明绘制，不再用默认的 60% 半透明，整条看起来是一根实心长条。关（默认）：保持原版 60% 半透明。';
 			case 'opt_sp_splash_fx':     en ? 'Note splashes (super mode)' : '喷溅特效（超级模式）';
 			case 'opt_sp_splash_fx_desc':
 				en ? 'ON: both sides show splashes at a fixed 105 BPM; when NPS exceeds FPS it is treated as NPS = FPS (at most one per lane per frame). OFF: no splash in super mode.'
