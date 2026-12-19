@@ -850,6 +850,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_record_mode_desc':
 				en ? 'ON: while you play, the screen is recorded into an MP4 in real time, at the frame rate the game actually runs at. After the song ends you are asked whether to keep it (ENTER = save, ESC = discard). Requires ffmpeg.exe next to the game executable.'
 				   : '开：正常游玩的同时把画面实时录成 MP4，帧率就是游戏实际跑的帧率。打完会问是否保存（回车 = 保存，ESC = 不保存）。需要 ffmpeg.exe 放在游戏根目录。';
+			case 'opt_record_audio':     en ? 'Record audio' : '录制带声音';
+			case 'opt_record_audio_desc':
+				en ? 'ON: after the song ends, the Inst/Voices of this song are muxed into the recording (video stream is copied, not re-encoded). Songs without Voices use Inst only. Render mode never gets audio.'
+				   : '开：打完把这首歌的 Inst/Voices 合成进录像（画面直接复制、不重编码）。没有人声的歌只用 Inst。渲染模式永远不加声音。';
 			case 'opt_record_bitrate':   en ? 'Video bitrate:' : '视频码率：';
 			case 'opt_record_bitrate_desc':
 				en ? 'Bitrate of the output video. Higher = sharper but larger file.' : '输出视频的码率，越大越清晰、文件越大。';

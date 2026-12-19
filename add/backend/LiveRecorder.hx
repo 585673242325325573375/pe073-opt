@@ -35,6 +35,7 @@ class LiveRecorder
 	static var gcAccum:Float = 0;
 	static var lastStamp:Float = 0;
 	static var outDir:String = '';
+	static var songRef:String = '';             // v260：这首录的歌名，收尾时用来找 Inst/Voices
 
 	// 经典模式：逐帧存图
 	static var frameDir:String = '';
@@ -61,6 +62,7 @@ class LiveRecorder
 		// 渲染模式优先：两个一起开会抢同一块画面，两个 ffmpeg 也抢同一份管道
 		if (RenderRecorder.active || RenderRecorder.pending) return;
 
+		songRef = songName;
 		frame = 0;
 		droppedFrames = 0;
 		lastError = '';
@@ -442,7 +444,7 @@ class LiveRecorder
 		trace('[record] stopped frames=' + frame + ' dropped=' + droppedFrames + ' -> ' + tempFile);
 	}
 
-	/** 回车：保存成正式文件 */
+	/** 回车：保存成正式文件（v260：录制模式先合音轨，渲染模式不碰） */
 	public static function commit():Void
 	{
 		if (tempFile.length > 0 && FileSystem.exists(tempFile))
@@ -450,8 +452,22 @@ class LiveRecorder
 			try
 			{
 				if (FileSystem.exists(outFile)) FileSystem.deleteFile(outFile);
-				FileSystem.rename(tempFile, outFile);
-				trace('[record] saved -> ' + outFile);
+
+				var muxed:String = null;
+				if (ClientPrefs.data.recordAudio && songRef.length > 0)
+					muxed = muxAudio(tempFile, outFile);
+
+				if (muxed != null && FileSystem.exists(muxed))
+				{
+					try FileSystem.deleteFile(tempFile) catch (e:Dynamic) {};
+					if (muxed != outFile) FileSystem.rename(muxed, outFile);
+					trace('[record] saved +audio -> ' + outFile);
+				}
+				else
+				{
+					FileSystem.rename(tempFile, outFile);
+					trace('[record] saved (no audio) -> ' + outFile);
+				}
 			}
 			catch (e:Dynamic)
 			{
@@ -460,6 +476,81 @@ class LiveRecorder
 			}
 		}
 		cleanupTemp();
+	}
+
+	/* ================= v260：录制模式合音轨 =================
+	 * 录制模式是实时 1:1 的（不接管时间轴、按真实时间补帧），所以视频时间轴
+	 * 就等于歌曲时间轴，这里直接把这首歌的 Inst/Voices 合成上去，天然对齐，
+	 * 不需要采集系统声音。渲染模式（RenderRecorder）时间轴是变速的，永远不加。
+	 * 视频流用 -c:v copy 直通，不重编码，几分钟的录像两三秒合完。
+	 */
+
+	/** 找到这首歌某个音频文件的真实路径：先找 mods，再找 assets */
+	static function findSongAudio(song:String, key:String):Null<String>
+	{
+		var s:String = Paths.formatToSongPath(song);
+		#if MODS_ALLOWED
+		var m:String = Paths.modsSounds('songs', s + '/' + key);
+		if (FileSystem.exists(m)) return m;
+		#end
+		var a:String = 'assets/songs/' + s + '/' + key + '.' + Paths.SOUND_EXT;
+		if (FileSystem.exists(a)) return a;
+		return null;
+	}
+
+	/** 合成成功返回新的临时文件路径，失败/没音频返回 null（调用方保留无声原片） */
+	static function muxAudio(video:String, out:String):Null<String>
+	{
+		var inst:String = findSongAudio(songRef, 'Inst');
+		if (inst == null) return null;   // 连 Inst 都没有的歌，保持无声
+
+		var audioIns:Array<String> = [inst];
+		// 人声可能是 Voices / Voices-Player / Voices-Opponent，有几个收几个
+		for (k in ['Voices', 'Voices-Player', 'Voices-Opponent'])
+		{
+			var p:String = findSongAudio(songRef, k);
+			if (p != null) audioIns.push(p);
+		}
+
+		var tmp:String = out + '.mux.mp4';
+		try { if (FileSystem.exists(tmp)) FileSystem.deleteFile(tmp); } catch (e:Dynamic) {};
+
+		var args:Array<String> = ['-hide_banner', '-loglevel', 'error', '-y', '-i', video];
+		for (p in audioIns) args.push('-i', p);
+
+		if (audioIns.length == 1)
+		{
+			// 只有 Inst：不做混音，直接映射
+			args.push('-map', '0:v', '-map', '1:a');
+		}
+		else
+		{
+			var ins:String = '';
+			for (i in 1...(audioIns.length + 1)) ins += '[' + i + ':a]';
+			args.push('-filter_complex', ins + 'amix=inputs=' + audioIns.length + ':duration=longest[a]',
+				'-map', '0:v', '-map', '[a]');
+		}
+		args.push('-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', tmp);
+
+		try
+		{
+			var proc:Process = new Process('ffmpeg', args);
+			var code:Int = proc.exitCode(true);
+			proc.close();
+			if (code != 0 || !FileSystem.exists(tmp))
+			{
+				try FileSystem.deleteFile(tmp) catch (e:Dynamic) {};
+				trace('[record] audio mux failed code=' + code);
+				return null;
+			}
+			return tmp;
+		}
+		catch (e:Dynamic)
+		{
+			lastError = '音频合成失败：' + Std.string(e);
+			trace('[record] ' + lastError);
+			return null;
+		}
 	}
 
 	/** ESC：丢弃 */

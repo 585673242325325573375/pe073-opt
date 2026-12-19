@@ -20,6 +20,9 @@ class RecordSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_record_mode'), Lang.t('opt_record_mode_desc'), 'recordMode', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_record_audio'), Lang.t('opt_record_audio_desc'), 'recordAudio', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_record_bitrate'), Lang.t('opt_record_bitrate_desc'), 'renderBitrate', 'float');
 		option.minValue = 1.0;
 		option.maxValue = 100.0;

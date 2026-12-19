@@ -88,7 +88,7 @@ class MainMenuState extends MusicBeatState
 		}
 
 		// v234：主界面左上角（左下三行）加一行自己引擎的名字与版本，原来的 Psych 行保持不动。
-		var singVer:FlxText = new FlxText(12, FlxG.height - 64, 0, "Singularity Engine v0.0.0", 12);
+		var singVer:FlxText = new FlxText(12, FlxG.height - 64, 0, "Singularity Engine v0.0.1", 12);
 		singVer.scrollFactor.set();
 		singVer.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(singVer);
