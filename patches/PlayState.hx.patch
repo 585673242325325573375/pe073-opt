@@ -1,5 +1,5 @@
 diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
-index 9c5903c..97d0738 100644
+index 9c5903c..373e6b5 100644
 --- a/source/states/PlayState.hx
 +++ b/source/states/PlayState.hx
 @@ -1,11 +1,20 @@
@@ -2521,7 +2521,7 @@ index 9c5903c..97d0738 100644
 +			// 这条路径的 Note 本来就 ignoreNote（不判、不 miss），判定全靠 packs 表，合并不影响成绩。
 +			var spMergeSus:Bool = ClientPrefs.data.superPerf && ClientPrefs.data.spBetterSwallow && !PlayState.isPixelStage;
 +			if (spMergeSus) {
-+				var spSpeed:Float = (createdFrom != null && createdFrom.songSpeed != null) ? createdFrom.songSpeed : 1;
++				var spSpeed:Float = (songSpeed > 0) ? songSpeed : 1;
 +
 +				// 中段：一张 hold 贴图沿 Y 拉到整条长条（对应 TE 的 quad(piece, x, y, 1, len / tileH)）
 +				var midNote:Note = new Note(daStrumTime, daNoteData, swagNote, true);

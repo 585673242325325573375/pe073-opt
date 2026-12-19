@@ -1,4 +1,4 @@
-# v260 build trigger — 212 base + record audio (Inst/Voices mux, recordAudio switch)
+# v260 build trigger retry1 — record audio (fix Array.push arity + createdFrom)
 
 name: build-windows-patched
 
