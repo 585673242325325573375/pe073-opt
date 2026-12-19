@@ -41,6 +41,7 @@ jobs:
           git apply --whitespace=nowarn ..\patches\Controls.hx.patch
           git apply --whitespace=nowarn ..\patches\MusicBeatState.hx.patch
           git apply --whitespace=nowarn ..\patches\MusicBeatSubstate.hx.patch
+          git apply --whitespace=nowarn ..\patches\Project.xml.patch
           xcopy /E /I /Y ..\add source
           if not exist assets\shared\images mkdir assets\shared\images
           copy /Y ..\fonts\vcr.ttf assets\fonts\vcr.ttf
