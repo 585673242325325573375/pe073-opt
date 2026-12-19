@@ -53,6 +53,8 @@ class Note extends FlxSprite
 	public var ignoreNote:Bool = false;
 	/** v238：长条段自己那一格的时长（毫秒）。超级性能模式下要按这个把「过线到收回」摊开，而不是到点整段消失。 */
 	public var spStepMs:Float = 0;
+	/** v259：这条长条段合并了几格（1 = 没合并）。超级性能 + 更好的箭头吞噬时，整条长条只留「一段拉满 + 一段收尾」。 */
+	public var spMergedSus:Int = 1;
 	public var hitByOpponent:Bool = false;
 	public var noteWasHit:Bool = false;
 	public var prevNote:Note;
@@ -507,7 +509,11 @@ class Note extends FlxSprite
 				{
 					y -= PlayState.daPixelZoom * 9.5;
 				}
-				y -= (frameHeight * scale.y) - (Note.swagWidth / 2);
+				// v259：合并长条按「单格高度」定位。scale.y 已经拉满整条，
+				// 直接拿它做 y 修正会让整条往上窜出去，所以先除回单格。
+				var spSegScaleY:Float = scale.y;
+				if (spMergedSus > 1) spSegScaleY = scale.y / spMergedSus;
+				y -= (frameHeight * spSegScaleY) - (Note.swagWidth / 2);
 			}
 		}
 	}

@@ -65,6 +65,7 @@ import states.TitleState;
 	// ===== 渲染模式（v176 起可用：见 add/backend/RenderRecorder.hx）=====
 	public var ffmpegMode:Bool = false;        // 渲染模式总开关（当前不产生任何效果）
 	public var recordMode:Bool = false;        // v208：录制模式总开关（实时录制，打完问是否保存）
+	public var recordAudio:Bool = true;        // v260：录制模式把 Inst/Voices 合成进视频（渲染模式永远不加）
 	public var targetFPS:Float = 60.0;         // 渲染的帧率：输出视频的帧率，与游戏最大帧率无关
 	public var unlockFPS:Bool = false;         // 渲染时解除帧率上限（帧率越高渲染越快）
 	public var renderBitrate:Float = 5.0;      // 视频码率（Mbps）
