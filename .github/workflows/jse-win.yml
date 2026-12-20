@@ -2,7 +2,6 @@ name: JSE-Windows-Build
 
 on:
   push:
-    branches: [ winci ]
   workflow_dispatch:
 
 permissions:
