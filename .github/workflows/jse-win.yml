@@ -97,3 +97,5 @@ jobs:
           foreach ($n in @('install.log','build.log','marker.txt')) { if (Test-Path $n) { $files += $n } }
           Write-Host "uploading: $($files -join ', ')"
           gh release create "log-${{ github.run_number }}-${{ github.run_id }}" $files -t "log ${{ github.run_number }}-${{ github.run_id }}" -n "status: ${{ job.status }}"
+
+# trigger 2
