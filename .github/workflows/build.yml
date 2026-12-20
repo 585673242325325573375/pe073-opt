@@ -41,8 +41,20 @@ jobs:
         run: haxelib list
 
       - name: Compile Windows
-        shell: cmd
-        run: haxelib run lime build Project.xml windows -D HXCPP_GC_BIG_BLOCKS
+        shell: pwsh
+        run: |
+          haxelib run lime build Project.xml windows -D HXCPP_GC_BIG_BLOCKS *> build.log
+          $code = $LASTEXITCODE
+          Get-Content build.log -Tail 120
+          exit $code
+
+      - name: Publish build log on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "log-${{ github.run_number }}" build.log --title "build log ${{ github.run_number }}" --notes "失败构建日志" || gh release upload "log-${{ github.run_number }}" build.log --clobber
 
       - name: Upload artifact
         if: always()
