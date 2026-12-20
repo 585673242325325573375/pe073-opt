@@ -43,6 +43,12 @@ class StartupState extends MusicBeatState
 
 			if (playOnLoad)
 				vidSprite.videoSprite.play();
+
+			// 加壳版：hxvlc 解码失败时 finishCallback 不会触发，10 秒后强制进标题页
+			var vidGuard = new FlxTimer();
+			vidGuard.start(10, function(_) {
+				if (FlxG.state == this) FlxG.switchState(TitleState.new);
+			});
 			return vidSprite;
 		}
 		else {
@@ -123,7 +129,7 @@ class StartupState extends MusicBeatState
 			startVideo('broCopiedDenpa', 'splash');
 		#else
 		final debugShit = false;
-		final theIntro:Int = FlxG.random.int(0, maxIntros);
+		final theIntro:Int = FlxG.random.int(0, 7); // 加壳版：原为 0..maxIntros，圣诞月会命中不存在的 case 而卡死
 		if (debugShit)
 			startVideo('bambiStartup', 'splash'); // shit was crashing & I don't feel like making debug builds :P
 		else
@@ -175,6 +181,13 @@ class StartupState extends MusicBeatState
 					else 
 						doIntro();
 					
+				default:
+					// 加壳版：任何未覆盖的分支都走安全动画，避免停在 logo 不动
+					FlxG.sound.play(Paths.sound('startup', 'splash'));
+					logo.scale.set(0.1, 0.1);
+					logo.updateHitbox();
+					logo.screenCenter();
+					FlxTween.tween(logo, {alpha: 1, "scale.x": 1, "scale.y": 1}, 0.95, {ease: FlxEase.expoOut, onComplete: _ -> onIntroDone()});
 				case 7:
 					if (canAutism)
 					{
