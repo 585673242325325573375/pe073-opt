@@ -11,6 +11,14 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
+      - name: Probe start
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          "probe step reached" | Out-File diag.txt
+          gh release create "diag-${{ github.run_number }}" diag.txt -t "diag ${{ github.run_number }}" -n "probe"
+
       - name: Checkout JSE source
         uses: actions/checkout@v4
         with:
