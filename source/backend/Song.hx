@@ -33,19 +33,19 @@ typedef SwagSong =
 	
 	@:optional var disableNoteRGB:Bool;
 
-	var songCredit:String;
-	var songCreditBarPath:String;
-	var songCreditIcon:String;
-	var event7:String;
-	var event7Value:String;
+	@:optional var songCredit:String;
+	@:optional var songCreditBarPath:String;
+	@:optional var songCreditIcon:String;
+	@:optional var event7:String;
+	@:optional var event7Value:String;
 
-	var windowName:String;
-	var specialAudioName:String;
-	var specialEventsName:String;
+	@:optional var windowName:String;
+	@:optional var specialAudioName:String;
+	@:optional var specialEventsName:String;
 
-	var arrowSkin:String;
-	var splashSkin:String;
-	var validScore:Bool;
+	@:optional var arrowSkin:String;
+	@:optional var splashSkin:String;
+	@:optional var validScore:Bool;
 }
 
 class Song

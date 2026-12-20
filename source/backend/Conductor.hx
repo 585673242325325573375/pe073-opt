@@ -1,6 +1,7 @@
 package backend;
 
 import backend.Song.SwagSong;
+import objects.Note;
 
 typedef BPMChangeEvent =
 {
@@ -48,17 +49,14 @@ class Conductor
 		Conductor.timeScale = Conductor.safeZoneOffset / 180;
 	}
 
-	public static function judgeNote(note:Note, diff:Float=0, ?botplay:Bool = false, ?missedNote:Bool = false):Rating // die
+	public static function judgeNote(arr:Array<Rating>, diff:Float=0, ?botplay:Bool = false, ?missedNote:Bool = false):Rating // die
 	{
-		if (botplay || missedNote) return PlayState.instance.ratingsData[0];
-		var data:Array<Rating> = PlayState.instance.ratingsData; //shortening cuz fuck u
+		var data:Array<Rating> = arr;
+		if (botplay || missedNote) return data[0];
 		for(i in 0...data.length-1) //skips last window (Shit)
-		{
 			if (diff <= data[i].hitWindow)
-			{
 				return data[i];
-			}
-		}
+
 		return data[data.length - 1];
 	}
 

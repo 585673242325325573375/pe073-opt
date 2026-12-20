@@ -61,7 +61,6 @@ class MallEvil extends BaseStage
 				{
 					startCountdown();
 					FlxG.camera.follow(PlayState.instance.camFollowPos);
-					FlxG.camera.focusOn(camFollow);
 				}
 			});
 		});

@@ -1,6 +1,6 @@
 package states.stages;
 
-import stages.objects.*;
+import states.stages.objects.*;
 import substates.GameOverSubstate;
 import cutscenes.DialogueBox;
 

@@ -1,0 +1,4 @@
+export/
+export_classes.info
+.haxelib/
+*.log
