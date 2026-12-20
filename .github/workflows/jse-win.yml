@@ -62,6 +62,7 @@ jobs:
           }
           Write-Host "flixel-ui patched"
 
+      # no-preload build
       - name: Compile
         shell: pwsh
         run: |
