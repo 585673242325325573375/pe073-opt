@@ -15,6 +15,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: jse-shell
+          fetch-depth: 1
 
       - uses: krdlab/setup-haxe@master
         with:
@@ -83,12 +84,15 @@ jobs:
         run: |
           gh release create "win-${{ github.run_number }}" JSE147-win.zip -t "JSE147 Windows ${{ github.run_number }}" -n "source: jse-shell @ ${{ github.sha }}"
 
-      - name: Failure log
-        if: failure()
+      - name: Always collect logs
+        if: always()
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $logs = @('install.log','build.log') | Where-Object { Test-Path $_ }
-          if ($logs.Count -gt 0) { gh release create "log-${{ github.run_number }}" @logs -t "log ${{ github.run_number }}" -n "failure" }
-          else { gh release create "log-${{ github.run_number }}" -t "log ${{ github.run_number }}" -n "no logs captured" }
+          New-Item -ItemType File -Force -Name marker.txt | Out-Null
+          Set-Content marker.txt "job status: ${{ job.status }}"
+          $files = @()
+          foreach ($n in @('install.log','build.log','marker.txt')) { if (Test-Path $n) { $files += $n } }
+          Write-Host "uploading: $($files -join ', ')"
+          gh release create "log-${{ github.run_number }}" $files -t "log ${{ github.run_number }}" -n "status: ${{ job.status }}"
