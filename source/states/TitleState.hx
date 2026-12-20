@@ -250,7 +250,7 @@ class TitleState extends MusicBeatState
 		#else
 		FlxG.log.warn('Platform not supported!');
 		new FlxTimer().start(0.1, function(tmr:FlxTimer) {
-			insertWhateveryouWantHere?.bind(); // idk in case your source modding or whatever the fuck
+			// 1.47 占位：insertWhateveryouWantHere?.bind() —— 无实际对象，保留空实现
 		});
 		#end
 		return null;
