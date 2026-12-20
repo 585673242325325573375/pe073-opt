@@ -1,0 +1,47 @@
+﻿file,dst,pkg,imports,unresolved,status
+Achievements.hx,backend/Achievements.hx,backend,1,0,已落地
+CustomFadeTransition.hx,backend/CustomFadeTransition.hx,backend,0,0,已落地
+NoteTypesConfig.hx,backend/NoteTypesConfig.hx,backend,1,0,已落地
+PsychCamera.hx,backend/PsychCamera.hx,backend,0,0,已落地
+Section.hx,backend/Section.hx,backend,0,0,已落地
+AchievementPopup.hx,objects/AchievementPopup.hx,objects,1,0,已落地
+Alphabet.hx,objects/Alphabet.hx,objects,0,0,已落地
+AttachedSprite.hx,objects/AttachedSprite.hx,objects,0,0,已落地
+BGSprite.hx,objects/BGSprite.hx,objects,0,0,已落地
+BackgroundDancer.hx,states/stages/objects/BackgroundDancer.hx,states.stages.objects,0,0,已落地
+BackgroundGirls.hx,states/stages/objects/BackgroundGirls.hx,states.stages.objects,0,0,已落地
+BackgroundTank.hx,states/stages/objects/BackgroundTank.hx,states.stages.objects,0,0,已落地
+CheckboxThingie.hx,objects/CheckboxThingie.hx,objects,0,0,已落地
+ColorSwap.hx,shaders/ColorSwap.hx,shaders,0,0,已落地
+DadBattleFog.hx,states/stages/objects/DadBattleFog.hx,states.stages.objects,0,0,已落地
+FlxInputText.hx,flixel/addons/ui/FlxInputText.hx,flixel.addons.ui,0,0,已落地
+FlxSlider.hx,flixel/addons/ui/FlxSlider.hx,flixel.addons.ui,0,0,已落地
+FlxUIDropDownMenu.hx,flixel/addons/ui/FlxUIDropDownMenu.hx,flixel.addons.ui,0,0,已落地
+FlxUIInputText.hx,flixel/addons/ui/FlxUIInputText.hx,flixel.addons.ui,0,0,已落地
+Limo.hx,states/stages/Limo.hx,states.stages,1,0,已落地
+Mall.hx,states/stages/Mall.hx,states.stages,1,0,已落地
+MallCrowd.hx,states/stages/objects/MallCrowd.hx,states.stages.objects,0,0,已落地
+MallEvil.hx,states/stages/MallEvil.hx,states.stages,1,0,已落地
+Philly.hx,states/stages/Philly.hx,states.stages,2,0,已落地
+PhillyGlowGradient.hx,states/stages/objects/PhillyGlowGradient.hx,states.stages.objects,0,0,已落地
+PhillyGlowParticle.hx,states/stages/objects/PhillyGlowParticle.hx,states.stages.objects,0,0,已落地
+PhillyTrain.hx,states/stages/objects/PhillyTrain.hx,states.stages.objects,0,0,已落地
+RGBPalette.hx,shaders/RGBPalette.hx,shaders,1,0,已落地
+SchoolEvil.hx,states/stages/SchoolEvil.hx,states.stages,3,0,已落地
+Spooky.hx,states/stages/Spooky.hx,states.stages,0,0,已落地
+StageWeek1.hx,states/stages/StageWeek1.hx,states.stages,2,0,已落地
+TankmenBG.hx,states/stages/objects/TankmenBG.hx,states.stages.objects,0,0,已落地
+Template.hx,states/stages/Template.hx,states.stages,1,0,已落地
+TypedAlphabet.hx,objects/TypedAlphabet.hx,objects,0,0,已落地
+WiggleEffect.hx,shaders/WiggleEffect.hx,shaders,0,0,已落地
+LoadingState.hx,states/LoadingState.hx,states,0,0,已落地
+DialogueBox.hx,cutscenes/DialogueBox.hx,cutscenes,0,0,已落地（PlayerSettings→controls 1 处适配）
+Prompt.hx,substates/Prompt.hx,substates,0,1,已落地
+ResetScoreSubState.hx,substates/ResetScoreSubState.hx,substates,0,0,已落地
+DialogueCharacterEditorState.hx,states/editors/DialogueCharacterEditorState.hx,states.editors,2,0,已回退（依赖 1.47 的 EditingMusic/FreeplayState 体系，移入第 4 批）
+DialogueEditorState.hx,states/editors/DialogueEditorState.hx,states.editors,2,0,已回退（依赖 1.47 的 EditingMusic/FreeplayState 体系，移入第 4 批）
+MenuCharacterEditorState.hx,states/editors/MenuCharacterEditorState.hx,states.editors,1,0,已回退（依赖 1.47 的 EditingMusic/FreeplayState 体系，移入第 4 批）
+NoteSplashDebugState.hx,states/editors/NoteSplashDebugState.hx,states.editors,3,0,已落地
+WeekEditorState.hx,states/editors/WeekEditorState.hx,states.editors,1,0,已回退（依赖 1.47 的 EditingMusic/FreeplayState 体系，移入第 4 批）
+LatencyState.hx,unused/LatencyState.hx,unused,0,0,已落地
+FlxUIDropDownMenuCustom.hx,FlxUIDropDownMenuCustom.hx,,0,0,已落地（新增前置组件，顶层 package）
