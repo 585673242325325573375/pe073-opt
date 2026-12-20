@@ -30,8 +30,6 @@ import flixel.system.ui.FlxFocusLostScreen;
 #if FLX_RECORD
 import flixel.math.FlxRandom;
 import flixel.system.replay.FlxReplay;
-import model.objects.flixel.model.objects.flixel.Flixel;
-import objects.Note;
 #end
 
 /**

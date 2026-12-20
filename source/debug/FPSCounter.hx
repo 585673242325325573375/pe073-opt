@@ -1,10 +1,5 @@
 package debug;
 
-import flixel.FlxG;
-import backend.ClientPrefs;
-import states.PlayState;
-import flixel.util.FlxColor;
-
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 import flixel.util.FlxStringUtil;
@@ -36,7 +31,7 @@ class FPSCounter extends TextField
 		currentFPS = 0;
 		selectable = false;
 		mouseEnabled = false;
-		defaultTextFormat = new TextFormat("VCR OSD Mono", 12, color);
+		defaultTextFormat = new TextFormat("_sans", 14, color); // 与 Psych 0.7.3 一致
 		autoSize = LEFT;
 		multiline = true;
 		text = "FPS: ";

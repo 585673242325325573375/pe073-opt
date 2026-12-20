@@ -3,12 +3,12 @@
   {
    "name": "lime",
    "type": "haxelib",
-   "version": "8.0.2"
+   "version": "8.1.3"
   },
   {
    "name": "openfl",
    "type": "haxelib",
-   "version": "9.2.2"
+   "version": "9.3.3"
   },
   {
    "name": "flixel",
@@ -34,16 +34,18 @@
   },
   {
    "name": "hxcpp",
-   "type": "haxelib",
-   "version": null
+   "type": "git",
+   "dir": null,
+   "ref": "master",
+   "url": "https://github.com/HaxeFoundation/hxcpp"
   },
   {
-   "name": "hxCodec",
+   "name": "hxvlc",
    "type": "haxelib",
-   "version": null
+   "version": "1.9.2"
   },
   {
-   "name": "SScript",
+   "name": "hscript",
    "type": "haxelib",
    "version": null
   },
@@ -53,9 +55,11 @@
    "version": null
   },
   {
-   "name": "tjson",
-   "type": "haxelib",
-   "version": null
+   "name": "flxanimate",
+   "type": "git",
+   "dir": null,
+   "ref": "768740a56b26aa0c072720e0d1236b94afe68e3e",
+   "url": "https://github.com/Dot-Stuff/flxanimate"
   },
   {
    "name": "hxdiscord_rpc",
@@ -63,13 +67,6 @@
    "dir": null,
    "ref": "main",
    "url": "https://github.com/MAJigsaw77/hxdiscord_rpc"
-  },
-  {
-   "name": "flxanimate",
-   "type": "git",
-   "dir": null,
-   "ref": "dev",
-   "url": "https://github.com/ShadowMario/flxanimate"
   },
   {
    "name": "linc_luajit",
@@ -100,7 +97,7 @@
    "url": "https://github.com/moxie-coder/away3d"
   },
   {
-   "name": "hscript",
+   "name": "tjson",
    "type": "haxelib",
    "version": null
   }

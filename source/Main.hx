@@ -4,10 +4,6 @@ import flixel.FlxGame;
 import openfl.Lib;
 import openfl.display.Sprite;
 import debug.FPSCounter;
-import states.InitState;
-import backend.ClientPrefs;
-import backend.CoolUtil;
-import WindowColorMode;
 import lime.app.Application;
 import backend.SSPlugin as ScreenShotPlugin;
 

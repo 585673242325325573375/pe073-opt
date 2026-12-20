@@ -1,7 +1,5 @@
 package shaders;
 
-
-import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.system.FlxAssets.FlxShader;
 import openfl.display.BitmapData;
 import openfl.display.ShaderParameter;
@@ -15,7 +13,7 @@ typedef Light =
 	var radius:Float;
 }
 
-class RainShader extends FlxGraphicsShader
+class RainShader extends FlxShader
 {
 	@:glVertexHeader('
 		  // normalized screen coord

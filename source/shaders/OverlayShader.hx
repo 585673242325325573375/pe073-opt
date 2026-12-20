@@ -1,10 +1,8 @@
 package shaders;
 
-
-import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.system.FlxAssets.FlxShader;
 
-class OverlayShader extends FlxGraphicsShader
+class OverlayShader extends FlxShader
 {
 	@:glFragmentSource('
 		#pragma header

@@ -1,5 +1,7 @@
 package backend;
 
+import tjson.TJSON;
+
 import haxe.Json;
 
 typedef ModsList = {

@@ -33,7 +33,6 @@ import lime.graphics.RenderContext;
 import lime.graphics.WebGLRenderContext;
 import lime.math.Rectangle as LimeRectangle;
 import lime.math.Vector2;
-import objects.Note;
 #end
 
 /**

@@ -20,13 +20,10 @@ import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
 import flixel.input.keyboard.FlxKey;
 import flixel.graphics.FlxGraphic;
-import backend.Controls;
+import Controls;
 
 import flixel.ui.FlxButton;
 import flixel.addons.ui.FlxUIInputText; //These are both for the search bars
-import objects.AttachedText;
-import objects.Character;
-import objects.CheckboxThingie;
 
 using StringTools;
 

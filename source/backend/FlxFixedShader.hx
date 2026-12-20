@@ -1,7 +1,5 @@
 package backend;
 
-
-import flixel.graphics.tile.FlxGraphicsShader;
 import openfl.display3D.Program3D;
 import flixel.system.FlxAssets.FlxShader;
 
@@ -13,7 +11,7 @@ using StringTools;
 @:access(openfl.display3D.Program3D)
 @:access(openfl.display.ShaderInput)
 @:access(openfl.display.ShaderParameter)
-class FlxFixedShader extends FlxGraphicsShader {
+class FlxFixedShader extends FlxShader {
     public var custom:Bool = false;
     public override function new() {
         super();

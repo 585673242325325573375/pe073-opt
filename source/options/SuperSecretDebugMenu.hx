@@ -21,11 +21,7 @@ import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
 import flixel.input.keyboard.FlxKey;
 import flixel.graphics.FlxGraphic;
-import backend.Controls;
-import states.MainMenuState;
-import states.OutdatedState;
-import states.TitleState;
-import substates.Prompt;
+import Controls;
 
 using StringTools;
 

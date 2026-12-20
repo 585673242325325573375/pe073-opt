@@ -5,7 +5,7 @@ import openfl.events.Event;
 import openfl.geom.Matrix;
 import flash.display.BitmapData;
 import openfl.Lib;
-import backend.Achievements;
+import Achievements;
 
 class AchievementPopup extends openfl.display.Sprite {
 	public var onFinish:Void->Void = null;
@@ -21,7 +21,7 @@ class AchievementPopup extends openfl.display.Sprite {
 
 		// achievement icon
 		var graphic = null;
-		var hasAntialias:Bool = ClientPrefs.data.globalAntialiasing;
+		var hasAntialias:Bool = ClientPrefs.globalAntialiasing;
 		var image:String = 'achievements/$achieve';
 		
 		var achievement:Achievement = null;

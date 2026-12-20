@@ -1,9 +1,8 @@
 package;
 
 import flixel.util.FlxSort;
-import backend.Conductor;
-import objects.Note.PreloadedChartNote;
-import objects.Note;
+import Conductor;
+import Note.PreloadedChartNote;
 
 class NoteGroup extends FlxTypedGroup<Note> {
 	var pool:Array<Note> = [];

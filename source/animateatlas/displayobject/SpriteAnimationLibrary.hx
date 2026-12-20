@@ -13,8 +13,6 @@ import animateatlas.JSONData.SpriteData;
 import animateatlas.HelperEnums.LoopMode;
 import animateatlas.HelperEnums.SymbolType;
 import openfl.errors.ArgumentError;
-import animateatlas.AtlasFrameMaker;
-import animateatlas.tilecontainer.TileAnimationLibrary;
 
 /**
  * Performance will be REALLY BAD.

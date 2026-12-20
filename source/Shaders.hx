@@ -1,7 +1,5 @@
 package;
 
-
-import flixel.graphics.tile.FlxGraphicsShader;
 // STOLEN FROM HAXEFLIXEL DEMO LOL
 import flixel.system.FlxAssets.FlxShader;
 import flixel.addons.display.FlxRuntimeShader;
@@ -11,9 +9,8 @@ import openfl.display.ShaderInput;
 import flixel.FlxG;
 import openfl.Lib;
 
-import shaders.WiggleEffect.WiggleEffectType;
-import shaders.WiggleEffect.WiggleShader;
-import shaders.WiggleEffect;
+import WiggleEffect.WiggleEffectType;
+import WiggleEffect.WiggleShader;
 
 using StringTools;
 
@@ -35,7 +32,7 @@ class BuildingEffect {
   }
 }
 
-class BuildingShader extends FlxGraphicsShader
+class BuildingShader extends FlxShader
 {
   @:glFragmentSource('
     #pragma header
@@ -56,7 +53,7 @@ class BuildingShader extends FlxGraphicsShader
   }
 }
 
-class ChromaticAberrationShader extends FlxGraphicsShader
+class ChromaticAberrationShader extends FlxShader
 {
 	@:glFragmentSource('
 		#pragma header
@@ -117,7 +114,7 @@ class ScanlineEffect extends Effect
 }
 
 
-class Scanline extends FlxGraphicsShader
+class Scanline extends FlxShader
 {
 	@:glFragmentSource('
 		#pragma header
@@ -153,7 +150,7 @@ class TiltshiftEffect extends Effect{
 	
 }
 
-class Tiltshift extends FlxGraphicsShader
+class Tiltshift extends FlxShader
 {
 	@:glFragmentSource('
 		#pragma header
@@ -249,7 +246,7 @@ class GreyscaleEffect extends Effect{
 	
 	
 }
-class GreyscaleShader extends FlxGraphicsShader{
+class GreyscaleShader extends FlxShader{
 	@:glFragmentSource('
 	#pragma header
 	void main() {
@@ -296,7 +293,7 @@ class GrainEffect extends Effect {
 }
 
 
-class Grain extends FlxGraphicsShader
+class Grain extends FlxShader
 {
 	@:glFragmentSource('
 		#pragma header
@@ -498,7 +495,7 @@ class VCRDistortionEffect extends Effect
   }
 }
 
-class VCRDistortionShader extends FlxGraphicsShader // https://www.shadertoy.com/view/ldjGzV and https://www.shadertoy.com/view/Ms23DR and https://www.shadertoy.com/view/MsXGD4 and https://www.shadertoy.com/view/Xtccz4
+class VCRDistortionShader extends FlxShader // https://www.shadertoy.com/view/ldjGzV and https://www.shadertoy.com/view/Ms23DR and https://www.shadertoy.com/view/MsXGD4 and https://www.shadertoy.com/view/Xtccz4
 {
 
   @:glFragmentSource('
@@ -628,7 +625,7 @@ class VCRDistortionShader extends FlxGraphicsShader // https://www.shadertoy.com
 }
 
 
-/*class VHSFilterAccurate extends FlxGraphicsShader {
+/*class VHSFilterAccurate extends FlxShader {
 	@:glFragmentSource('// Automatically converted with https://github.com/TheLeerName/ShadertoyToFlixel
 	// https://www.shadertoy.com/view/NdccR2
 
@@ -735,7 +732,7 @@ class ThreeDEffect extends Effect{
 //coding is like hitting on women, you never start with the number
 //               -naether
 
-class ThreeDShader extends FlxGraphicsShader{
+class ThreeDShader extends FlxShader{
 	@:glFragmentSource('
 	#pragma header
 	uniform float xrot = 0.0;
@@ -831,7 +828,7 @@ class FuckingTriangleEffect extends Effect{
 }
 
 
-class FuckingTriangle extends FlxGraphicsShader{
+class FuckingTriangle extends FlxShader{
 	
 	@:glFragmentSource('
 	
@@ -989,7 +986,7 @@ class BloomEffect extends Effect{
 }
 
 
-class BloomShader extends FlxGraphicsShader{
+class BloomShader extends FlxShader{
 	
 	
 	@:glFragmentSource('
@@ -1292,7 +1289,7 @@ class InvertColorsEffect extends Effect
 
 }
 
-class GlitchShader extends FlxGraphicsShader
+class GlitchShader extends FlxShader
 {
     @:glFragmentSource('
     #pragma header
@@ -1341,7 +1338,7 @@ class GlitchShader extends FlxGraphicsShader
     }
 }
 
-class InvertShader extends FlxGraphicsShader
+class InvertShader extends FlxShader
 {
     @:glFragmentSource('
     #pragma header
@@ -1367,7 +1364,7 @@ class InvertShader extends FlxGraphicsShader
 
 
 
-class DistortBGShader extends FlxGraphicsShader
+class DistortBGShader extends FlxShader
 {
     @:glFragmentSource('
     #pragma header
@@ -1522,7 +1519,7 @@ class BlockedGlitchEffect
     }
 }
 
-class BlockedGlitchShader extends FlxGraphicsShader
+class BlockedGlitchShader extends FlxShader
 {
     // https://www.shadertoy.com/view/MlVSD3
     @:glFragmentSource('

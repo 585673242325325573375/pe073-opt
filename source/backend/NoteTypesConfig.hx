@@ -1,6 +1,6 @@
 package backend;
 
-import objects.Note;
+import Note;
 
 using StringTools;
 

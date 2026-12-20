@@ -1,8 +1,8 @@
 package options;
 
 import flash.text.TextField;
-import objects.Note;
-import objects.StrumNote;
+import Note;
+import StrumNote;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.addons.display.FlxGridOverlay;
@@ -22,7 +22,7 @@ import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
 import flixel.input.keyboard.FlxKey;
 import flixel.graphics.FlxGraphic;
-import backend.Controls;
+import Controls;
 
 using StringTools;
 
@@ -53,8 +53,8 @@ class VisualsUISubState extends BaseOptionsMenu
 		if(noteSkins.length > 0)
 		{
 			noteSkins.insert(0, 'Default'); //Default skin always comes first
-			if(!noteSkins.contains(ClientPrefs.data.noteSkin))
-				ClientPrefs.data.noteSkin = noteSkins[0]; //Reset to default if saved noteskin couldnt be found
+			if(!noteSkins.contains(ClientPrefs.noteSkin))
+				ClientPrefs.noteSkin = noteSkins[0]; //Reset to default if saved noteskin couldnt be found
 
 			var option:Option = new Option('Note Skins:',
 				"Select your prefered Note skin.",

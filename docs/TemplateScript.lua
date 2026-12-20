@@ -1,47 +1,48 @@
 -- Lua stuff
-
+--[[
+The function properties still works if you change the function names
+ For example:
+	function onEvent(name, v1, v2)
+	--value 1 is the camera flash length, value 2 is the flash color
+		if name == 'flashCamera' then
+			cameraFlash('camGame', v2, v1)
+		end
+	end
+]]-- The functions still work, its just with different function names
 function onCreate()
-	-- triggered when the lua file is started, some variables weren't created yet
+	-- When the lua file is started/created, some variables weren't created yet
 end
 
 function onCreatePost()
-	-- end of "create"
+	-- End of "create", all variables have already been loaded, recommended.
 end
 
 function onDestroy()
-	-- triggered when the lua file is ended (Song fade out finished)
+	-- When the lua file is ended (Song fade out finished)
 end
 
 
 -- Gameplay/Song interactions
-function onSectionHit()
-	-- triggered after it goes to the next section
-end
-
 function onBeatHit()
-	-- triggered 4 times per section
+	-- Triggered 4 times per section
 end
 
 function onStepHit()
-	-- triggered 16 times per section
+	-- Triggered 16 times per section
 end
 
 function onUpdate(elapsed)
-	-- start of "update", some variables weren't updated yet
+	-- Start of "update", some variables weren't updated yet
 end
 
 function onUpdatePost(elapsed)
-	-- end of "update"
+	-- End of "update"
 end
 
 function onStartCountdown()
-	-- countdown started, duh
-	-- return Function_Stop if you want to stop the countdown from happening (Can be used to trigger dialogues and stuff! You can trigger the countdown with startCountdown())
+	-- Countdown started, duh
+	-- Return Function_Stop if you want to stop the countdown from happening (Can be used to trigger dialogues and stuff! You can trigger the countdown with startCountdown())
 	return Function_Continue;
-end
-
-function onCountdownStarted()
-	-- called AFTER countdown started, if you want to stop it from starting, refer to the previous function (onStartCountdown)
 end
 
 function onCountdownTick(counter)
@@ -52,17 +53,12 @@ function onCountdownTick(counter)
 	-- counter = 4 -> Nothing happens lol, tho it is triggered at the same time as onSongStart i think
 end
 
-function onSpawnNote(id, data, type, isSustainNote, strumTime)
-	--You can use id to get other properties from notes, for example:
-	--getPropertyFromGroup('notes', id, 'texture')
-end
-
 function onSongStart()
 	-- Inst and Vocals start playing, songPosition = 0
 end
 
 function onEndSong()
-	-- song ended/starting transition (Will be delayed if you're unlocking an achievement)
+	-- Song ended/starting transition (Will be delayed if you're unlocking an achievement)
 	-- return Function_Stop to stop the song from ending for playing a cutscene or something.
 	return Function_Continue;
 end
@@ -93,48 +89,25 @@ end
 
 -- Dialogue (When a dialogue is finished, it calls startCountdown again)
 function onNextDialogue(line)
-	-- triggered when the next dialogue line starts, dialogue line starts with 1
+	-- Triggered when the next dialogue line starts, dialogue line starts with 1
 end
 
 function onSkipDialogue(line)
-	-- triggered when you press Enter and skip a dialogue line that was still being typed, dialogue line starts with 1
-end
-
-
--- Key Press/Release
-function onKeyPress(key)
-	-- key can be: 0 - left, 1 - down, 2 - up, 3 - right
-end
-
-function onKeyRelease(key)
-	-- key can be: 0 - left, 1 - down, 2 - up, 3 - right
-end
-
-function onGhostTap(key)
-	-- key can be: 0 - left, 1 - down, 2 - up, 3 - right
+	-- Triggered when you press Enter and skip a dialogue line that was still being typed, dialogue line starts with 1
 end
 
 
 -- Note miss/hit
-function goodNoteHitPre(id, direction, noteType, isSustainNote)
-	-- Function called when you hit a note (***before*** note hit calculations)
+function goodNoteHit(id, direction, noteType, isSustainNote)
+	-- Function called when you hit a note (after note hit calculations)
 	-- id: The note member id, you can get whatever variable you want from this note, example: "getPropertyFromGroup('notes', id, 'strumTime')"
 	-- noteData: 0 = Left, 1 = Down, 2 = Up, 3 = Right
 	-- noteType: The note type string/tag
 	-- isSustainNote: If it's a hold note, can be either true or false
 end
+
 function opponentNoteHit(id, direction, noteType, isSustainNote)
 	-- Works the same as goodNoteHit, but for Opponent's notes being hit
-	-- Values work the same as goodNoteHitPre
-end
-
-function goodNoteHit(id, direction, noteType, isSustainNote)
-	-- Function called when you hit a note (***after*** note hit calculations)
-	-- Values work the same as goodNoteHitPre
-end
-function opponentNoteHit(id, direction, noteType, isSustainNote)
-	-- Works the same as goodNoteHitPost, but for Opponent's notes being hit
-	-- Values work the same as goodNoteHitPre
 end
 
 function noteMissPress(direction)
@@ -166,24 +139,19 @@ end
 
 
 -- Event notes hooks
-function onEvent(name, value1, value2, strumTime)
+function onEvent(name, value1, value2)
 	-- event note triggered
 	-- triggerEvent() does not call this function!!
 
-	-- print('Event triggered: ', name, value1, value2, strumTime);
-end
-
-function onEventPushed(name, value1, value2, strumTime)
-	-- Called for every event note, recommended to precache assets
+	-- print('Event triggered: ', name, value1, value2);
 end
 
 function eventEarlyTrigger(name)
 	--[[
 	Here's a port of the Kill Henchmen early trigger but on Lua instead of Haxe:
 
-	if name == 'Kill Henchmen' then
+	if name == 'Kill Henchmen'
 		return 280;
-	end
 
 	This makes the "Kill Henchmen" event be triggered 280 miliseconds earlier so that the kill sound is perfectly timed with the song
 	]]--
@@ -192,30 +160,7 @@ function eventEarlyTrigger(name)
 end
 
 
--- Custom Substates
-function onCustomSubstateCreate(name)
-	-- name is defined on "openCustomSubstate(name)"
-end
-
-function onCustomSubstateCreatePost(name)
-	-- name is defined on "openCustomSubstate(name)"
-end
-
-function onCustomSubstateUpdate(name, elapsed)
-	-- name is defined on "openCustomSubstate(name)"
-end
-
-function onCustomSubstateUpdatePost(name, elapsed)
-	-- name is defined on "openCustomSubstate(name)"
-end
-
-function onCustomSubstateDestroy(name)
-	-- name is defined on "openCustomSubstate(name)"
-	-- called when you use "closeCustomSubstate()"
-end
-
-
--- Tween/Timer/Sound hooks
+-- Tween/Timer hooks
 function onTweenCompleted(tag)
 	-- A tween you called has been completed, value "tag" is it's tag
 end
@@ -224,8 +169,4 @@ function onTimerCompleted(tag, loops, loopsLeft)
 	-- A loop from a timer you called has been completed, value "tag" is it's tag
 	-- loops = how many loops it will have done when it ends completely
 	-- loopsLeft = how many are remaining
-end
-
-function onSoundFinished(tag)
-	-- Only called if you use playSound() with a tag
 end

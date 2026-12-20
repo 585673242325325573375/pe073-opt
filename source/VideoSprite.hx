@@ -9,12 +9,6 @@ import flixel.math.FlxMath;
 import hxvlc.flixel.FlxVideoSprite;
 #end
 
-/**
- * 1.47 版视频精灵。
- * 移植说明：本工程视频主链路仍走 hxCodec（0.7.3 原链路），
- * 因此这里做双分支——装 hxvlc 时用 hxvlc 真实播放，
- * 未装 hxvlc 时退化为空壳，保证编译通过、不打断 hxCodec。
- */
 class VideoSprite extends FlxSpriteGroup {
 	#if VIDEOS_ALLOWED
 	public var finishCallback:Void->Void = null;
@@ -22,11 +16,7 @@ class VideoSprite extends FlxSpriteGroup {
 
 	final _timeToSkip:Float = 1;
 	public var holdingTime:Float = 0;
-	#if hxvlc
 	public var videoSprite:FlxVideoSprite;
-	#else
-	public var videoSprite:Dynamic; // hxvlc 未启用时的空壳
-	#end
 	public var skipSprite:FlxPieDial;
 	public var cover:FlxSprite;
 	public var canSkip(default, set):Bool = false;
@@ -52,7 +42,6 @@ class VideoSprite extends FlxSpriteGroup {
 			add(cover);
 		}
 
-		#if hxvlc
 		// initialize sprites
 		videoSprite = new FlxVideoSprite();
 		videoSprite.antialiasing = ClientPrefs.globalAntialiasing;
@@ -65,6 +54,14 @@ class VideoSprite extends FlxSpriteGroup {
 
 		videoSprite.bitmap.onFormatSetup.add(function()
 		{
+			/*
+			#if hxvlc
+			var wd:Int = videoSprite.bitmap.formatWidth;
+			var hg:Int = videoSprite.bitmap.formatHeight;
+			trace('Video Resolution: ${wd}x${hg}');
+			videoSprite.scale.set(FlxG.width / wd, FlxG.height / hg);
+			#end
+			*/
 			videoSprite.setGraphicSize(FlxG.width);
 			videoSprite.updateHitbox();
 			videoSprite.screenCenter();
@@ -72,10 +69,6 @@ class VideoSprite extends FlxSpriteGroup {
 
 		// start video and adjust resolution to screen size
 		videoSprite.load(videoName, shouldLoop ? ['input-repeat=65545'] : null);
-		#else
-		// hxvlc 未启用：不创建播放器，仅保留跳过 UI 逻辑
-		if(canSkip) this.canSkip = true;
-		#end
 	}
 
 	var alreadyDestroyed:Bool = false;
@@ -125,11 +118,7 @@ class VideoSprite extends FlxSpriteGroup {
 			{
 				if(onSkip != null) onSkip();
 				finishCallback = null;
-				#if hxvlc
 				videoSprite.bitmap.onEndReached.dispatch();
-				#else
-				destroy();
-				#end
 				trace('Skipped video');
 				return;
 			}
@@ -169,14 +158,8 @@ class VideoSprite extends FlxSpriteGroup {
 		skipSprite.alpha = FlxMath.remapToRange(skipSprite.amount, 0.025, 1, 0, 1);
 	}
 
-	#if hxvlc
 	public function play() videoSprite?.play();
 	public function resume() videoSprite?.resume();
 	public function pause() videoSprite?.pause();
-	#else
-	public function play() {}
-	public function resume() {}
-	public function pause() {}
-	#end
 	#end
 }

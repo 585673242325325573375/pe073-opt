@@ -1,7 +1,5 @@
 package;
 
-
-import states.MainMenuState;
 // an fully working crash handler on ALL platforms
 
 import flixel.tweens.FlxTween;
@@ -82,7 +80,7 @@ class CrashHandler {
 	
 			try {
 				if (!FileSystem.exists("crash/")) FileSystem.createDirectory("crash/");
-				File.saveContent(path, '$errorMessage\n\nCrash Happened on JS Engine v${MainMenuState.psychEngineJSVersionNumber}!');
+				File.saveContent(path, '$errorMessage\n\nCrash Happened on Psych Engine v${MainMenuState.psychEngineVersion}!');
 			} catch(e) trace('Couldn\'t save error message. (${e.message})');
 	
 			Sys.println(errorMessage);
@@ -96,7 +94,7 @@ class CrashHandler {
 			errorMessage += "\n\nPlease report this error to the GitHub page: https://github.com/JordanSantiagoYT/FNF-JS-Engine"
 			+ "\nThe engine has saved a crash log inside the crash folder, If you're making a GitHub issue you might want to send that!";
 
-			CoolUtil.showPopUp(errorMessage, "Error! JS Engine v" + MainMenuState.psychEngineJSVersion + " (" + Main.__superCoolErrorMessagesArray[FlxG.random.int(0, Main.__superCoolErrorMessagesArray.length)] + ")");
+			CoolUtil.showPopUp(errorMessage, "Error! Psych Engine v" + MainMenuState.psychEngineVersion + " (" + Main.__superCoolErrorMessagesArray[FlxG.random.int(0, Main.__superCoolErrorMessagesArray.length)] + ")");
 
 			lime.system.System.exit(1);
 		} else FlxG.switchState(Crash.new);
@@ -113,7 +111,7 @@ class Crash extends MusicBeatState {
 		bg.color = 0xFF232323;
 		add(bg);
 
-		var ohNo:FlxText = new FlxText(0, 0, 1280, 'JS Engine v${MainMenuState.psychEngineJSVersionNumber} has crashed!');
+		var ohNo:FlxText = new FlxText(0, 0, 1280, 'Psych Engine v${MainMenuState.psychEngineVersion} has crashed!');
 		ohNo.setFormat(Paths.font('vcr.ttf'), 48, FlxColor.WHITE, FlxTextAlign.CENTER);
 		ohNo.alpha = 0;
 		ohNo.screenCenter();

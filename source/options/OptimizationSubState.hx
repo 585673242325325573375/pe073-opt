@@ -1,6 +1,4 @@
 package options;
-import objects.Note;
-import objects.Popup;
 
 class OptimizationSubState extends BaseOptionsMenu
 {
