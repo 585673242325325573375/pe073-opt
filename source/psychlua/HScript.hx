@@ -1,5 +1,8 @@
 package psychlua;
 
+import hscript.Parser;
+import hscript.Interp;
+
 class HScript
 {
 	public static var parser:Parser = new Parser();
