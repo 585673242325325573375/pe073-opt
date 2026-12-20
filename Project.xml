@@ -42,10 +42,11 @@
 	<!-- DONT ENABLE THIS!! shut up shadowmario ill enable whatever i want-->
 	<!-- <define name="CHECK_FOR_UPDATES" />  加壳版：关掉 JSE 官方更新检查，避免启动时联网比对 1.47.0 并弹 outdated -->
 
-	<define name="PRELOAD_ALL" unless="web" />
-	<define name="NO_PRELOAD_ALL" unless="PRELOAD_ALL"/>
-	
-	<library name="videos"        preload="true" />
+	<!-- 加壳版：关掉整包预加载，586MB 素材全量 preload 会卡加载条 -->
+	<!-- <define name="PRELOAD_ALL" unless="web" /> -->
+	<define name="NO_PRELOAD_ALL" unless="web"/>
+
+	<library name="videos"        preload="false" />
 	<library name="splash"        preload="true" />
 	<section if="PRELOAD_ALL">
 		<library name="songs"         preload="true" />
