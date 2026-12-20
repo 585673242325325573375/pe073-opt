@@ -11,14 +11,6 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Probe start
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          "probe step reached" | Out-File diag.txt
-          gh release create "diag-${{ github.run_number }}" diag.txt -t "diag ${{ github.run_number }}" -n "probe"
-
       - name: Checkout JSE source
         uses: actions/checkout@v4
         with:
@@ -43,7 +35,7 @@ jobs:
             'haxelib install hscript --quiet',
             'haxelib install tjson 1.4.0 --quiet',
             'haxelib git away3d https://github.com/moxie-coder/away3d 14dcdbc --quiet',
-            'haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 6d11b11 --quiet',
+            'haxelib git flxanimate https://github.com/ShadowMario/flxanimate 6d11b11 --quiet',
             'haxelib git linc_luajit https://github.com/superpowers04/linc_luajit daf0664 --quiet',
             'haxelib git funkin.vis https://github.com/FunkinCrew/funkVis a1baf62 --quiet',
             'haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git 57f5d47 --quiet',
@@ -90,7 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "win-${{ github.run_number }}" JSE147-win.zip -t "JSE147 Windows ${{ github.run_number }}" -n "source: jse-shell @ ${{ github.sha }}"
+          gh release create "win-${{ github.run_number }}-${{ github.run_id }}" JSE147-win.zip -t "JSE147 Windows ${{ github.run_number }}" -n "source: jse-shell @ ${{ github.sha }}"
 
       - name: Always collect logs
         if: always()
@@ -103,4 +95,4 @@ jobs:
           $files = @()
           foreach ($n in @('install.log','build.log','marker.txt')) { if (Test-Path $n) { $files += $n } }
           Write-Host "uploading: $($files -join ', ')"
-          gh release create "log-${{ github.run_number }}" $files -t "log ${{ github.run_number }}" -n "status: ${{ job.status }}"
+          gh release create "log-${{ github.run_number }}-${{ github.run_id }}" $files -t "log ${{ github.run_number }}-${{ github.run_id }}" -n "status: ${{ job.status }}"
