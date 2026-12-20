@@ -1,5 +1,12 @@
 package shaders;
 
+
+
+
+
+import flixel.FlxSprite;
+import flixel.util.FlxColor;
+import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.system.FlxAssets.FlxShader;
 import objects.Note;
 
@@ -120,7 +127,7 @@ class RGBShaderReference
 	}
 }
 
-class RGBPaletteShader extends FlxShader {
+class RGBPaletteShader extends FlxGraphicsShader {
 	@:glFragmentHeader('
 		#pragma header
 		

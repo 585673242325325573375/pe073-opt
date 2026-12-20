@@ -14,6 +14,9 @@ import options.OptionsState;
 
 class PauseSubState extends MusicBeatSubstate
 {
+	/** 1.47：Botplay 锁定（比赛/展示模式下禁止手动切换） */
+	public static var botplayLockout:Bool = false;
+
 	var grpMenuShit:FlxTypedGroup<Alphabet>;
 
 	var menuItems:Array<String> = [];

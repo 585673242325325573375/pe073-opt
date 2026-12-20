@@ -1,5 +1,7 @@
 package shaders;
 
+
+import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.FlxG;
 import flixel.system.FlxAssets.FlxShader;
 
@@ -34,7 +36,7 @@ class ColorSwap {
 	}
 }
 
-class ColorSwapShader extends FlxShader {
+class ColorSwapShader extends FlxGraphicsShader {
 	@:glFragmentSource('
 		varying float openfl_Alphav;
 		varying vec4 openfl_ColorMultiplierv;

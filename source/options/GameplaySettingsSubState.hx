@@ -7,6 +7,13 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		title = 'Gameplay Settings';
 		rpcTitle = 'Gameplay Settings Menu'; //for Discord Rich Presence
 
+		// ===== 1.47 适配：Controller Mode（Controls.controllerMode 已在第 4 批落地）=====
+		var option:Option = new Option('Controller Mode',
+			'Check this if you want to play with\na controller instead of using your Keyboard.',
+			'controllerMode',
+			'bool');
+		addOption(option);
+
 		//I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
 		var option:Option = new Option('Downscroll', //Name
 			'If checked, notes go Down instead of Up, simple enough.', //Description
@@ -110,6 +117,14 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Sustains as One Note',
 			"If checked, Hold Notes can't be pressed if you miss,\nand count as a single Hit/Miss.\nUncheck this if you prefer the old Input System.",
 			'guitarHeroSustains',
+			'bool');
+		addOption(option);
+
+
+		// ===== 1.47 适配：GO 时嘲讽（Controls/PlayState 已读该字段）=====
+		var option:Option = new Option('Space V-Pose',
+			"If checked, pressing SPACE during a song will make BF do a taunt/V-pose animation.",
+			'spaceVPose',
 			'bool');
 		addOption(option);
 

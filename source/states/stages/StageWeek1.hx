@@ -1,7 +1,10 @@
 package states.stages;
 
-import states.stages.objects.*;
+import stages.objects.*;
 import objects.Character;
+import states.stages.objects.DadBattleFog;
+import objects.Note;
+import objects.Note.EventNote;
 
 class StageWeek1 extends BaseStage
 {
@@ -17,7 +20,7 @@ class StageWeek1 extends BaseStage
 		stageFront.setGraphicSize(Std.int(stageFront.width * 1.1));
 		stageFront.updateHitbox();
 		add(stageFront);
-		if(!ClientPrefs.data.lowQuality) {
+		if(!ClientPrefs.lowQuality) {
 			var stageLight:BGSprite = new BGSprite('stage_light', -125, -100, 0.9, 0.9);
 			stageLight.setGraphicSize(Std.int(stageLight.width * 1.1));
 			stageLight.updateHitbox();
@@ -34,7 +37,7 @@ class StageWeek1 extends BaseStage
 			add(stageCurtains);
 		}
 	}
-	override function eventPushed(event:objects.Note.EventNote)
+	override function eventPushed(event:EventNote)
 	{
 		switch(event.event)
 		{

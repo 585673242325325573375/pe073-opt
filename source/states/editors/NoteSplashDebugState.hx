@@ -3,12 +3,20 @@ package states.editors;
 import objects.Note;
 import objects.StrumNote;
 import objects.NoteSplash;
+import flixel.FlxSprite;
+import flixel.FlxG;
+import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.text.FlxText;
+import flixel.util.FlxColor;
+import flixel.math.FlxMath;
+import flixel.util.FlxTimer;
+import sys.io.File;
 import flixel.addons.ui.FlxInputText;
 import flixel.addons.ui.FlxUINumericStepper;
 
 class NoteSplashDebugState extends MusicBeatState
 {
-	var config:NoteSplashConfig;
+	var config:NoteSplash.NoteSplashConfig;
 	var forceFrame:Int = -1;
 	var curSelected:Int = 0;
 	var maxNotes:Int = 4;
@@ -58,7 +66,7 @@ class NoteSplashDebugState extends MusicBeatState
 			var splash:FlxSprite = new FlxSprite(x, y);
 			splash.setPosition(splash.x - Note.swagWidth * 0.95, splash.y - Note.swagWidth);
 			splash.shader = note.rgbShader.parent.shader;
-			splash.antialiasing = ClientPrefs.data.antialiasing;
+			splash.antialiasing = ClientPrefs.globalAntialiasing;
 			splashes.add(splash);
 		}
 
@@ -192,8 +200,8 @@ class NoteSplashDebugState extends MusicBeatState
 		var notTyping:Bool = !nameInputText.hasFocus && !imageInputText.hasFocus;
 		if(controls.BACK && notTyping)
 		{
-			MusicBeatState.switchState(new MasterEditorMenu());
-			FlxG.sound.playMusic(Paths.music('freakyMenu'));
+			FlxG.switchState(new MasterEditorMenu());
+			FlxG.sound.playMusic(Paths.music('freakyMenu-' + ClientPrefs.daMenuMusic));
 			FlxG.mouse.visible = false;
 		}
 		super.update(elapsed);
@@ -319,12 +327,14 @@ class NoteSplashDebugState extends MusicBeatState
 		});
 	
 		// Initialize config
-		NoteSplash.configs.clear();
-		config = NoteSplash.precacheConfig(texturePath);
-		if(config == null) config = NoteSplash.precacheConfig(NoteSplash.defaultNoteSplash);
-		nameInputText.text = config.anim;
-		stepperMinFps.value = config.minFps;
-		stepperMaxFps.value = config.maxFps;
+		Paths.splashConfigs.clear();
+		if (!Paths.splashConfigs.exists(textureName)) Paths.initSplashConfig(textureName);
+		config = Paths.splashConfigs.get(textureName);
+		trace (config);
+		if(config == null) config = Paths.initSplashConfig('noteSplashes');
+		nameInputText.text = (config.anim.length > 0 && config.anim != null ? config.anim : 'note splash');
+		stepperMinFps.value = (!Math.isNaN(config.minFps) ? config.minFps : 22);
+		stepperMaxFps.value = !Math.isNaN(config.maxFps) ? config.maxFps : 26;
 		//
 
 		reloadAnims();
@@ -345,9 +355,10 @@ class NoteSplashDebugState extends MusicBeatState
 		for (offGroup in config.offsets)
 			strToSave += '\n' + offGroup[0] + ' ' + offGroup[1];
 
-		var pathSplit:Array<String> = (Paths.getPath('images/$texturePath.png', IMAGE, true).split('.png')[0] + '.txt').split(':');
-		var path:String = pathSplit[pathSplit.length-1].trim();
+		var pathSplit:Array<String> = (Paths.getPath('images/$texturePath.png', IMAGE, null, true).split('.png')[0] + '.txt').split(':');
+		var path:String = pathSplit[pathSplit.length-1];
 		savedText.text = 'Saved to: $path';
+		trace ('$path');
 		File.saveContent(path, strToSave);
 
 		//trace(strToSave);

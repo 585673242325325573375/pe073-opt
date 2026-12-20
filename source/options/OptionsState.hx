@@ -1,5 +1,14 @@
 package options;
 
+// ===== 1.47 适配说明（第 5 批）=====
+// 1.47 的 OptionsState 有 9 个菜单项，比 0.7.3 多三项：'Optimization'、'Game Rendering'、'Misc'，
+// 并带 Konami 彩蛋（进入 SuperSecretDebugMenu）与双相机跟随。
+// 这三项分别依赖 options/OptimizationSubState、options/GameRendererSettingsSubState、
+// options/MiscSettingsSubState、options/SuperSecretDebugMenu —— 全部属于"归位"批（尚未搬入），
+// 后者还依赖 Shaders.hx（1647 行）。因此本文件暂保留 0.7.3 结构；
+// 等归位簇 E 落地后，再把三项菜单与彩蛋一次性接回（届时只需在 options 数组和 switch 里各加三行）。
+
+
 import states.MainMenuState;
 import backend.StageData;
 

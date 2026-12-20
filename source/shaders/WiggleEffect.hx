@@ -1,5 +1,7 @@
 package shaders;
 
+
+import flixel.graphics.tile.FlxGraphicsShader;
 // STOLEN FROM HAXEFLIXEL DEMO LOL
 import flixel.system.FlxAssets.FlxShader;
 
@@ -69,7 +71,7 @@ class WiggleEffect
 	}
 }
 
-class WiggleShader extends FlxShader
+class WiggleShader extends FlxGraphicsShader
 {
 	@:glFragmentSource('
 		#pragma header

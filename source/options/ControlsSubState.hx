@@ -22,6 +22,8 @@ class ControlsSubState extends MusicBeatSubstate
 		[true, 'Down', 'note_down', 'Note Down'],
 		[true, 'Up', 'note_up', 'Note Up'],
 		[true, 'Right', 'note_right', 'Note Right'],
+		[true, 'Energy', 'bot_energy', 'Bot Energy'],
+		[true, 'Taunt', 'qt_taunt', 'Taunt'],
 		[true],
 		[true, 'UI'],
 		[true, 'Left', 'ui_left', 'UI Left'],
@@ -460,6 +462,9 @@ class ControlsSubState extends MusicBeatSubstate
 		bindingText2.destroy();
 		remove(bindingText2);
 		ClientPrefs.reloadVolumeKeys();
+
+		// 适配层：0.7.3 直接改 ClientPrefs.keyBinds，1.47 的 action 体系需要重建才生效
+		if (Controls.instance != null) Controls.instance.reloadKeys();
 	}
 
 	function updateText(?move:Int = 0)

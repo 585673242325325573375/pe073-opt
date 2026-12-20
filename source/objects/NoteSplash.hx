@@ -1,11 +1,18 @@
 package objects;
 
-import backend.animation.PsychAnimationController;
-
-import shaders.RGBPalette;
-
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.graphics.frames.FlxAtlasFrames;
+import flixel.graphics.frames.FlxFrame.FlxFrameAngle;
+import flixel.math.FlxMath;
+import flixel.util.FlxColor;
 import flixel.system.FlxAssets.FlxShader;
-import flixel.graphics.frames.FlxFrame;
+import flixel.graphics.tile.FlxGraphicsShader;
+import flixel.FlxCamera;
+import shaders.RGBPalette;
+import shaders.RGBPalette.RGBShaderReference;
+
+using StringTools;
 
 typedef NoteSplashConfig = {
 	anim:String,
@@ -18,178 +25,98 @@ class NoteSplash extends FlxSprite
 {
 	public var rgbShader:PixelSplashShaderRef;
 	private var idleAnim:String;
-	private var _textureLoaded:String = null;
-	private var _configLoaded:String = null;
+	private var textureLoaded:String = null;
+	var texture:String = null;
 
 	public static var defaultNoteSplash(default, never):String = 'noteSplashes/noteSplashes';
-	public static var configs:Map<String, NoteSplashConfig> = new Map<String, NoteSplashConfig>();
 
-	public function new(x:Float = 0, y:Float = 0) {
+	public function new(x:Float = 0, y:Float = 0, ?note:Int = 0) {
 		super(x, y);
 
-		animation = new PsychAnimationController(this);
+		if(PlayState.SONG.splashSkin.length > 0 && Paths.fileExists('images/' + PlayState.SONG.splashSkin + '.png', IMAGE)) texture = PlayState.SONG.splashSkin;
+		else texture = defaultNoteSplash + getSplashSkinPostfix();
 
-		var skin:String = null;
-		if(PlayState.SONG.splashSkin != null && PlayState.SONG.splashSkin.length > 0) skin = PlayState.SONG.splashSkin;
-		else skin = defaultNoteSplash + getSplashSkinPostfix();
-		
 		rgbShader = new PixelSplashShaderRef();
 		shader = rgbShader.shader;
-		precacheConfig(skin);
-		_configLoaded = skin;
-		scrollFactor.set();
-		//setupNoteSplash(x, y, 0);
+
+		if (!Paths.splashConfigs.exists(texture)) config = Paths.initSplashConfig(texture); 
+		config = Paths.splashConfigs.get(texture);
+
+		setupNoteSplash(x, y, note);
+		antialiasing = ClientPrefs.globalAntialiasing;
 	}
 
 	override function destroy()
 	{
-		configs.clear();
 		super.destroy();
 	}
 
 	var maxAnims:Int = 2;
+	var config:NoteSplashConfig = null;
 	public function setupNoteSplash(x:Float, y:Float, direction:Int = 0, ?note:Note = null) {
 		setPosition(x - Note.swagWidth * 0.95, y - Note.swagWidth);
-		aliveTime = 0;
+		alpha = 0.6;
+		shader = (ClientPrefs.enableColorShader ? rgbShader.shader : null);
 
-		var texture:String = null;
-		if(note != null && note.noteSplashData.texture != null) texture = note.noteSplashData.texture;
-		else if(PlayState.SONG.splashSkin != null && PlayState.SONG.splashSkin.length > 0) texture = PlayState.SONG.splashSkin;
-		else texture = defaultNoteSplash + getSplashSkinPostfix();
+		if(note != null && note.noteSplashData.texture.length > 0 && Paths.fileExists('images/' + note.noteSplashData.texture + '.png', IMAGE)) texture = note.noteSplashData.texture;
 		
-		var config:NoteSplashConfig = null;
-		if(_textureLoaded != texture)
-			config = loadAnims(texture);
-		else
-			config = precacheConfig(_configLoaded);
-
-		var tempShader:RGBPalette = null;
-		if((note == null || note.noteSplashData.useRGBShader) && (PlayState.SONG == null || !PlayState.SONG.disableNoteRGB))
-		{
-			// If Note RGB is enabled:
-			if(note != null && !note.noteSplashData.useGlobalShader)
-			{
-				
-				if(note.noteSplashData.r != -1) note.rgbShader.r = note.noteSplashData.r;
-				if(note.noteSplashData.g != -1) note.rgbShader.g = note.noteSplashData.g;
-				if(note.noteSplashData.b != -1) note.rgbShader.b = note.noteSplashData.b;
-				tempShader = note.rgbShader.parent;
-			}
-			else tempShader = Note.globalRgbShaders[direction];
+		if(textureLoaded != texture) {
+			loadAnims(texture);
 		}
 
-		alpha = ClientPrefs.data.splashAlpha;
-		if(note != null) alpha = note.noteSplashData.a;
-		rgbShader.copyValues(tempShader);
-
-		if(note != null) antialiasing = note.noteSplashData.antialiasing;
-		if(PlayState.isPixelStage || !ClientPrefs.data.antialiasing) antialiasing = false;
-
-		_textureLoaded = texture;
+		if (note != null && note.rgbShader != null)
+		{
+			var tempShader:RGBPalette = null;
+			if((note == null || note.noteSplashData.useRGBShader) && (PlayState.SONG == null || !PlayState.SONG.disableNoteRGB))
+			{
+				// If Note RGB is enabled:
+				if(note != null && !note.noteSplashData.useGlobalShader)
+				{
+					if(note.noteSplashData.r != -1) note.rgbShader.r = note.noteSplashData.r;
+					if(note.noteSplashData.g != -1) note.rgbShader.g = note.noteSplashData.g;
+					if(note.noteSplashData.b != -1) note.rgbShader.b = note.noteSplashData.b;
+					tempShader = note.rgbShader.parent;
+				}
+				else tempShader = Note.globalRgbShaders[direction];
+			}
+			rgbShader.copyValues(tempShader);
+		}
+		textureLoaded = texture;
 		offset.set(10, 10);
 
-		var animNum:Int = FlxG.random.int(1, maxAnims);
-		animation.play('note' + direction + '-' + animNum, true);
-		
+		var animNum:Int = FlxG.random.int(1, Paths.splashAnimCountMap.get(texture));
 		var minFps:Int = 22;
 		var maxFps:Int = 26;
 		if(config != null)
 		{
 			var animID:Int = direction + ((animNum - 1) * Note.colArray.length);
-			//trace('anim: ${animation.curAnim.name}, $animID');
 			var offs:Array<Float> = config.offsets[FlxMath.wrap(animID, 0, config.offsets.length-1)];
 			offset.x += offs[0];
 			offset.y += offs[1];
 			minFps = config.minFps;
 			maxFps = config.maxFps;
 		}
-		else
-		{
-			offset.x += -58;
-			offset.y += -55;
-		}
 
-		if(animation.curAnim != null)
-			animation.curAnim.frameRate = FlxG.random.int(minFps, maxFps);
+		var splashToPlay:Int = direction;
+
+		animation.play('note' + splashToPlay + '-' + (animNum), true);
+
+		if(animation.curAnim != null)animation.curAnim.frameRate = FlxG.random.int(config.minFps, config.maxFps);
 	}
 
 	public static function getSplashSkinPostfix()
 	{
 		var skin:String = '';
-		if(ClientPrefs.data.splashSkin != ClientPrefs.defaultData.splashSkin)
-			skin = '-' + ClientPrefs.data.splashSkin.trim().toLowerCase().replace(' ', '_');
+		if(ClientPrefs.splashType != 'Default')
+			skin = '-' + ClientPrefs.splashType.trim().toLowerCase().replace(' ', '_');
 		return skin;
 	}
 
-	function loadAnims(skin:String, ?animName:String = null):NoteSplashConfig {
+	function loadAnims(skin:String) {
 		maxAnims = 0;
-		frames = Paths.getSparrowAtlas(skin);
-		var config:NoteSplashConfig = null;
-		if(frames == null)
-		{
-			skin = defaultNoteSplash + getSplashSkinPostfix();
-			frames = Paths.getSparrowAtlas(skin);
-			if(frames == null) //if you really need this, you really fucked something up
-			{
-				skin = defaultNoteSplash;
-				frames = Paths.getSparrowAtlas(skin);
-			}
-		}
-		config = precacheConfig(skin);
-		_configLoaded = skin;
-
-		if(animName == null)
-			animName = config != null ? config.anim : 'note splash';
-
-		while(true) {
-			var animID:Int = maxAnims + 1;
-			for (i in 0...Note.colArray.length) {
-				if (!addAnimAndCheck('note$i-$animID', '$animName ${Note.colArray[i]} $animID', 24, false)) {
-					//trace('maxAnims: $maxAnims');
-					return config;
-				}
-			}
-			maxAnims++;
-			//trace('currently: $maxAnims');
-		}
-	}
-
-	public static function precacheConfig(skin:String)
-	{
-		if(configs.exists(skin)) return configs.get(skin);
-
-		var path:String = Paths.getPath('images/$skin.txt', TEXT, true);
-		var configFile:Array<String> = CoolUtil.coolTextFile(path);
-		if(configFile.length < 1) return null;
-		
-		var framerates:Array<String> = configFile[1].split(' ');
-		var offs:Array<Array<Float>> = [];
-		for (i in 2...configFile.length)
-		{
-			var animOffs:Array<String> = configFile[i].split(' ');
-			offs.push([Std.parseFloat(animOffs[0]), Std.parseFloat(animOffs[1])]);
-		}
-
-		var config:NoteSplashConfig = {
-			anim: configFile[0],
-			minFps: Std.parseInt(framerates[0]),
-			maxFps: Std.parseInt(framerates[1]),
-			offsets: offs
-		};
-		configs.set(skin, config);
-		return config;
-	}
-
-	function addAnimAndCheck(name:String, anim:String, ?framerate:Int = 24, ?loop:Bool = false)
-	{
-		var animFrames = [];
-		@:privateAccess
-		animation.findByPrefix(animFrames, anim); // adds valid frames to animFrames
-
-		if(animFrames.length < 1) return false;
-	
-		animation.addByPrefix(name, anim, framerate, loop);
-		return true;
+		if (!Paths.splashSkinFramesMap.exists(skin)) Paths.initSplash(skin);
+		frames = Paths.splashSkinFramesMap.get(skin);
+		animation.copyFrom(Paths.splashSkinAnimsMap.get(skin));
 	}
 
 	static var aliveTime:Float = 0;
@@ -239,7 +166,7 @@ class PixelSplashShaderRef {
 	}
 }
 
-class PixelSplashShader extends FlxShader
+class PixelSplashShader extends FlxGraphicsShader
 {
 	@:glFragmentHeader('
 		#pragma header

@@ -1,5 +1,7 @@
 package objects;
 
+
+import flixel.FlxSprite;
 import backend.animation.PsychAnimationController;
 
 import shaders.RGBPalette;

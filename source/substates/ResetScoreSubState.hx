@@ -1,10 +1,14 @@
 package substates;
 
-import backend.WeekData;
-import backend.Highscore;
-
+import flixel.FlxG;
+import flixel.FlxSprite;
 import flixel.FlxSubState;
+import flixel.util.FlxColor;
 import objects.HealthIcon;
+import backend.Highscore;
+import backend.WeekData;
+
+using StringTools;
 
 class ResetScoreSubState extends MusicBeatSubstate
 {
@@ -32,7 +36,7 @@ class ResetScoreSubState extends MusicBeatSubstate
 		if(week > -1) {
 			name = WeekData.weeksLoaded.get(WeekData.weeksList[week]).weekName;
 		}
-		name += ' (' + Difficulty.getString(difficulty) + ')?';
+		name += ' (' + CoolUtil.difficulties[difficulty] + ')?';
 
 		bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		bg.alpha = 0;

@@ -22,6 +22,9 @@ typedef WeekFile =
 }
 
 class WeekData {
+	// 适配层：1.47 的"载入第一个启用的 mod"，0.7.3 等价于 Mods.loadTopMod()
+	public static function loadTheFirstEnabledMod() Mods.loadTopMod();
+
 	public static var weeksLoaded:Map<String, WeekData> = new Map<String, WeekData>();
 	public static var weeksList:Array<String> = [];
 	public var folder:String = '';

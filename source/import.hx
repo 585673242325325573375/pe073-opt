@@ -41,6 +41,7 @@ import states.LoadingState;
 
 #if flxanimate
 import flxanimate.*;
+import flxanimate.PsychFlxAnimate as FlxAnimate;
 #end
 
 //Flixel
@@ -57,6 +58,14 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.group.FlxSpriteGroup;
 import flixel.group.FlxGroup.FlxTypedGroup;
+
+
+// ===== 1.47 适配：全局可见的类型（避免 "Type not found: Countdown" 一类问题）
+import haxe.ds.Vector as HaxeVector;
+import backend.BaseStage.Countdown;
+import flixel.math.FlxRect;
+import flixel.util.FlxDestroyUtil;
+import flixel.addons.transition.FlxTransitionableState;
 
 using StringTools;
 #end

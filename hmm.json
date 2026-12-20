@@ -1,82 +1,108 @@
 {
-  "dependencies": [
-    {
-      "name": "lime",
-      "type": "haxelib",
-      "version": "8.1.3"
-    },
-    {
-      "name": "openfl",
-      "type": "haxelib",
-      "version": "9.3.3"
-    },
-    {
-      "name": "flixel",
-      "type": "git",
-      "dir": null,
-      "ref": "5.6.2",
-      "url": "https://github.com/moxie-coder/flixel/"
-    },
-    {
-      "name": "flixel-addons",
-      "type": "haxelib",
-      "version": "3.2.3"
-    },
-    {
-      "name": "flixel-tools",
-      "type": "haxelib",
-      "version": null
-    },
-    {
-      "name": "flixel-ui",
-      "type": "haxelib",
-      "version": "2.6.1"
-    },
-    {
-      "name": "hxcpp",
-      "type": "haxelib",
-      "version": null
-    },
-    {
-      "name": "hxCodec",
-      "type": "haxelib",
-      "version": null
-    },
-    {
-      "name": "SScript",
-      "type": "haxelib",
-      "version": null
-    },
-    {
-      "name": "hxcpp-debug-server",
-      "type": "haxelib",
-      "version": null
-    },
-    {
-      "name": "tjson",
-      "type": "haxelib",
-      "version": null
-    },
-    {
-      "name": "hxdiscord_rpc",
-      "type": "git",
-      "dir": null,
-      "ref": "main",
-      "url": "https://github.com/MAJigsaw77/hxdiscord_rpc"
-    },
-    {
-      "name": "flxanimate",
-      "type": "git",
-      "dir": null,
-      "ref": "dev",
-      "url": "https://github.com/ShadowMario/flxanimate"
-    },
-    {
-      "name": "linc_luajit",
-      "type": "git",
-      "dir": null,
-      "ref": "master",
-      "url": "https://github.com/superpowers04/linc_luajit"
-    }
-  ]
+ "dependencies": [
+  {
+   "name": "lime",
+   "type": "haxelib",
+   "version": "8.1.3"
+  },
+  {
+   "name": "openfl",
+   "type": "haxelib",
+   "version": "9.3.3"
+  },
+  {
+   "name": "flixel",
+   "type": "git",
+   "dir": null,
+   "ref": "5.6.2",
+   "url": "https://github.com/moxie-coder/flixel/"
+  },
+  {
+   "name": "flixel-addons",
+   "type": "haxelib",
+   "version": "3.2.3"
+  },
+  {
+   "name": "flixel-tools",
+   "type": "haxelib",
+   "version": null
+  },
+  {
+   "name": "flixel-ui",
+   "type": "haxelib",
+   "version": "2.6.1"
+  },
+  {
+   "name": "hxcpp",
+   "type": "haxelib",
+   "version": null
+  },
+  {
+   "name": "hxCodec",
+   "type": "haxelib",
+   "version": null
+  },
+  {
+   "name": "SScript",
+   "type": "haxelib",
+   "version": null
+  },
+  {
+   "name": "hxcpp-debug-server",
+   "type": "haxelib",
+   "version": null
+  },
+  {
+   "name": "tjson",
+   "type": "haxelib",
+   "version": null
+  },
+  {
+   "name": "hxdiscord_rpc",
+   "type": "git",
+   "dir": null,
+   "ref": "main",
+   "url": "https://github.com/MAJigsaw77/hxdiscord_rpc"
+  },
+  {
+   "name": "flxanimate",
+   "type": "git",
+   "dir": null,
+   "ref": "dev",
+   "url": "https://github.com/ShadowMario/flxanimate"
+  },
+  {
+   "name": "linc_luajit",
+   "type": "git",
+   "dir": null,
+   "ref": "master",
+   "url": "https://github.com/superpowers04/linc_luajit"
+  },
+  {
+   "name": "funkin.vis",
+   "type": "git",
+   "dir": null,
+   "ref": "22b1ce089dd924f15cdc4632397ef3504d464e90",
+   "url": "https://github.com/FunkinCrew/funkVis"
+  },
+  {
+   "name": "grig.audio",
+   "type": "git",
+   "dir": null,
+   "ref": "cbf91e2180fd2e374924fe74844086aab7891666",
+   "url": "https://gitlab.com/haxe-grig/grig.audio.git"
+  },
+  {
+   "name": "away3d",
+   "type": "git",
+   "dir": null,
+   "ref": "master",
+   "url": "https://github.com/moxie-coder/away3d"
+  },
+  {
+   "name": "hscript",
+   "type": "haxelib",
+   "version": null
+  }
+ ]
 }

@@ -8,6 +8,9 @@ typedef Keybind = {
 class Option
 {
 	public var child:Alphabet;
+	// ===== 1.47 兼容字段（GraphicsSettingsSubState 1.47 版会写 option.showBoyfriend）=====
+	public var showBoyfriend:Bool = false;
+	public var specialOption:Bool = false;
 	public var text(get, set):String;
 	public var onChange:Void->Void = null; //Pressed enter (on Bool type options) or pressed/held left/right (on other types)
 
@@ -84,6 +87,11 @@ class Option
 			}
 		}
 		catch(e) {}
+	}
+
+	public function setChild(child:Alphabet)
+	{
+		this.child = child;
 	}
 
 	public function change()

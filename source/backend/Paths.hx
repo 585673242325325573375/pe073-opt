@@ -1,9 +1,15 @@
 package backend;
 
+
+import objects.Note;
 import flixel.graphics.frames.FlxFrame.FlxFrameAngle;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.FlxGraphic;
 import flixel.math.FlxRect;
+import flixel.graphics.frames.FlxFramesCollection;
+import flixel.animation.FlxAnimationController;
+import flixel.FlxSprite;
+import objects.NoteSplash.NoteSplashConfig;
 
 import openfl.display.BitmapData;
 import openfl.display3D.textures.RectangleTexture;
@@ -24,6 +30,85 @@ import backend.Mods;
 
 class Paths
 {
+	public static var ignoreModFolders:Array<String> = [
+			'characters',
+			'custom_events',
+			'custom_notetypes',
+			'data',
+			'songs',
+			'music',
+			'sounds',
+			'shaders',
+			'videos',
+			'images',
+			'stages',
+			'weeks',
+			'fonts',
+			'scripts',
+			'achievements'
+		];
+
+
+	// ===== 1.47 适配：音符皮肤缓存（EditorPlayState / PlayState 用）=====
+	public static var defaultSkin:String = '';
+	public static var noteSkinFramesMap:Map<String, FlxFramesCollection> = new Map();
+	public static var noteSkinAnimsMap:Map<String, FlxAnimationController> = new Map();
+	// ===== 1.47 splash 体系（1.47 放在 Paths，0.7.3 原本在 NoteSplash）=====
+	private static var splashFrames:FlxFramesCollection;
+	private static var splashAnimation:FlxAnimationController;
+	public static var splashSkinFramesMap:Map<String, FlxFramesCollection> = new Map();
+	public static var splashSkinAnimsMap:Map<String, FlxAnimationController> = new Map();
+	public static var splashConfigs:Map<String, NoteSplashConfig> = new Map();
+	public static var splashAnimCountMap:Map<String, Int> = new Map();
+
+
+	/** 1.47：合并同名文本（0.7.3 在 Mods 里） */
+	public static function mergeAllTextsNamed(path:String, defaultDirectory:String = null, allowDuplicates:Bool = false)
+		return Mods.mergeAllTextsNamed(path, defaultDirectory, allowDuplicates);
+
+	/** 1.47：全局启用的 mod 列表（0.7.3 在 Mods 里） */
+	public static function getGlobalMods():Array<String> return Mods.getGlobalMods();
+
+	public static function initDefaultSkin(?noteSkin:String, ?inEditor:Bool = false)
+	{
+		if (noteSkin != null && noteSkin.length > 0) defaultSkin = noteSkin;
+		else if (!PlayState.isPixelStage) defaultSkin = 'noteskins/NOTE_assets' + Note.getNoteSkinPostfix();
+		else defaultSkin = 'noteskins/NOTE_assets';
+	}
+
+	public static function initNote(?noteSkin:String)
+	{
+		if (noteSkin == null || noteSkin.length < 1) noteSkin = defaultSkin;
+		var spr:FlxSprite = new FlxSprite();
+		spr.frames = getSparrowAtlas(noteSkin.length > 1 ? noteSkin : defaultSkin);
+
+		for (d in 0...Note.colArray.length)
+		{
+			if (d == 0) spr.animation.addByPrefix('purpleholdend', 'pruple end hold');
+			spr.animation.addByPrefix(Note.colArray[d] + 'holdend', Note.colArray[d] + ' hold end');
+			spr.animation.addByPrefix(Note.colArray[d] + 'hold', Note.colArray[d] + ' hold piece');
+			spr.animation.addByPrefix(Note.colArray[d] + 'Scroll', Note.colArray[d] + '0');
+		}
+		noteSkinFramesMap.set(noteSkin, spr.frames);
+		noteSkinAnimsMap.set(noteSkin, spr.animation);
+	}
+
+	// 适配层：1.47 的 pushGlobalMods（0.7.3 在 Mods 里）
+	public static function pushGlobalMods() Mods.pushGlobalMods();
+
+	// 适配层：1.47 的显式 GC 入口（进谱面前手动回收内存）
+	public inline static function gc(major:Bool = false, repeat:Int = 1) {
+		while (repeat-- > 0) _gc(major);
+	}
+
+	@:noCompletion private inline static function _gc(major:Bool) {
+		#if (cpp || neko)
+		cpp.vm.Gc.run(major);
+		#elseif hl
+		hl.Gc.major();
+		#end
+	}
+
 	// === 移植补充：1.47 把 Mods 并进了 Paths，这里用转发还原同名接口 ===
 	public static var currentModDirectory(get, set):String;
 	static function get_currentModDirectory():String return Mods.currentModDirectory;
@@ -626,4 +711,90 @@ class Paths
 		return null;
 	}*/
 	#end
+
+	// ===== 1.47 splash 初始化 =====
+	public static function initSplash(?splashSkin:String)
+	{
+		if (splashSkin == null || splashSkin.length < 1) splashSkin = 'noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix();
+		splashFrames = getSparrowAtlas(splashSkin);
+		if (splashFrames == null) splashFrames = getSparrowAtlas('noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix());
+
+		var spr:FlxSprite = new FlxSprite();
+		spr.frames = splashFrames;
+		splashAnimation = new FlxAnimationController(spr);
+
+		var config = splashConfigs.get(splashSkin);
+		if (config == null) config = initSplashConfig(splashSkin);
+		var maxAnims:Int = 0;
+		var animName:String = 'note splash';
+		if (config != null) animName = config.anim;
+
+		var shouldBreakLoop:Bool = false;
+		while(!shouldBreakLoop) {
+			var animID:Int = maxAnims + 1;
+			for (i in 0...Note.colArray.length) {
+				if (!addAnimAndCheck('note$i-$animID', '$animName ${Note.colArray[i]} $animID', 24, false)) {
+					shouldBreakLoop = true;
+					break;
+				}
+			}
+			if (!shouldBreakLoop) maxAnims++;
+			else break;
+		}
+		splashSkinFramesMap.set(splashSkin, splashFrames);
+		splashSkinAnimsMap.set(splashSkin, splashAnimation);
+		splashAnimCountMap.set(splashSkin, maxAnims);
+	}
+
+	public static function addAnimAndCheck(name:String, anim:String, ?framerate:Int = 24, ?loop:Bool = false)
+	{
+		var animFrames = [];
+		@:privateAccess
+		splashAnimation.findByPrefix(animFrames, anim);
+
+		if(animFrames.length < 1) return false;
+
+		splashAnimation.addByPrefix(name, anim, framerate, loop);
+		return true;
+	}
+
+	public static function initSplashConfig(skin:String):NoteSplashConfig
+	{
+		var path:String = Paths.getSharedPath('images/' + skin + '.txt');
+		if (!FileSystem.exists(path)) path = Paths.modsTxt(skin);
+		if (!FileSystem.exists(path)) path = Paths.getSharedPath('images/noteSplashes/noteSplashes' + NoteSplash.getSplashSkinPostfix() + '.txt');
+
+		var configFile:Array<String> = CoolUtil.coolTextFile(path);
+		if (configFile.length < 1) return null;
+
+		var framerates:Array<String> = configFile[1].split(' ');
+		var offs:Array<Array<Float>> = [];
+		for (i in 2...configFile.length)
+		{
+			var animOffs:Array<String> = configFile[i].split(' ');
+			offs.push([Std.parseFloat(animOffs[0]), Std.parseFloat(animOffs[1])]);
+		}
+		var config:NoteSplashConfig = {
+			anim: configFile[0],
+			minFps: Std.parseInt(framerates[0]),
+			maxFps: Std.parseInt(framerates[1]),
+			offsets: offs
+		};
+		splashConfigs.set(skin, config);
+		return config;
+	}
+
+	// ===== 1.47：事件谱面路径（ChartingState 用）=====
+	static public function songEvents(song:String, ?difficulty:String, ?onlyEventsString:Bool = false):String {
+		if (difficulty != null) {
+			var formattedDifficulty:String = formatToSongPath(difficulty);
+			if (difficulty.contains(' ')) difficulty = formattedDifficulty;
+
+			var eventsKey:String = formatToSongPath(song) + '/events-${difficulty.toLowerCase()}';
+			if (FileSystem.exists(Paths.json(eventsKey)) || FileSystem.exists(Paths.modsJson(eventsKey)))
+				return (!onlyEventsString ? eventsKey : 'events-${difficulty.toLowerCase()}');
+		}
+		var eventsKey:String = formatToSongPath(song) + '/events';
+		return (!onlyEventsString ? eventsKey : 'events');
+	}
 }
