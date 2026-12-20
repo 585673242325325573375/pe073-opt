@@ -5,6 +5,9 @@ on:
     branches: [ port/jse-073 ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -48,6 +51,18 @@ jobs:
           name: windows-build
           path: export/release/windows/bin
           if-no-files-found: warn
+
+      - name: Zip build output
+        if: success()
+        shell: cmd
+        run: tar -a -c -f PE073-JSE147-win.zip -C export\release\windows\bin .
+
+      - name: Publish release
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "win-${{ github.run_number }}" PE073-JSE147-win.zip --title "PE073-JSE147 Windows build" --notes "CI auto build · commit ${{ github.sha }}" || true
 
   build-linux-verify:
     runs-on: ubuntu-latest
