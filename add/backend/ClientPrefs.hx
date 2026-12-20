@@ -23,6 +23,7 @@ import states.TitleState;
 	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）
 	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
 	public var spBetterSwallow:Bool = true;    // v212：更好的箭头吞食（超性不做抽样，箭头到线才被吞；关 = 最省）
+	public var spTeDraw:Bool = false;          // v261：TE 式绘制层跳过（实验，固定池 + 像素间距，仅超性 + 整表）
 	public var jumpSplit:Bool = true;          // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
 	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
 	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
@@ -30,6 +31,7 @@ import states.TitleState;
 	public var throttleSettle:Bool = true;     // 结算/HUD 节流（开=每 33ms 结算一次；关=每颗即刻结算，精度最高但最费）
 	public var showNps:Bool = true;            // 显示并计算 NPS（关=不统计也不显示，省掉每帧桶运算与文本拼接）
 	public var hudCountBatch:Float = 50000;    // 左侧 HUD 统计速度：每帧扫多少颗（5万 - 5亿）
+	public var wrMode:Bool = false;            // WR 模式（默认关）：忽略假物量（Change Note Multiplier），物量只算真实颗数，申报纪录用
 	public var superPerf:Bool = false;         // 超级性能模式：按时间轴批量结算，密集段只画假 Note（仅缓存谱面生效）
 	public var turboMode:Bool = false;         // Turbo：固定物化预算 + 存活上限（亿级谱面用，必须配合超级性能模式）
 	public var artRateLimit:Bool = true;       // 判定艺术字限速（开=最多 60 次/秒；关=不限速，每帧都弹）

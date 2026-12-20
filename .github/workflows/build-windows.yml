@@ -1,4 +1,4 @@
-# v260 build trigger retry1 — record audio (fix Array.push arity + createdFrom)
+# v263 build trigger — fake volume preset (noteMultiplier.json) + WR mode + v261 SpNoteLayer + v262 cam zoom
 
 name: build-windows-patched
 

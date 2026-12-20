@@ -1,5 +1,5 @@
 diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
-index 4cb62d6..aa824a8 100644
+index 4cb62d6..bcd253e 100644
 --- a/source/options/GameplaySettingsSubState.hx
 +++ b/source/options/GameplaySettingsSubState.hx
 @@ -1,13 +1,28 @@
@@ -89,3 +89,17 @@ index 4cb62d6..aa824a8 100644
  		var option:Option = new Option('Safe Frames',
  			'Changes how many frames you have for\nhitting a note earlier or late.',
  			'safeFrames',
+@@ -107,6 +133,13 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 		option.changeValue = 0.1;
+ 		addOption(option);
+ 
++		// v263：WR 模式 —— 假物量开关（默认关）。开启后 noteMultiplier.json / Change Note Multiplier 全部忽略
++		var option:Option = new Option('WR Mode',
++			"If checked, fake note volumes (Change Note Multiplier)\nare ignored: totals only count real chart notes.\nTurn this on when submitting a world record.",
++			'wrMode',
++			'bool');
++		addOption(option);
++
+ 		var option:Option = new Option('Sustains as One Note',
+ 			"If checked, Hold Notes can't be pressed if you miss,\nand count as a single Hit/Miss.\nUncheck this if you prefer the old Input System.",
+ 			'guitarHeroSustains',
