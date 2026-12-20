@@ -21,24 +21,31 @@ jobs:
           haxe-version: 4.3.6
 
       - name: Install haxelibs
-        shell: cmd
+        shell: pwsh
         run: |
-          haxelib setup C:/haxelib
-          haxelib install hxcpp 4.3.2 --quiet
-          haxelib install lime 8.1.3 --quiet
-          haxelib install openfl 9.3.3 --quiet
-          haxelib git flixel https://github.com/moxie-coder/flixel a0ebd28a --quiet
-          haxelib install flixel-addons 3.2.3 --quiet
-          haxelib install flixel-ui 2.6.1 --quiet
-          haxelib install hscript --quiet
-          haxelib install tjson 1.4.0 --quiet
-          haxelib git away3d https://github.com/moxie-coder/away3d 14dcdbc --quiet
-          haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 6d11b11 --quiet
-          haxelib git linc_luajit https://github.com/superpowers04/linc_luajit daf0664 --quiet
-          haxelib git funkin.vis https://github.com/FunkinCrew/funkVis a1baf62 --quiet
-          haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git 57f5d47 --quiet
-          haxelib git hxdiscord_rpc https://github.com/MAJigsaw77/hxdiscord_rpc 2ca5930 --quiet
-          haxelib install hxvlc 1.9.2 --quiet
+          $cmds = @(
+            'haxelib setup C:/haxelib',
+            'haxelib install hxcpp 4.3.2 --quiet',
+            'haxelib install lime 8.1.3 --quiet',
+            'haxelib install openfl 9.3.3 --quiet',
+            'haxelib git flixel https://github.com/moxie-coder/flixel a0ebd28a --quiet',
+            'haxelib install flixel-addons 3.2.3 --quiet',
+            'haxelib install flixel-ui 2.6.1 --quiet',
+            'haxelib install hscript --quiet',
+            'haxelib install tjson 1.4.0 --quiet',
+            'haxelib git away3d https://github.com/moxie-coder/away3d 14dcdbc --quiet',
+            'haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 6d11b11 --quiet',
+            'haxelib git linc_luajit https://github.com/superpowers04/linc_luajit daf0664 --quiet',
+            'haxelib git funkin.vis https://github.com/FunkinCrew/funkVis a1baf62 --quiet',
+            'haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git 57f5d47 --quiet',
+            'haxelib git hxdiscord_rpc https://github.com/MAJigsaw77/hxdiscord_rpc 2ca5930 --quiet',
+            'haxelib install hxvlc 1.9.2 --quiet'
+          )
+          foreach ($c in $cmds) {
+            Write-Host "---- $c"
+            Invoke-Expression "$c *>&1" | Tee-Object -FilePath install.log -Append
+            if ($LASTEXITCODE -ne 0) { Add-Content install.log "STEP FAILED: $c"; Write-Host "STEP FAILED: $c"; exit 1 }
+          }
 
       - name: Patch flixel-ui version gate
         shell: pwsh
@@ -82,4 +89,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if (Test-Path build.log) { gh release create "log-${{ github.run_number }}" build.log -t "log ${{ github.run_number }}" -n "failure" }
+          $logs = @('install.log','build.log') | Where-Object { Test-Path $_ }
+          if ($logs.Count -gt 0) { gh release create "log-${{ github.run_number }}" @logs -t "log ${{ github.run_number }}" -n "failure" }
+          else { gh release create "log-${{ github.run_number }}" -t "log ${{ github.run_number }}" -n "no logs captured" }
