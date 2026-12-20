@@ -1,0 +1,26 @@
+name: diag
+on:
+  push:
+    branches: [ ci-diag ]
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - name: setup haxe
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+      - name: version
+        shell: cmd
+        run: |
+          haxe --version
+          haxelib version
+      - name: haxelib setup
+        shell: cmd
+        run: haxelib setup C:/haxelib
+      - name: install hxcpp
+        shell: cmd
+        run: haxelib install hxcpp --quiet
+      - name: done
+        shell: cmd
+        run: echo DIAG_OK
