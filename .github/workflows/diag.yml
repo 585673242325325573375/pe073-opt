@@ -6,21 +6,23 @@ jobs:
   win:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
       - name: setup haxe
         uses: krdlab/setup-haxe@master
         with:
           haxe-version: 4.3.6
-      - name: version
-        shell: cmd
-        run: |
-          haxe --version
-          haxelib version
       - name: haxelib setup
         shell: cmd
         run: haxelib setup C:/haxelib
       - name: install hxcpp
         shell: cmd
         run: haxelib install hxcpp --quiet
+      - name: install deps from hmm.json
+        shell: cmd
+        run: haxe -cp ./setup -D analyzer-optimize -main Main --interp
+      - name: list libs
+        shell: cmd
+        run: haxelib list
       - name: done
         shell: cmd
-        run: echo DIAG_OK
+        run: echo DIAG2_OK
