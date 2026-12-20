@@ -516,21 +516,27 @@ class LiveRecorder
 		try { if (FileSystem.exists(tmp)) FileSystem.deleteFile(tmp); } catch (e:Dynamic) {};
 
 		var args:Array<String> = ['-hide_banner', '-loglevel', 'error', '-y', '-i', video];
-		for (p in audioIns) args.push('-i', p);
+		for (p in audioIns) { args.push('-i'); args.push(p); }
 
 		if (audioIns.length == 1)
 		{
 			// 只有 Inst：不做混音，直接映射
-			args.push('-map', '0:v', '-map', '1:a');
+			args.push('-map'); args.push('0:v');
+			args.push('-map'); args.push('1:a');
 		}
 		else
 		{
 			var ins:String = '';
 			for (i in 1...(audioIns.length + 1)) ins += '[' + i + ':a]';
-			args.push('-filter_complex', ins + 'amix=inputs=' + audioIns.length + ':duration=longest[a]',
-				'-map', '0:v', '-map', '[a]');
+			args.push('-filter_complex');
+			args.push(ins + 'amix=inputs=' + audioIns.length + ':duration=longest[a]');
+			args.push('-map'); args.push('0:v');
+			args.push('-map'); args.push('[a]');
 		}
-		args.push('-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', tmp);
+		args.push('-c:v'); args.push('copy');
+		args.push('-c:a'); args.push('aac');
+		args.push('-b:a'); args.push('192k');
+		args.push('-shortest'); args.push(tmp);
 
 		try
 		{

@@ -366,6 +366,8 @@ Would you like to create a backup now?" => "您的游戏数据（分数、设置
 		"Bad! Hit Window" => "Bad判定区间",
 		"Safe Frames" => "容错判定帧",
 		"Sustains as One Note" => "长条视为一个音符",
+		"WR Mode" => "WR 模式",
+		"If checked, fake note volumes (Change Note Multiplier)\nare ignored: totals only count real chart notes.\nTurn this on when submitting a world record." => "开启后忽略假物量（Change Note Multiplier），\n物量只统计谱面真实颗数。\n申报世界纪录时请开启。",
 		"Low Quality" => "低质量",
 		"Anti-Aliasing" => "全局抗锯齿",
 		"Shaders" => "着色器",
@@ -888,6 +890,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_split_desc':
 				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'
 				   : '开（默认）：上面的预算按「每侧各自」算 —— 设 400 万就是我这 400 万、对方也 400 万，对方物量再大也吃不掉我的额度，合唱谱不会互相拖垮。关：两侧共用一个预算，按谱面实际密度分配，一侧吃多了另一侧就少。';
+			case 'opt_sp_te_draw':       en ? 'TE-style draw skip (experimental)' : 'TE 式绘制跳过（实验）';
+			case 'opt_sp_te_draw_desc':
+				en ? 'ON: notes are not created one by one. A fixed pool is filled every frame by pixel spacing: skipped notes are simply not drawn, the visible ones stay evenly spaced. Only works with Super Performance Mode + a full-table (.hcc) cache.'
+				   : '开：不再逐颗新建箭头对象，每帧按像素间距往固定池里填。被跳过的只是不画，可见的箭头间距恒定、观感连续。仅超级性能模式 + 整表(.hcc)缓存下生效。';
 			case 'opt_horizon':          en ? 'Visible-horizon spawn clamp' : '可视地平线收紧';
 			case 'opt_horizon_desc':
 				en ? 'ON: only build notes that are actually inside the screen travel range (about 250-400 ms ahead), instead of the full 2 s spawn window. Same on-screen limit now all lands on visible arrows, so the chart looks ~8x denser at the same object count and the same fps. OFF: old behaviour (most objects sit off-screen).'
