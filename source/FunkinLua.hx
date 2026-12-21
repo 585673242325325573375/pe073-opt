@@ -88,7 +88,7 @@ class FunkinLua {
 	public var closed:Bool = false;
 
 	#if hscript
-	public static var hscript:HScript = null;
+	public static var hscript:psychlua.HScript = null;
 	#end
 
 	var ffmpegDuration:Float = 1;
@@ -3032,7 +3032,7 @@ class FunkinLua {
 		if(hscript == null)
 		{
 			trace('initializing haxe interp for: $scriptName');
-			hscript = new HScript(); //TO DO: Fix issue with 2 scripts not being able to use the same variable names
+			hscript = new psychlua.HScript(); //TO DO: Fix issue with 2 scripts not being able to use the same variable names
 		}
 	}
 	#end

@@ -1,5 +1,7 @@
 package backend;
 
+using StringTools;
+
 import tjson.TJSON;
 
 import haxe.Json;
