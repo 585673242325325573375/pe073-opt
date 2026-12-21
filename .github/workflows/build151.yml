@@ -1,0 +1,73 @@
+name: Build 151
+
+on:
+  push:
+    branches: [ jse151 ]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@main
+
+      # 官方仓库的 assets / setup / hmm.json 太大，不进本仓库，构建时拉一次
+      - name: Fetch official 1.51.1 skeleton
+        shell: bash
+        run: |
+          set -e
+          echo "下载官方 1.51.1 源码包..."
+          curl -sSL -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1"
+          ls -lh /tmp/js.tgz
+          tar -xzf /tmp/js.tgz -C /tmp
+          SRC=/tmp/FNF-JS-Engine-1.51.1
+          cp -r "$SRC/assets" .
+          cp -r "$SRC/setup" .
+          cp "$SRC/hmm.json" .
+          # setup/windows.bat 末尾的 pause 在 CI 里会卡住
+          sed -i '/^pause/d' setup/windows.bat
+          echo "assets 文件数: $(find assets -type f | wc -l)"
+          echo "setup 文件数: $(find setup -type f | wc -l)"
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install Haxelib
+        shell: cmd
+        run: |
+          haxelib setup C:/haxelib
+          haxelib install hxcpp > /dev/null --quiet
+          call setup\windows.bat
+
+      - name: Compile hxcpp
+        shell: cmd
+        run: |
+          cd /d C:\haxelib\hxcpp\git\tools\run
+          haxe compile.hxml
+          cd ..
+          cd hxcpp
+          haxe compile.hxml
+
+      - name: Build
+        shell: pwsh
+        run: |
+          if (Test-Path assets/preload/gameRenders/renderlinux.sh) { Remove-Item -Force assets/preload/gameRenders/renderlinux.sh }
+          haxelib run lime build windows -D commit
+
+      - name: Check output
+        shell: pwsh
+        run: |
+          if (Test-Path build/release/windows/bin) {
+            Get-ChildItem build/release/windows/bin | Select-Object Name, Length | Format-Table -AutoSize
+            Write-Host "文件总数: $((Get-ChildItem build/release/windows/bin -Recurse -File).Count)"
+          } else {
+            Write-Error "构建目录不存在，编译失败"
+          }
+
+      - name: Upload
+        uses: actions/upload-artifact@main
+        with:
+          name: win151
+          path: build/release/windows/bin
