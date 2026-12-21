@@ -318,13 +318,22 @@ class Controls extends FlxActionSet
 
 	// ===== 0.7.3 兼容：按名字查询按键（模组 HScript 的 keyPressed/keyReleased 会调）=====
 	public function justPressed(name:String):Bool
-		return FlxG.keys.anyJustPressed([cast name.toUpperCase()]);
+	{
+		var k = FlxKey.fromString(name);
+		return k == null ? false : FlxG.keys.anyJustPressed([k]);
+	}
 
 	public function pressed(name:String):Bool
-		return FlxG.keys.anyPressed([cast name.toUpperCase()]);
+	{
+		var k = FlxKey.fromString(name);
+		return k == null ? false : FlxG.keys.anyPressed([k]);
+	}
 
 	public function justReleased(name:String):Bool
-		return FlxG.keys.anyJustReleased([cast name.toUpperCase()]);
+	{
+		var k = FlxKey.fromString(name);
+		return k == null ? false : FlxG.keys.anyJustReleased([k]);
+	}
 
 	public static var instance:Controls;
 
