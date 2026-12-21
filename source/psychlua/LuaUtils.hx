@@ -2,13 +2,15 @@ package psychlua;
 
 import tjson.TJSON;
 
-import backend.WeekData;
-import objects.Character;
+using StringTools;
+
+import WeekData;
+import Character;
 
 import openfl.display.BlendMode;
 import Type.ValueType;
 
-import substates.GameOverSubstate;
+import GameOverSubstate;
 
 typedef LuaTweenOptions = {
 	type:FlxTweenType,

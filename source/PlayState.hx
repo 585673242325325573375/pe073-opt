@@ -23,6 +23,7 @@ import StageData;
 import FunkinLua;
 #if hscript
 import psychlua.HScript;
+import tea.SScript;
 #end
 import DialogueBoxPsych;
 import Conductor.Rating;
@@ -6505,6 +6506,25 @@ class PlayState extends MusicBeatState
 	}
 
 	#if LUA_ALLOWED
+	// ===== 0.7.3 脚本统一入口：同时派发给 Lua 与 HScript =====
+	public function callOnScripts(funcToCall:String, args:Array<Dynamic> = null, ?ignoreStops:Bool = false, exclusions:Array<String> = null, excludeValues:Array<Dynamic> = null):Dynamic
+	{
+		var returnVal:Dynamic = callOnLuas(funcToCall, args, ignoreStops, exclusions, excludeValues);
+		#if hscript
+		if(returnVal == FunkinLua.Function_Continue)
+			returnVal = callOnHScript(funcToCall, args, ignoreStops, exclusions, excludeValues);
+		#end
+		return returnVal;
+	}
+
+	public function setOnHScript(variable:String, value:Dynamic)
+	{
+		#if hscript
+		for(script in hscriptArray)
+			if(script != null) script.set(variable, value);
+		#end
+	}
+
 	// ===== 0.7.3 HScript 运行时（移植自 Psych 0.7.3 PlayState）=====
 	#if hscript
 	public function startHScriptsNamed(scriptFile:String)

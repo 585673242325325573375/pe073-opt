@@ -6,7 +6,7 @@ import psychlua.LuaUtils;
 import psychlua.CustomSubstate;
 
 #if LUA_ALLOWED
-import psychlua.FunkinLua;
+import FunkinLua;
 #end
 
 #if hscript
@@ -19,20 +19,20 @@ class HScript extends SScript
 	public var parentLua:FunkinLua;
 	public static function initHaxeModule(parent:FunkinLua)
 	{
-		if(parent.hscript == null)
+		if(FunkinLua.hscript == null)
 		{
 			trace('initializing haxe interp for: ${parent.scriptName}');
-			parent.hscript = new HScript(parent);
+			FunkinLua.hscript = new HScript(parent);
 		}
 	}
 
 	public static function initHaxeModuleCode(parent:FunkinLua, code:String, ?varsToBring:Any = null)
 	{
-		var hs:HScript = try parent.hscript catch (e) null;
+		var hs:HScript = try FunkinLua.hscript catch (e) null;
 		if(hs == null)
 		{
 			trace('initializing haxe interp for: ${parent.scriptName}');
-			parent.hscript = new HScript(parent, code, varsToBring);
+			FunkinLua.hscript = new HScript(parent, code, varsToBring);
 		}
 		else
 		{
@@ -93,7 +93,7 @@ class HScript extends SScript
 		set('FlxTween', flixel.tweens.FlxTween);
 		set('FlxEase', flixel.tweens.FlxEase);
 		set('FlxColor', CustomFlxColor);
-		set('Countdown', backend.BaseStage.Countdown);
+		set('Countdown', BaseStage.Countdown);
 		set('PlayState', PlayState);
 		set('Paths', Paths);
 		set('Conductor', Conductor);
@@ -103,7 +103,7 @@ class HScript extends SScript
 		#end
 		set('Character', Character);
 		set('Alphabet', Alphabet);
-		set('Note', objects.Note);
+		set('Note', Note);
 		set('CustomSubstate', CustomSubstate);
 		#if (!flash && sys)
 		set('FlxRuntimeShader', flixel.addons.display.FlxRuntimeShader);
