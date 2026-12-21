@@ -90,6 +90,7 @@ class TitleState extends MusicBeatState
 
 	override public function create():Void
 	{
+		BootLog.log('TitleState', 'create 开始');
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 
@@ -97,9 +98,15 @@ class TitleState extends MusicBeatState
 		// ???
 		MusicBeatState.windowNameSuffix = "";
 
-		MusicBeatState.windowNamePrefix = Assets.getText(Paths.txt("windowTitleBase", "preload"));
+		try {
+			var baseTitle:String = Assets.getText(Paths.txt("windowTitleBase", "preload"));
+			if (baseTitle != null && baseTitle.length > 0) MusicBeatState.windowNamePrefix = baseTitle;
+		} catch (e:Dynamic) {
+			BootLog.log('TitleState', 'windowTitleBase 读取失败，保留默认窗口名: ' + Std.string(e));
+		}
 
 		curWacky = FlxG.random.getObject(getIntroTextShit());
+		if (curWacky == null || curWacky.length < 2) curWacky = ['Friday', 'Night'];
 
 		// DEBUG BULLSHIT
 
@@ -146,7 +153,7 @@ class TitleState extends MusicBeatState
 		Highscore.load();
 
 		// IGNORE THIS!!!
-		titleJSON = Json.parse(Paths.getTextFromFile('images/gfDanceTitle.json'));
+		titleJSON = loadTitleJSON();
 
 		if(!initialized)
 		{
@@ -175,16 +182,45 @@ class TitleState extends MusicBeatState
 			FlxG.switchState(FlashingState.new);
 		} else {
 			if (initialized)
-				startIntro();
+				safeStartIntro();
 			else
 			{
 				new FlxTimer().start(1, function(tmr:FlxTimer)
 				{
-					startIntro();
+					if (FlxG.state == this) safeStartIntro();
 				});
 			}
 		}
 		#end
+
+		armIntroBailout();
+		BootLog.log('TitleState', 'create 结束，菜单音乐=' + (FlxG.sound.music != null ? '已加载' : '未加载'));
+	}
+
+	// startIntro 里全是资源加载，任何一处缺失都不该把整页打死
+	function safeStartIntro():Void
+	{
+		try {
+			startIntro();
+		} catch (e:Dynamic) {
+			BootLog.log('TitleState', 'startIntro 异常，直接跳过 credits: ' + Std.string(e));
+			try { skipIntro(); } catch (e2:Dynamic) {}
+		}
+	}
+
+	// credits 靠 beatHit 推进（要 17 拍）。只要音乐/BPM 有一环不对就永远走不完，
+	// 所以再加一层时间兜底：10 秒后强制结束开场，保证标题页一定可见可点。
+	var introBailoutArmed:Bool = false;
+	function armIntroBailout():Void
+	{
+		if (introBailoutArmed) return;
+		introBailoutArmed = true;
+		new FlxTimer().start(10, function(_) {
+			if (FlxG.state == this && !skippedIntro) {
+				BootLog.log('TitleState', 'credits 10 秒未走完，强制结束开场');
+				skipIntro();
+			}
+		});
 	}
 
 	var logoBl:FlxSprite;
@@ -331,22 +367,20 @@ class TitleState extends MusicBeatState
 		logoBl.shader = swagShader.shader;
 
 		titleText = new FlxSprite(titleJSON.startx, titleJSON.starty);
-		#if (desktop && MODS_ALLOWED)
-		var path = "mods/" + Paths.currentModDirectory + "/images/titleEnter.png";
-		//trace(path, FileSystem.exists(path));
-		if (!FileSystem.exists(path)){
-			path = "mods/images/titleEnter.png";
+		// 原先这里在 desktop+MODS_ALLOWED 下硬编码读 assets/images/titleEnter.png，
+		// 绕过了 Paths 的 mods 覆盖与库映射，图集一旦不在该位置就整页崩。
+		// 统一走 Paths.getSparrowAtlas，并做两级降级，保证标题页永远能起来。
+		try {
+			titleText.frames = Paths.getSparrowAtlas('titleEnter');
+		} catch (e:Dynamic) {
+			BootLog.log('TitleState', 'titleEnter 图集加载失败，降级: ' + Std.string(e));
+			try {
+				titleText.loadGraphic(Paths.image('titleEnter'));
+			} catch (e2:Dynamic) {
+				BootLog.log('TitleState', 'titleEnter 贴图也缺失，用占位块: ' + Std.string(e2));
+				titleText.makeGraphic(320, 96, 0x00000000);
+			}
 		}
-		//trace(path, FileSystem.exists(path));
-		if (!FileSystem.exists(path)){
-			path = "assets/images/titleEnter.png";
-		}
-		//trace(path, FileSystem.exists(path));
-		titleText.frames = FlxAtlasFrames.fromSparrow(BitmapData.fromFile(path),File.getContent(StringTools.replace(path,".png",".xml")));
-		#else
-
-		titleText.frames = Paths.getSparrowAtlas('titleEnter');
-		#end
 		var animFrames:Array<FlxFrame> = [];
 		@:privateAccess {
 			titleText.animation.findByPrefix(animFrames, "ENTER IDLE");
@@ -362,12 +396,16 @@ class TitleState extends MusicBeatState
 		else {
 			newTitle = false;
 			
-			titleText.animation.addByPrefix('idle', "Press Enter to Begin", 24);
-			titleText.animation.addByPrefix('press', "ENTER PRESSED", 24);
+			try {
+				titleText.animation.addByPrefix('idle', "Press Enter to Begin", 24);
+				titleText.animation.addByPrefix('press', "ENTER PRESSED", 24);
+			} catch (e:Dynamic) {
+				BootLog.log('TitleState', 'titleEnter 没有可用动画帧，静态显示');
+			}
 		}
 		
 		titleText.antialiasing = ClientPrefs.globalAntialiasing;
-		titleText.animation.play('idle');
+		try { titleText.animation.play('idle'); } catch (e:Dynamic) {}
 		titleText.updateHitbox();
 		add(titleText);
 
@@ -377,6 +415,10 @@ class TitleState extends MusicBeatState
 
 		blackScreen = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		credGroup.add(blackScreen);
+		// 这块全屏黑幕原本一进标题页就盖在最上层，只有 credits 播到第 17 拍（beatHit）
+		// 才会被 skipIntro 移除。一旦菜单音乐/BPM 异常，beatHit 永不触发，玩家看到的就是
+		// 「动画播完 → 永久纯黑，帧率和内存还在跳」。默认隐藏，credits 真要出现时再打开。
+		blackScreen.visible = false;
 
 		credTextShit = new Alphabet(0, 0, "", true);
 		credTextShit.screenCenter();
@@ -399,17 +441,80 @@ class TitleState extends MusicBeatState
 			initialized = true;
 	}
 
+	static function defaultTitleJSON():TitleData
+	{
+		return {
+			titlex: -150,
+			titley: 1500,
+			startx: 100,
+			starty: 576,
+			gfx: 512,
+			gfy: 40,
+			backgroundSprite: "",
+			bpm: 102,
+			endY: -100
+		};
+	}
+
+	// 标题页所有布局都来自这个 json；读失败会直接空引用崩在 new FlxSprite 上，
+	// 所以这里必须兜底而不是裸 Json.parse
+	function loadTitleJSON():TitleData
+	{
+		var out:TitleData = defaultTitleJSON();
+		try
+		{
+			var raw:String = Paths.getTextFromFile('images/gfDanceTitle.json');
+			if (raw == null || raw.trim().length == 0)
+				throw 'gfDanceTitle.json 为空或不存在';
+
+			var d:Dynamic = Json.parse(raw);
+			if (d == null) throw 'gfDanceTitle.json 解析结果为空';
+
+			if (d.titlex != null) out.titlex = d.titlex;
+			if (d.titley != null) out.titley = d.titley;
+			if (d.startx != null) out.startx = d.startx;
+			if (d.starty != null) out.starty = d.starty;
+			if (d.gfx != null) out.gfx = d.gfx;
+			if (d.gfy != null) out.gfy = d.gfy;
+			if (d.backgroundSprite != null) out.backgroundSprite = d.backgroundSprite;
+			if (d.bpm != null) out.bpm = d.bpm;
+			if (d.endY != null) out.endY = d.endY;
+
+			if (out.bpm <= 0) out.bpm = 102;
+			if (out.backgroundSprite == null) out.backgroundSprite = '';
+			BootLog.log('TitleState', 'titleJSON 读取成功 bpm=' + out.bpm);
+		}
+		catch (e:Dynamic)
+		{
+			BootLog.log('TitleState', 'titleJSON 读取失败，用内置默认值: ' + Std.string(e));
+			out = defaultTitleJSON();
+		}
+		return out;
+	}
+
 	function getIntroTextShit():Array<Array<String>>
 	{
-		var fullText:String = Assets.getText(Paths.txt('introText'));
+		var fullText:String = '';
+		try {
+			fullText = Assets.getText(Paths.txt('introText'));
+		} catch (e:Dynamic) {
+			BootLog.log('TitleState', 'introText 读取失败: ' + Std.string(e));
+		}
+		if (fullText == null || fullText.trim().length == 0)
+			fullText = 'Friday--Night\nFunkin--Engine\nPsych--0.7.3';
 
 		var firstArray:Array<String> = fullText.split('\n');
 		var swagGoodArray:Array<Array<String>> = [];
 
 		for (i in firstArray)
 		{
-			swagGoodArray.push(i.split('--'));
+			var parts:Array<String> = i.split('--');
+			if (parts == null || parts.length < 2) parts = [i, ''];
+			swagGoodArray.push(parts);
 		}
+
+		if (swagGoodArray.length == 0)
+			swagGoodArray.push(['Friday', 'Night']);
 
 		return swagGoodArray;
 	}
@@ -423,6 +528,7 @@ class TitleState extends MusicBeatState
 	{
 		if (FlxG.sound.music != null)
 			Conductor.songPosition = FlxG.sound.music.time;
+		// 音乐为 null 的兜底在 MusicBeatState.update 里统一处理，避免重复推进
 		// FlxG.watch.addQuick('amp', FlxG.sound.music.amplitude);
 
 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
@@ -506,7 +612,7 @@ class TitleState extends MusicBeatState
 				titleText.color = FlxColor.WHITE;
 				titleText.alpha = 1;
 				
-				if(titleText != null) titleText.animation.play('press');
+				if(titleText != null) { try titleText.animation.play('press'); catch (e:Dynamic) {} }
 
 				FlxG.camera.flash(ClientPrefs.flashing ? FlxColor.WHITE : 0x4CFFFFFF, 1);
 				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
@@ -541,6 +647,9 @@ class TitleState extends MusicBeatState
 
 	function createCoolText(textArray:Array<String>, ?offset:Float = 0)
 	{
+		// credits 真的要出现时才铺黑底，平时保持标题页可见
+		if (blackScreen != null) blackScreen.visible = true;
+
 		for (i in 0...textArray.length)
 		{
 			var money:Alphabet = new Alphabet(0, 0, textArray[i], true);
@@ -583,15 +692,16 @@ class TitleState extends MusicBeatState
 
 		FlxTween.tween(FlxG.camera, {zoom: 1}, Conductor.crochet / 1200, {ease: FlxEase.quadOut});
 
-		if(logoBl != null)
-			logoBl.animation.play('bump', true);
+		if(logoBl != null) { try logoBl.animation.play('bump', true); catch (e:Dynamic) {} }
 
 		if(gfDance != null) {
 			danceLeft = !danceLeft;
-			if (danceLeft)
-				gfDance.animation.play('danceRight');
-			else
-				gfDance.animation.play('danceLeft');
+			try {
+				if (danceLeft)
+					gfDance.animation.play('danceRight');
+				else
+					gfDance.animation.play('danceLeft');
+			} catch (e:Dynamic) {}
 		}
 
 		if(!closedState) {
@@ -601,7 +711,7 @@ class TitleState extends MusicBeatState
 				case 1:
 					FlxG.sound.playMusic(Paths.music('freakyMenu-' + ClientPrefs.daMenuMusic), 0);
 
-					FlxG.sound.music.fadeIn(4, 0, 0.7);
+					if (FlxG.sound.music != null) FlxG.sound.music.fadeIn(4, 0, 0.7);
 				case 2:
 					#if PSYCH_WATERMARKS
 					createCoolText(['Psych Engine by'], 40);
@@ -654,22 +764,28 @@ class TitleState extends MusicBeatState
 	{
 		if (!skippedIntro)
 		{
-			FlxTween.tween(logoBl, {y: titleJSON.endY}, 1.4, {ease: FlxEase.expoInOut});
-
-			logoBl.angle = -4;
-
-			new FlxTimer().start(0.01, function(tmr:FlxTimer)
+			// logoBumpin 图集缺失时 logoBl 会是 null，这里判空避免兜底路径再崩一次
+			if (logoBl != null)
 			{
-				if (logoBl.angle == -4)
-					FlxTween.angle(logoBl, logoBl.angle, 4, 4, {ease: FlxEase.quartInOut});
-				if (logoBl.angle == 4)
-					FlxTween.angle(logoBl, logoBl.angle, -4, 4, {ease: FlxEase.quartInOut});
-			}, 0);
+				FlxTween.tween(logoBl, {y: titleJSON.endY}, 1.4, {ease: FlxEase.expoInOut});
+
+				logoBl.angle = -4;
+
+				new FlxTimer().start(0.01, function(tmr:FlxTimer)
+				{
+					if (logoBl.angle == -4)
+						FlxTween.angle(logoBl, logoBl.angle, 4, 4, {ease: FlxEase.quartInOut});
+					if (logoBl.angle == 4)
+						FlxTween.angle(logoBl, logoBl.angle, -4, 4, {ease: FlxEase.quartInOut});
+				}, 0);
+			}
 
 			remove(ngSpr);
-			remove(credGroup);
+			if (credGroup != null) remove(credGroup);
 			FlxG.camera.flash(FlxColor.WHITE, 4);
 			skippedIntro = true;
+			if (titleText != null) { titleText.alpha = 1; titleText.color = FlxColor.WHITE; }
+			BootLog.log('TitleState', 'skipIntro 完成，标题页可交互');
 		}
 	}
 }

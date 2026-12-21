@@ -139,6 +139,11 @@ class Main extends Sprite {
 
 		addChild(new FlxGame(game.width, game.height, game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
 
+		// 启动看门狗：开场动画 / 标题页这类"没异常、没未响应、就是不动"的卡死，
+		// 异常捕获抓不到，只能按状态超时兜底强制推进，并把每一步写进 bootlog.txt
+		BootLog.log('Main', 'setupGame 完成，看门狗已挂载');
+		FlxG.signals.preUpdate.add(BootWatchdog.tick);
+
 		fpsVar = new FPSCounter(3, 3, 0x00FFFFFF);
 		addChild(fpsVar);
 

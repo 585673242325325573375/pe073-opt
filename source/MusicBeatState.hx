@@ -90,6 +90,12 @@ class MusicBeatState extends FlxUIState
 	{
 		oldStep = curStep;
 
+		// 菜单态（不在歌曲里）且没有音乐轨道时，让节拍自己走。
+		// 否则 Conductor.songPosition 永远是 0，beatHit 永不触发，
+		// 标题页 credits / 主菜单动效这类依赖拍子的逻辑会全部停死。
+		if (FlxG.sound.music == null && PlayState.SONG == null)
+			Conductor.songPosition += elapsed * 1000;
+
 		updateCurStep();
 		updateBeat();
 
