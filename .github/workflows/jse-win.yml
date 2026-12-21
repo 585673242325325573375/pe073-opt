@@ -40,7 +40,8 @@ jobs:
             'haxelib git funkin.vis https://github.com/FunkinCrew/funkVis a1baf62 --quiet',
             'haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git 57f5d47 --quiet',
             'haxelib git hxdiscord_rpc https://github.com/MAJigsaw77/hxdiscord_rpc 2ca5930 --quiet',
-            'haxelib install hxvlc 1.9.2 --quiet'
+            'haxelib install hxvlc 1.9.2 --quiet',
+            'haxelib install SScript 23.0.0 --quiet'
           )
           foreach ($c in $cmds) {
             Write-Host "---- $c"
