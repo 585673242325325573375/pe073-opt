@@ -3403,6 +3403,8 @@ class FunkinLua {
 
 	var lastCalledFunction:String = '';
 	public static var lastCalledScript:FunkinLua = null;
+	/** 0.7.3 模组支持：全局自定义函数注册表 */
+	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public function call(func:String, args:Array<Dynamic>):Dynamic {
 		#if LUA_ALLOWED
 		if(closed) return Function_Continue;

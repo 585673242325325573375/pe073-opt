@@ -446,6 +446,16 @@ class Paths
 	{
 		return getPath('shaders/$key.vert', TEXT, library);
 	}
+
+	// ===== 0.7.3 模组支持：模组内着色器路径（073 backend/Paths 有，JSE 缺）=====
+	inline static public function modsShaderFragment(key:String, ?library:String)
+	{
+		return modFolders('shaders/' + key + '.frag');
+	}
+	inline static public function modsShaderVertex(key:String, ?library:String)
+	{
+		return modFolders('shaders/' + key + '.vert');
+	}
 	inline static public function lua(key:String, ?library:String)
 	{
 		return getPath('$key.lua', TEXT, library);

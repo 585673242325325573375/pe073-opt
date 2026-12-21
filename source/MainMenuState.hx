@@ -26,9 +26,12 @@ class MainMenuState extends MusicBeatState
 {
 	public static final gitCommit:String = HaxeCommit.getGitCommitHash();
 
-	public static var psychEngineJSVersionNumber:String = '1.47.0'; //This is also used for Discord RPC
-	public static var psychEngineJSVersion:String = psychEngineJSVersionNumber #if commit + ' (Commit $gitCommit)' #end; //This is also used for Discord RPC
+	// ===== 仿 0.7.3 架构：版本号单一真值 =====
+	// 0.7.3 只有 psychEngineVersion，Title / RPC / 崩溃页 / Lua 的 version 全引用它。
+	// JSE 原本另有硬编码的 '1.47.0'（暴露给 Lua 的 jsVersion、标题界面），这里收进同一真值。
 	public static var psychEngineVersion:String = '0.7.3'; //This is also used for Discord RPC
+	public static var psychEngineJSVersionNumber:String = psychEngineVersion; //0.7.3 架构：与主版本同源
+	public static var psychEngineJSVersion:String = psychEngineVersion #if commit + ' (Commit $gitCommit)' #end; //This is also used for Discord RPC
 	public static var curSelected:Int = 0;
 
 	var menuItems:FlxTypedGroup<FlxSprite>;

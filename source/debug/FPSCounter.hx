@@ -21,7 +21,7 @@ class FPSCounter extends TextField
 
 	@:noCompletion private var times:Array<Float>;
 
-	public function new(x:Float = 10, y:Float = 10, color:Int = 0x00000000)
+	public function new(x:Float = 10, y:Float = 10, color:Int = 0x000000)
 	{
 		super();
 
@@ -104,5 +104,10 @@ class FPSCounter extends TextField
 				text += '\nCurrent substate: ${Type.getClassName(Type.getClass(FlxG.state.subState))}';
 			#if !linux text += "\nOS: " + '${System.platformLabel} ${System.platformVersion}'; #end
 		}
+
+		// 与 Psych 0.7.3 一致：默认白字，帧率低于目标一半转红
+		textColor = 0xFFFFFFFF;
+		if (currentFPS < FlxG.drawFramerate * 0.5)
+			textColor = 0xFFFF0000;
 	}
 }

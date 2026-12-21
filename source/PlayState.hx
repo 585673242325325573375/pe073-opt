@@ -21,6 +21,9 @@ import flixel.util.FlxSave;
 import Achievements;
 import StageData;
 import FunkinLua;
+#if hscript
+import psychlua.HScript;
+#end
 import DialogueBoxPsych;
 import Conductor.Rating;
 import Character.Boyfriend;
@@ -406,6 +409,9 @@ class PlayState extends MusicBeatState
 
 	// Lua shit
 	public var luaArray:Array<FunkinLua> = [];
+	#if hscript
+	public var hscriptArray:Array<HScript> = [];
+	#end
 	private var luaDebugGroup:FlxTypedGroup<DebugLuaText>;
 	public var introSoundsSuffix:String = '';
 
@@ -763,6 +769,23 @@ class PlayState extends MusicBeatState
 				}
 			}
 		}
+		#if hscript
+		// 0.7.3 模组支持：同一批目录里的 .hx 脚本
+		for (folder in foldersToCheck)
+		{
+			if(FileSystem.exists(folder))
+			{
+				for (file in FileSystem.readDirectory(folder))
+				{
+					if(file.toLowerCase().endsWith('.hx') && !filesPushed.contains(file))
+					{
+						initHScript(folder + file);
+						filesPushed.push(file);
+					}
+				}
+			}
+		}
+		#end
 		#end
 
 		// STAGE SCRIPTS
@@ -1185,6 +1208,7 @@ class PlayState extends MusicBeatState
 		generateSong(SONG.song, startOnTime);
 
 		callOnLuas('onCreate');
+		#if hscript callOnHScript('onCreate'); #end
 
 		if (SONG.event7 == null || SONG.event7 == '') SONG.event7 == 'None';
 
@@ -1616,6 +1640,7 @@ class PlayState extends MusicBeatState
 		
 		resetRPC();
 		callOnLuas('onCreatePost');
+		#if hscript callOnHScript('onCreatePost'); #end
 		stagesFunc(function(stage:BaseStage) stage.createPost());
 
 		cacheCountdown();
@@ -2193,6 +2218,7 @@ class PlayState extends MusicBeatState
 	{
 		if(startedCountdown) {
 			callOnLuas('onStartCountdown');
+			#if hscript callOnHScript('onStartCountdown'); #end
 			return;
 		}
 
@@ -2235,6 +2261,7 @@ class PlayState extends MusicBeatState
 			Conductor.songPosition = -Conductor.crochet * 5;
 			setOnLuas('startedCountdown', true);
 			callOnLuas('onCountdownStarted');
+			#if hscript callOnHScript('onCountdownStarted'); #end
 
 			var swagCounter:Int = 0;
 
@@ -2349,6 +2376,7 @@ class PlayState extends MusicBeatState
 				});
 				stagesFunc(function(stage:BaseStage) stage.countdownTick(tick, swagCounter));
 				callOnLuas('onCountdownTick', [swagCounter]);
+				#if hscript callOnHScript('onCountdownTick', [swagCounter]); #end
 
 				swagCounter += 1;
 			}, 5);
@@ -2475,6 +2503,7 @@ class PlayState extends MusicBeatState
 		scoreTxt.text = '${tempScore}\n';
 
 		callOnLuas('onUpdateScore', [miss]);
+		#if hscript callOnHScript('onUpdateScore', [miss]); #end
 	}
 
 	public function setSongTime(time:Float)
@@ -2508,10 +2537,12 @@ class PlayState extends MusicBeatState
 	public function startNextDialogue() {
 		dialogueCount++;
 		callOnLuas('onNextDialogue', [dialogueCount]);
+		#if hscript callOnHScript('onNextDialogue', [dialogueCount]); #end
 	}
 
 	public function skipDialogue() {
 		callOnLuas('onSkipDialogue', [dialogueCount]);
+		#if hscript callOnHScript('onSkipDialogue', [dialogueCount]); #end
 	}
 
 	var songTime:Float = 0;
@@ -2596,6 +2627,7 @@ class PlayState extends MusicBeatState
 		#end
 		setOnLuas('songLength', songLength);
 		callOnLuas('onSongStart');
+		#if hscript callOnHScript('onSongStart'); #end
 	}
 
 	var ogSongSpeed:Float = 0;
@@ -3108,6 +3140,7 @@ class PlayState extends MusicBeatState
 			FlxTween.globalManager.forEach(function(twn:FlxTween) if(!twn.finished) twn.active = true);
 			paused = false;
 			callOnLuas('onResume');
+			#if hscript callOnHScript('onResume'); #end
 			resetRPC(startTimer != null && startTimer.finished);
 		}
 
@@ -3311,6 +3344,7 @@ class PlayState extends MusicBeatState
 		}
 
 		callOnLuas('onUpdate', [elapsed]);
+		#if hscript callOnHScript('onUpdate', [elapsed]); #end
 		super.update(elapsed);
 
 		if (tankmanAscend && curStep > 895 && curStep < 1151)
@@ -3784,6 +3818,7 @@ class PlayState extends MusicBeatState
 		setOnLuas('cameraY', camFollowPos.y);
 		setOnLuas('botPlay', cpuControlled);
 		callOnLuas('onUpdatePost', [elapsed]);
+		#if hscript callOnHScript('onUpdatePost', [elapsed]); #end
 
 		if (shaderUpdates.length > 0)
 			for (i in shaderUpdates){
@@ -4503,6 +4538,7 @@ class PlayState extends MusicBeatState
 		}
 		stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
 		callOnLuas('onEvent', [eventName, value1, value2, strumTime]);
+		#if hscript callOnHScript('onEvent', [eventName, value1, value2, strumTime]); #end
 	}
 		
 	function sendWindowsNotification(title:String, desc:String, isEvent:Bool = false) {
@@ -4572,6 +4608,7 @@ class PlayState extends MusicBeatState
 		{
 			moveCameraToGirlfriend();
 			callOnLuas('onMoveCamera', ['gf']);
+			#if hscript callOnHScript('onMoveCamera', ['gf']); #end
 			return;
 		}
 
@@ -4579,11 +4616,13 @@ class PlayState extends MusicBeatState
 		{
 			moveCamera(true);
 			callOnLuas('onMoveCamera', ['dad']);
+			#if hscript callOnHScript('onMoveCamera', ['dad']); #end
 		}
 		else
 		{
 			moveCamera(false);
 			callOnLuas('onMoveCamera', ['boyfriend']);
+			#if hscript callOnHScript('onMoveCamera', ['boyfriend']); #end
 		}
 	}
 
@@ -5199,6 +5238,7 @@ class PlayState extends MusicBeatState
 				}
 				else {
 					callOnLuas('onGhostTap', [key]);
+					#if hscript callOnHScript('onGhostTap', [key]); #end
 					if (!opponentChart && ClientPrefs.ghostTapAnim && ClientPrefs.charsAndBG)
 					{
 						boyfriend.playAnim(singAnimations[Std.int(Math.abs(key))], true);
@@ -5229,6 +5269,7 @@ class PlayState extends MusicBeatState
 				spr.resetAnim = 0;
 			}
 			callOnLuas('onKeyPress', [key]);
+			#if hscript callOnHScript('onKeyPress', [key]); #end
 		}
 	}
 
@@ -5256,6 +5297,7 @@ class PlayState extends MusicBeatState
 				spr.resetRGB();
 			}
 			callOnLuas('onKeyRelease', [key]);
+			#if hscript callOnHScript('onKeyRelease', [key]); #end
 		}
 	}
 
@@ -5409,6 +5451,7 @@ class PlayState extends MusicBeatState
 
 			stagesFunc(function(stage:BaseStage) stage.noteMiss(daNote));
 			callOnLuas('noteMiss', [(daNote.isSustainNote ? sustainNotes : notes).members.indexOf(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]);
+			#if hscript callOnHScript('noteMiss', [(daNote.isSustainNote ? sustainNotes : notes).members.indexOf(daNote), daNote.noteData, daNote.noteType, daNote.isSustainNote]); #end
 			if (ClientPrefs.missRating && ClientPrefs.ratingPopups) popUpScore(daNote, true);
 		}
 		if (daNoteAlt != null)
@@ -5446,6 +5489,7 @@ class PlayState extends MusicBeatState
 			if (ClientPrefs.ratingCounter && judgeCountUpdateFrame <= 4) updateRatingCounter();
 
 			callOnLuas('noteMiss', [null, daNoteAlt.noteData, daNoteAlt.noteType, daNoteAlt.isSustainNote]);
+			#if hscript callOnHScript('noteMiss', [null, daNoteAlt.noteData, daNoteAlt.noteType, daNoteAlt.isSustainNote]); #end
 		}
 	}
 
@@ -5489,6 +5533,7 @@ class PlayState extends MusicBeatState
 		
 		stagesFunc(function(stage:BaseStage) stage.noteMissPress(direction));
 		callOnLuas('noteMissPress', [direction]);
+		#if hscript callOnHScript('noteMissPress', [direction]); #end
 	}
 
 	//This function handles note spawning.
@@ -5735,6 +5780,7 @@ class PlayState extends MusicBeatState
 			if (!ClientPrefs.noHitFuncs) 
 			{
 				callOnLuas((oppTrigger ? 'opponentNoteHit' : 'goodNoteHit'), [(note.isSustainNote ? sustainNotes : notes).members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
+				#if hscript callOnHScript((oppTrigger ? 'opponentNoteHit' : 'goodNoteHit'), [(note.isSustainNote ? sustainNotes : notes).members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]); #end
 				stagesFunc(function(stage:BaseStage) (oppTrigger ? stage.opponentNoteHit(note) : stage.goodNoteHit(note)));
 			}
 
@@ -5870,6 +5916,7 @@ class PlayState extends MusicBeatState
 			if (!ClientPrefs.noHitFuncs) 
 			{
 				callOnLuas((!opponentChart ? 'opponentNoteHit' : 'goodNoteHit'), [(daNote.isSustainNote ? sustainNotes : notes).members.indexOf(daNote), Math.abs(daNote.noteData), daNote.noteType, daNote.isSustainNote]);
+				#if hscript callOnHScript((!opponentChart ? 'opponentNoteHit' : 'goodNoteHit'), [(daNote.isSustainNote ? sustainNotes : notes).members.indexOf(daNote), Math.abs(daNote.noteData), daNote.noteType, daNote.isSustainNote]); #end
 				stagesFunc(function(stage:BaseStage) (!opponentChart ? stage.opponentNoteHit(daNote) : stage.goodNoteHit(daNote)));
 			}
 
@@ -6132,6 +6179,7 @@ class PlayState extends MusicBeatState
 		
 		setOnLuas('curStep', curStep);
 		callOnLuas('onStepHit');
+		#if hscript callOnHScript('onStepHit'); #end
 	}
 
 	var lastBeatHit:Int = -1;
@@ -6181,6 +6229,7 @@ class PlayState extends MusicBeatState
 
 		setOnLuas('curBeat', curBeat); //DAWGG?????
 		callOnLuas('onBeatHit');
+		#if hscript callOnHScript('onBeatHit'); #end
 	}
 	public function characterBopper(beat:Int):Void
 	{
@@ -6250,6 +6299,7 @@ class PlayState extends MusicBeatState
 
 		setOnLuas('curSection', curSection);
 		callOnLuas('onSectionHit');
+		#if hscript callOnHScript('onSectionHit'); #end
 	}
 
 	public function bopIcons(?bopBF:Bool = false)
@@ -6455,6 +6505,110 @@ class PlayState extends MusicBeatState
 	}
 
 	#if LUA_ALLOWED
+	// ===== 0.7.3 HScript 运行时（移植自 Psych 0.7.3 PlayState）=====
+	#if hscript
+	public function startHScriptsNamed(scriptFile:String)
+	{
+		var scriptToLoad:String = Paths.modFolders(scriptFile);
+		if(!FileSystem.exists(scriptToLoad))
+			scriptToLoad = Paths.getSharedPath(scriptFile);
+
+		if(FileSystem.exists(scriptToLoad))
+		{
+			if (SScript.global.exists(scriptToLoad)) return false;
+			initHScript(scriptToLoad);
+			return true;
+		}
+		return false;
+	}
+
+	public function initHScript(file:String)
+	{
+		try
+		{
+			var newScript:HScript = new HScript(null, file);
+			if(newScript.parsingException != null)
+			{
+				addTextToDebug('ERROR ON LOADING: ${newScript.parsingException.message}', FlxColor.RED);
+				newScript.destroy();
+				return;
+			}
+
+			hscriptArray.push(newScript);
+			if(newScript.exists('onCreate'))
+			{
+				var callValue = newScript.call('onCreate');
+				if(!callValue.succeeded)
+				{
+					for (e in callValue.exceptions)
+					{
+						if (e != null)
+						{
+							var len:Int = e.message.indexOf('\n') + 1;
+							if(len <= 0) len = e.message.length;
+							addTextToDebug('ERROR ($file: onCreate) - ${e.message.substr(0, len)}', FlxColor.RED);
+						}
+					}
+					newScript.destroy();
+					hscriptArray.remove(newScript);
+					trace('failed to initialize tea interp!!! ($file)');
+				}
+				else trace('initialized tea interp successfully: $file');
+			}
+		}
+		catch(e)
+		{
+			var len:Int = e.message.indexOf('\n') + 1;
+			if(len <= 0) len = e.message.length;
+			addTextToDebug('ERROR - ' + e.message.substr(0, len), FlxColor.RED);
+		}
+	}
+
+	public function callOnHScript(funcToCall:String, args:Array<Dynamic> = null, ?ignoreStops:Bool = false, exclusions:Array<String> = null, excludeValues:Array<Dynamic> = null):Dynamic {
+		var returnVal:Dynamic = FunkinLua.Function_Continue;
+
+		if(exclusions == null) exclusions = new Array();
+		if(excludeValues == null) excludeValues = new Array();
+		excludeValues.push(FunkinLua.Function_Continue);
+
+		if (hscriptArray.length < 1) return returnVal;
+
+		for(script in hscriptArray.copy()) {
+			if(script == null || !script.exists(funcToCall) || exclusions.contains(script.origin))
+				continue;
+
+			var myValue:Dynamic = null;
+			try {
+				var callValue = script.call(funcToCall, args);
+				if(!callValue.succeeded)
+				{
+					var e = callValue.exceptions[0];
+					if(e != null)
+					{
+						var len:Int = e.message.indexOf('\n') + 1;
+						if(len <= 0) len = e.message.length;
+						addTextToDebug('ERROR ($funcToCall) - ${e.message.substr(0, len)}', FlxColor.RED);
+					}
+				}
+				else
+				{
+					myValue = callValue.returnValue;
+					if(myValue != null && !ignoreStops)
+					{
+						if(excludeValues.contains(myValue)) return returnVal;
+						returnVal = myValue;
+					}
+				}
+			} catch(e:Dynamic) {
+				var len:Int = Std.string(e).indexOf('\n') + 1;
+				if(len <= 0) len = Std.string(e).length;
+				addTextToDebug('ERROR ($funcToCall) - ${Std.string(e).substr(0, len)}', FlxColor.RED);
+			}
+		}
+		return returnVal;
+	}
+	#end
+
 	public function startLuasOnFolder(luaFile:String)
 	{
 		for (script in luaArray)

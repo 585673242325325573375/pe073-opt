@@ -2,7 +2,7 @@
 <project>
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="Friday Night Funkin': Psych Engine" file="PsychEngine" packageName="com.shadowmario.psychEngine" package="com.shadowmario.psychEngine" main="Main" version="0.3.0" company="Shadow Mario" />
+	<app title="Friday Night Funkin': Psych Engine" file="PsychEngine" packageName="com.shadowmario.psychEngine" package="com.shadowmario.psychEngine" main="Main" version="0.7.3" company="Shadow Mario" />
 	<app preloader="flixel.system.FlxPreloader" />
 
 	<!-- ____________________________ Window Settings ___________________________ -->
@@ -123,6 +123,8 @@
 	<!--JS stuff needed-->
 	<haxelib name="tjson" />
 	<haxelib name="hscript" />
+	<haxelib name="SScript" />
+	<haxedef name="hscript" />
 	<haxedef name="hscriptPos" />
 	<haxelib name="linc_luajit" if="LUA_ALLOWED"/>
 	<!--<haxelib name="hxCodec" if="VIDEOS_ALLOWED"/>-->
