@@ -5,6 +5,9 @@ on:
     branches: [ jse151 ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -12,21 +15,32 @@ jobs:
     steps:
       - uses: actions/checkout@main
 
+      - name: Env info
+        shell: bash
+        run: |
+          set -x
+          pwd; ls -la; df -h .
+          echo "--- haxe ---"
+          which haxe haxelib 2>&1 || true
+
       # 官方仓库的 assets / setup / hmm.json 太大，不进本仓库，构建时拉一次
       - name: Fetch official 1.51.1 skeleton
         shell: bash
         run: |
           set -e
           echo "下载官方 1.51.1 源码包..."
-          curl -sSL -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1"
+          curl -sSL --retry 3 -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1"
           ls -lh /tmp/js.tgz
           tar -xzf /tmp/js.tgz -C /tmp
           SRC=/tmp/FNF-JS-Engine-1.51.1
-          cp -r "$SRC/assets" .
+          if [ ! -d "$SRC" ]; then echo "解压目录不存在，列出 /tmp:"; ls /tmp; exit 1; fi
+          cp -r "$SRC/assets" . || { echo "assets 拷贝失败"; exit 1; }
           cp -r "$SRC/setup" .
           cp "$SRC/hmm.json" .
-          # setup/windows.bat 末尾的 pause 在 CI 里会卡住
-          sed -i '/^pause/d' setup/windows.bat
+          # CI 从仓库根目录调用 bat，脚本开头的 cd .. 会跑到上一层，注释掉
+          sed -i -e '/^pause/d' -e 's|^cd \.\.$|rem cd .. # disabled in CI|' setup/windows.bat
+          echo "=== windows.bat 头部 ==="
+          head -8 setup/windows.bat
           echo "assets 文件数: $(find assets -type f | wc -l)"
           echo "setup 文件数: $(find setup -type f | wc -l)"
 
@@ -37,26 +51,30 @@ jobs:
       - name: Install Haxelib
         shell: cmd
         run: |
-          haxelib setup C:/haxelib
-          haxelib install hxcpp > /dev/null --quiet
-          call setup\windows.bat
+          haxelib setup C:/haxelib >> "%GITHUB_WORKSPACE%\setup.log" 2>&1
+          haxelib install hxcpp >> "%GITHUB_WORKSPACE%\setup.log" 2>&1
+          call setup\windows.bat >> "%GITHUB_WORKSPACE%\setup.log" 2>&1
+          type "%GITHUB_WORKSPACE%\setup.log"
 
       - name: Compile hxcpp
         shell: cmd
         run: |
           cd /d C:\haxelib\hxcpp\git\tools\run
-          haxe compile.hxml
+          haxe compile.hxml >> "%GITHUB_WORKSPACE%\build.log" 2>&1
           cd ..
           cd hxcpp
-          haxe compile.hxml
+          haxe compile.hxml >> "%GITHUB_WORKSPACE%\build.log" 2>&1
+          type "%GITHUB_WORKSPACE%\build.log"
 
       - name: Build
         shell: pwsh
         run: |
           if (Test-Path assets/preload/gameRenders/renderlinux.sh) { Remove-Item -Force assets/preload/gameRenders/renderlinux.sh }
-          haxelib run lime build windows -D commit
+          haxelib run lime build windows -D commit *>&1 | Tee-Object -FilePath build_log.txt
+          exit $LASTEXITCODE
 
       - name: Check output
+        if: success()
         shell: pwsh
         run: |
           if (Test-Path build/release/windows/bin) {
@@ -67,7 +85,24 @@ jobs:
           }
 
       - name: Upload
+        if: success()
         uses: actions/upload-artifact@main
         with:
           name: win151
           path: build/release/windows/bin
+
+      # 失败时把日志发成 release，匿名即可下载，不用登录
+      - name: Publish logs on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="log151-${{ github.run_number }}"
+          touch build.log setup.log build_log.txt
+          echo "=== 收集到的日志文件 ==="
+          ls -lh *.log *.txt 2>/dev/null || true
+          gh release create "$TAG" build.log setup.log build_log.txt \
+            --title "$TAG" --notes "构建失败日志" || \
+          gh release upload "$TAG" build.log setup.log build_log.txt --clobber
+          echo "日志已发布: $TAG"
