@@ -1,0 +1,84 @@
+{
+ "buttons": [
+  {
+   "name": "buttonA",
+   "graphic": "a",
+   "x": 1156,
+   "y": 596,
+   "color": "0xFF0000",
+   "ids": [
+    "A"
+   ]
+  },
+  {
+   "name": "buttonB",
+   "graphic": "b",
+   "x": 1032,
+   "y": 596,
+   "color": "0xFFCB00",
+   "ids": [
+    "B"
+   ]
+  },
+  {
+   "name": "buttonE",
+   "graphic": "e",
+   "x": 1156,
+   "y": 2,
+   "color": "0xFF7D00",
+   "ids": [
+    "E"
+   ]
+  },
+  {
+   "name": "buttonX",
+   "graphic": "x",
+   "x": 1030,
+   "y": 2,
+   "color": "0x99062D",
+   "ids": [
+    "X"
+   ]
+  },
+  {
+   "name": "buttonY",
+   "graphic": "y",
+   "x": 1156,
+   "y": 252,
+   "color": "0x4A35B9",
+   "ids": [
+    "Y"
+   ]
+  },
+  {
+   "name": "buttonZ",
+   "graphic": "z",
+   "x": 1030,
+   "y": 252,
+   "color": "0xCCB98E",
+   "ids": [
+    "Z"
+   ]
+  },
+  {
+   "name": "buttonC",
+   "graphic": "c",
+   "x": 1156,
+   "y": 127,
+   "color": "0x44FF00",
+   "ids": [
+    "C"
+   ]
+  },
+  {
+   "name": "buttonV",
+   "graphic": "v",
+   "x": 1030,
+   "y": 127,
+   "color": "0x49A9B2",
+   "ids": [
+    "V"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+export/
+.hxcpp/
+*.zip
+__pycache__/
