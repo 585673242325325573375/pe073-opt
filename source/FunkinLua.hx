@@ -51,6 +51,7 @@ import Controls;
 import DialogueBoxPsych;
 
 #if hscript
+import psychlua.HScript;
 import hscript.Parser;
 import hscript.Interp;
 import hscript.Expr;
@@ -967,7 +968,7 @@ class FunkinLua {
 			#if hscript
 			initHaxeModule();
 			try {
-				retVal = hscript.execute(codeToRun);
+				retVal = hscript.doString(codeToRun);
 			}
 			catch (e:Dynamic) {
 				luaTrace(scriptName + ":" + lastCalledFunction + " - " + e, false, false, FlxColor.RED);
@@ -3401,7 +3402,7 @@ class FunkinLua {
 		return null;
 	}
 
-	var lastCalledFunction:String = '';
+	public var lastCalledFunction:String = '';
 	public static var lastCalledScript:FunkinLua = null;
 	/** 0.7.3 模组支持：全局自定义函数注册表 */
 	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();

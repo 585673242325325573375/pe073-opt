@@ -1,5 +1,6 @@
 package psychlua;
 
+import backend.Mods;
 import flixel.FlxBasic;
 import Character;
 import psychlua.LuaUtils;
@@ -11,6 +12,8 @@ import FunkinLua;
 
 #if hscript
 import tea.SScript;
+
+using StringTools;
 class HScript extends SScript
 {
 	public var modFolder:String;
@@ -314,12 +317,6 @@ class HScript extends SScript
 		}
 	}
 
-	/** JSE 兼容：FunkinLua 的 runHaxeCode 走 hscript.execute(code) */
-	public function execute(code:String):Dynamic
-	{
-		return doString(code);
-	}
-
 	public function executeCode(?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null):TeaCall {
 		if (funcToRun == null) return null;
 
@@ -362,20 +359,20 @@ class HScript extends SScript
 		funk.addLocalCallback("runHaxeCode", function(codeToRun:String, ?varsToBring:Any = null, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null):Dynamic {
 			#if SScript
 			initHaxeModuleCode(funk, codeToRun, varsToBring);
-			final retVal:TeaCall = funk.hscript.executeCode(funcToRun, funcArgs);
+			final retVal:TeaCall = FunkinLua.hscript.executeCode(funcToRun, funcArgs);
 			if (retVal != null) {
 				if(retVal.succeeded)
 					return (retVal.returnValue == null || LuaUtils.isOfTypes(retVal.returnValue, [Bool, Int, Float, String, Array])) ? retVal.returnValue : null;
 
 				final e = retVal.exceptions[0];
-				final calledFunc:String = if(funk.hscript.origin == funk.lastCalledFunction) funcToRun else funk.lastCalledFunction;
+				final calledFunc:String = if(FunkinLua.hscript.origin == funk.lastCalledFunction) funcToRun else funk.lastCalledFunction;
 				if (e != null)
-					FunkinLua.luaTrace(funk.hscript.origin + ":" + calledFunc + " - " + e, false, false, FlxColor.RED);
+					FunkinLua.luaTrace(FunkinLua.hscript.origin + ":" + calledFunc + " - " + e, false, false, FlxColor.RED);
 				return null;
 			}
-			else if (funk.hscript.returnValue != null)
+			else if (FunkinLua.hscript.returnValue != null)
 			{
-				return funk.hscript.returnValue;
+				return FunkinLua.hscript.returnValue;
 			}
 			#else
 			FunkinLua.luaTrace("runHaxeCode: HScript isn't supported on this platform!", false, false, FlxColor.RED);
@@ -385,12 +382,12 @@ class HScript extends SScript
 		
 		funk.addLocalCallback("runHaxeFunction", function(funcToRun:String, ?funcArgs:Array<Dynamic> = null) {
 			#if SScript
-			var callValue = funk.hscript.executeFunction(funcToRun, funcArgs);
+			var callValue = FunkinLua.hscript.executeFunction(funcToRun, funcArgs);
 			if (!callValue.succeeded)
 			{
 				var e = callValue.exceptions[0];
 				if (e != null)
-					FunkinLua.luaTrace('ERROR (${funk.hscript.origin}: ${callValue.calledFunction}) - ' + e.message.substr(0, e.message.indexOf('\n')), false, false, FlxColor.RED);
+					FunkinLua.luaTrace('ERROR (${FunkinLua.hscript.origin}: ${callValue.calledFunction}) - ' + e.message.substr(0, e.message.indexOf('\n')), false, false, FlxColor.RED);
 				return null;
 			}
 			else
@@ -417,14 +414,14 @@ class HScript extends SScript
 			#end
 
 			#if SScript
-			if (funk.hscript != null)
+			if (FunkinLua.hscript != null)
 			{
 				try {
 					if (c != null)
-						funk.hscript.set(libName, c);
+						FunkinLua.hscript.set(libName, c);
 				}
 				catch (e:Dynamic) {
-					FunkinLua.luaTrace(funk.hscript.origin + ":" + funk.lastCalledFunction + " - " + e, false, false, FlxColor.RED);
+					FunkinLua.luaTrace(FunkinLua.hscript.origin + ":" + funk.lastCalledFunction + " - " + e, false, false, FlxColor.RED);
 				}
 			}
 			#else

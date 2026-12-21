@@ -1,5 +1,7 @@
 package;
 
+using StringTools;
+
 import flixel.FlxG;
 import flixel.input.FlxInput;
 import flixel.input.actions.FlxAction;
@@ -313,6 +315,16 @@ class Controls extends FlxActionSet
 
 	inline function get_RESET()
 		return _reset.check();
+
+	// ===== 0.7.3 兼容：按名字查询按键（模组 HScript 的 keyPressed/keyReleased 会调）=====
+	public function justPressed(name:String):Bool
+		return FlxG.keys.anyJustPressed([cast name.toUpperCase()]);
+
+	public function pressed(name:String):Bool
+		return FlxG.keys.anyPressed([cast name.toUpperCase()]);
+
+	public function justReleased(name:String):Bool
+		return FlxG.keys.anyJustReleased([cast name.toUpperCase()]);
 
 	public static var instance:Controls;
 
