@@ -612,7 +612,11 @@ class TitleState extends MusicBeatState
 				titleText.color = FlxColor.WHITE;
 				titleText.alpha = 1;
 				
-				if(titleText != null) { try titleText.animation.play('press'); catch (e:Dynamic) {} }
+				if(titleText != null) {
+					try {
+						titleText.animation.play('press');
+					} catch (e:Dynamic) {}
+				}
 
 				FlxG.camera.flash(ClientPrefs.flashing ? FlxColor.WHITE : 0x4CFFFFFF, 1);
 				FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
@@ -692,7 +696,11 @@ class TitleState extends MusicBeatState
 
 		FlxTween.tween(FlxG.camera, {zoom: 1}, Conductor.crochet / 1200, {ease: FlxEase.quadOut});
 
-		if(logoBl != null) { try logoBl.animation.play('bump', true); catch (e:Dynamic) {} }
+		if(logoBl != null) {
+			try {
+				logoBl.animation.play('bump', true);
+			} catch (e:Dynamic) {}
+		}
 
 		if(gfDance != null) {
 			danceLeft = !danceLeft;
