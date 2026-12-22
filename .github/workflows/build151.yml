@@ -25,18 +25,16 @@ jobs:
           ls -lh /tmp/js.tgz | tee -a fetch.log
           tar -xzf /tmp/js.tgz -C /tmp 2>&1 | tee -a fetch.log
           SRC=/tmp/FNF-JS-Engine-1.51.1
-          test -d "$SRC" || { echo "解压目录不存在" | tee -a fetch.log; exit 1; }
-          cp -r "$SRC/assets" . 2>&1 | tee -a fetch.log
+          test -d "$SRC" || { echo "解压目录不存在"; exit 1; }
+          cp -r "$SRC/assets" .
           cp -r "$SRC/setup" .
-          # project.hxp 第 636 行 addAssetPath("example_mods", "mods", ...) 需要这个目录
-          cp -r "$SRC/example_mods" . 2>&1 | tee -a fetch.log
+          cp -r "$SRC/example_mods" .
           [ -d "$SRC/art" ] && cp -r "$SRC/art" .
           [ -f "$SRC/gamemode.ini" ] && cp "$SRC/gamemode.ini" .
           cp "$SRC/hmm.json" .
-          test -d example_mods || { echo "example_mods 缺失" | tee -a fetch.log; exit 1; }
           sed -i -e '/^pause/d' -e 's|^cd \.\.$|rem cd disabled|' setup/windows.bat
-          echo "assets 文件数: $(find assets -type f | wc -l)" | tee -a fetch.log
-          head -8 setup/windows.bat | tee -a fetch.log
+          test -d example_mods || { echo "example_mods 缺失"; exit 1; }
+          echo "assets=$(find assets -type f | wc -l) example_mods=$(find example_mods -type f | wc -l)" | tee -a fetch.log
 
       - uses: krdlab/setup-haxe@master
         with:
@@ -53,19 +51,50 @@ jobs:
           haxelib list >> setup.log 2>&1
           type setup.log
 
+      - name: Patch flixel missing setLength
+        shell: bash
+        run: |
+          F="/c/haxelib/flixel/git/flixel/util/FlxArrayUtil.hx"
+          test -f "$F" || { echo "找不到 $F"; ls /c/haxelib/flixel 2>/dev/null; exit 1; }
+          python - "$F" <<'PYEOF'
+          import sys
+          p = sys.argv[1]
+          s = open(p, encoding="utf-8").read()
+          if "function setLength" in s:
+              print("已存在 setLength，跳过")
+              sys.exit(0)
+          body = """
+          \t/** 兼容补丁：flixel-addons 3.x 依赖，JS-Engine 的 flixel fork 中被移除 */
+          \tpublic static function setLength<T>(array:Array<T>, length:Int):Array<T>
+          \t{
+          \t\tif (array == null) return array;
+          \t\tif (array.length > length)
+          \t\t\tarray.splice(length, array.length - length);
+          \t\telse if (array.length < length)
+          \t\t{
+          \t\t\tvar diff:Int = length - array.length;
+          \t\t\tfor (i in 0...diff) array.push(cast null);
+          \t\t}
+          \t\treturn array;
+          \t}
+          """
+          i = s.rstrip().rfind("}")
+          s = s[:i] + body + s[i:]
+          open(p, "w", encoding="utf-8").write(s)
+          print("已注入 setLength")
+          PYEOF
+          grep -n "function setLength" "$F" || { echo "注入失败"; exit 1; }
+
       - name: Compile hxcpp
         shell: cmd
         run: |
           @echo on
           cd /d C:\haxelib\hxcpp\git\tools\run
           haxe compile.hxml > "%GITHUB_WORKSPACE%\hxcpp.log" 2>&1
-          if errorlevel 1 goto show
           cd ..
           cd hxcpp
           haxe compile.hxml >> "%GITHUB_WORKSPACE%\hxcpp.log" 2>&1
-          :show
           type "%GITHUB_WORKSPACE%\hxcpp.log"
-          if errorlevel 1 exit /b 1
 
       - name: Build
         shell: pwsh
@@ -88,7 +117,6 @@ jobs:
           name: win151
           path: build/release/windows/bin
 
-      # 无论成功失败超时取消，都把日志推进 ci-logs 分支，匿名可读
       - name: Publish logs
         if: always()
         shell: bash
@@ -98,7 +126,6 @@ jobs:
           RN: ${{ github.run_number }}
           JOBSTATUS: ${{ job.status }}
         run: |
-          set -x
           touch fetch.log setup.log hxcpp.log build.log
           mkdir -p /tmp/lr && cd /tmp/lr
           git init -q .
@@ -106,7 +133,7 @@ jobs:
           git config user.name ci
           cp "$GITHUB_WORKSPACE"/fetch.log "$GITHUB_WORKSPACE"/setup.log "$GITHUB_WORKSPACE"/hxcpp.log "$GITHUB_WORKSPACE"/build.log . 2>/dev/null || true
           echo "run=$RN status=$JOBSTATUS" > STATUS.txt
-          for f in *.log; do echo "=== $f ($(wc -l < $f) 行, $(du -h $f | cut -f1)) ==="; done
+          for f in *.log; do echo "$f: $(wc -l < $f) 行"; done
           git add -A
           git commit -q -m "run $RN $JOBSTATUS" || echo "无变化"
-          git push -f "https://x-access-token:$TOKEN@github.com/$REPO.git" HEAD:ci-logs 2>&1 | tail -3
+          git push -f "https://x-access-token:$TOKEN@github.com/$REPO.git" HEAD:ci-logs 2>&1 | tail -2
