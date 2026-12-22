@@ -51,39 +51,14 @@ jobs:
           haxelib list >> setup.log 2>&1
           type setup.log
 
-      - name: Patch flixel missing setLength
+      - name: Patch flixel FlxArrayUtil
         shell: bash
         run: |
           F="/c/haxelib/flixel/git/flixel/util/FlxArrayUtil.hx"
           test -f "$F" || { echo "找不到 $F"; ls /c/haxelib/flixel 2>/dev/null; exit 1; }
-          python - "$F" <<'PYEOF'
-          import sys
-          p = sys.argv[1]
-          s = open(p, encoding="utf-8").read()
-          if "function setLength" in s:
-              print("已存在 setLength，跳过")
-              sys.exit(0)
-          body = """
-          \t/** 兼容补丁：flixel-addons 3.x 依赖，JS-Engine 的 flixel fork 中被移除 */
-          \tpublic static function setLength<T>(array:Array<T>, length:Int):Array<T>
-          \t{
-          \t\tif (array == null) return array;
-          \t\tif (array.length > length)
-          \t\t\tarray.splice(length, array.length - length);
-          \t\telse if (array.length < length)
-          \t\t{
-          \t\t\tvar diff:Int = length - array.length;
-          \t\t\tfor (i in 0...diff) array.push(cast null);
-          \t\t}
-          \t\treturn array;
-          \t}
-          """
-          i = s.rstrip().rfind("}")
-          s = s[:i] + body + s[i:]
-          open(p, "w", encoding="utf-8").write(s)
-          print("已注入 setLength")
-          PYEOF
-          grep -n "function setLength" "$F" || { echo "注入失败"; exit 1; }
+          curl -sSL --retry 3 -o "$F" "https://raw.githubusercontent.com/HaxeFlixel/flixel/5.6.2/flixel/util/FlxArrayUtil.hx"
+          grep -q "function setLength" "$F" || { echo "覆盖后仍无 setLength"; exit 1; }
+          echo "已用官方 5.6.2 版覆盖，方法数: $(grep -c 'public static' $F)"
 
       - name: Compile hxcpp
         shell: cmd
