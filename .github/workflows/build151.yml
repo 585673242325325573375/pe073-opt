@@ -40,6 +40,16 @@ jobs:
         with:
           haxe-version: 4.3.7
 
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/release/windows/obj
+            build/release/windows/haxe
+          key: winobj-${{ github.run_id }}
+          restore-keys: |
+            winobj-
+
       - name: Install Haxelib
         shell: cmd
         run: |

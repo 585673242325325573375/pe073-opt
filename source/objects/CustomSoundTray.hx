@@ -14,12 +14,51 @@ class CustomSoundTray extends FlxSoundTray
 	var alphaTarget:Float = 0;
   var volumeMaxSound:String;
 
+	/**
+	 * 兼容取值：先用 Assets.exists 判断，避免 lime 在资源缺失时弹窗
+	 * 顺序：嵌入 ID -> 去掉 assets/ 前缀 -> 磁盘文件 -> 1x1 透明图
+	 */
+	function resolveImage(id:String):BitmapData
+	{
+		var bd:BitmapData = null;
+
+		try
+		{
+			if (Assets.exists(id)) bd = Assets.getBitmapData(id);
+		}
+		catch (e:Dynamic) {}
+
+		if (bd == null && id.indexOf('assets/') == 0)
+		{
+			var alt:String = id.substr(7);
+			try
+			{
+				if (Assets.exists(alt)) bd = Assets.getBitmapData(alt);
+			}
+			catch (e:Dynamic) {}
+		}
+
+		if (bd == null)
+		{
+			try
+			{
+				bd = BitmapData.fromFile(id);
+			}
+			catch (e:Dynamic) {}
+		}
+
+		if (bd == null)
+			bd = new BitmapData(1, 1, true, 0x00000000);
+
+		return bd;
+	}
+
 	public function new()
 	{
 		super();
 		removeChildren();
 
-		var bg:Bitmap = new Bitmap(Assets.getBitmapData('assets/soundtray/images/volumebox.png'));
+		var bg:Bitmap = new Bitmap(resolveImage('assets/soundtray/images/volumebox.png'));
 		bg.scaleX = graphicScale;
 		bg.scaleY = graphicScale;
 		bg.smoothing = true;
@@ -28,7 +67,7 @@ class CustomSoundTray extends FlxSoundTray
 		y = -height;
 		visible = false;
 
-		var backingBar:Bitmap = new Bitmap(Assets.getBitmapData('assets/soundtray/images/bars_10.png'));
+		var backingBar:Bitmap = new Bitmap(resolveImage('assets/soundtray/images/bars_10.png'));
 		backingBar.x = 9;
 		backingBar.y = 5;
 		backingBar.scaleX = graphicScale;
@@ -41,7 +80,7 @@ class CustomSoundTray extends FlxSoundTray
 
 		for (i in 1...11)
 		{
-			var bar:Bitmap = new Bitmap(Assets.getBitmapData('assets/soundtray/images/bars_$i.png'));
+			var bar:Bitmap = new Bitmap(resolveImage('assets/soundtray/images/bars_$i.png'));
 			bar.x = 9;
 			bar.y = 5;
 			bar.scaleX = graphicScale;
