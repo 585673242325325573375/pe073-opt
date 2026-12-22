@@ -1,6 +1,6 @@
 package states;
 
-import WeekData;
+import backend.WeekData;
 import editors.ChartingState;
 import flixel.addons.ui.FlxUIInputText;
 import flixel.ui.FlxButton; // for formatting the note count

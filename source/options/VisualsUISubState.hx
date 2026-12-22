@@ -1,6 +1,6 @@
 package options;
 
-import Controls;
+import backend.Controls;
 import Note;
 import StrumNote;
 import flixel.graphics.FlxGraphic;

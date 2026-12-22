@@ -1,6 +1,6 @@
 package music;
 
-import FreeplayState;
+import states.FreeplayState;
 import flixel.group.FlxGroup;
 import flixel.ui.FlxBar;
 

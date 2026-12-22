@@ -18,7 +18,7 @@ class ModsMenuState extends MusicBeatState
 	var modName:Alphabet;
 	var modDesc:FlxText;
 	var modRestartText:FlxText;
-	var modsList:ModsList = null;
+	var modsList:backend.Mods.ModsList = null;
 
 	var bgList:FlxSprite;
 	var buttonReload:MenuButton;

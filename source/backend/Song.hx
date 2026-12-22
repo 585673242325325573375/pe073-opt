@@ -7,7 +7,7 @@ import haxe.format.JsonParser;
 typedef SwagSong =
 {
 	var song:String;
-	var notes:Array<SwagSection>;
+	var notes:Array<Section.SwagSection>;
 	var events:Array<Dynamic>;
 	var bpm:Float;
 	var needsVoices:Bool;
@@ -42,7 +42,7 @@ typedef SwagSong =
 class Song
 {
 	public var song:String;
-	public var notes:Array<SwagSection>;
+	public var notes:Array<Section.SwagSection>;
 	public var events:Array<Dynamic>;
 	public var bpm:Float;
 	public var needsVoices:Bool = true;
@@ -68,7 +68,7 @@ class Song
 			songJson.events = [];
 			for (secNum in 0...songJson.notes.length)
 			{
-				var sec:SwagSection = songJson.notes[secNum];
+				var sec:Section.SwagSection = songJson.notes[secNum];
 
 				var i:Int = 0;
 				var notes:Array<Dynamic> = sec.sectionNotes;
@@ -91,7 +91,7 @@ class Song
 		if (psychV1Chart) {
 			var curBPM:Float = Conductor.bpm;
 			var susDiff = 7500 / curBPM;
-			var sectionsData:Array<SwagSection> = songJson.notes;
+			var sectionsData:Array<Section.SwagSection> = songJson.notes;
 			if(sectionsData == null) return;
 
 			for (section in sectionsData)

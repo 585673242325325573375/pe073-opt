@@ -1,7 +1,7 @@
 package backend;
 
 import Character;
-import MusicBeatState;
+import backend.MusicBeatState;
 import Note.EventNote;
 import flixel.FlxBasic;
 

@@ -1,6 +1,6 @@
 package editors;
 
-import WeekData;
+import backend.WeekData;
 import flixel.addons.ui.FlxInputText;
 import flixel.addons.ui.FlxUI9SliceSprite;
 import flixel.addons.ui.FlxUI;

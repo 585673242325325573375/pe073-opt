@@ -526,7 +526,7 @@ class CoolUtil
 		#end
 	}
 
-	public static function getNoteAmount(song:SwagSong, ?bothSides:Bool = true, ?oppNotes:Bool = false):Int
+	public static function getNoteAmount(song:Song.SwagSong, ?bothSides:Bool = true, ?oppNotes:Bool = false):Int
 	{
 		var total:Int = 0;
 		for (section in song.notes)

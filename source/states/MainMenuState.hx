@@ -1,6 +1,6 @@
 package states;
 
-import Achievements;
+import backend.Achievements;
 import backend.HaxeCommit;
 import editors.MasterEditorMenu;
 import flixel.effects.FlxFlicker;

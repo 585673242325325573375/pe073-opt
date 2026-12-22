@@ -1,6 +1,6 @@
 package states;
 
-import WeekData;
+import backend.WeekData;
 import flixel.graphics.FlxGraphic;
 import flixel.group.FlxGroup;
 import lime.net.curl.CURLCode;

@@ -1,6 +1,6 @@
 package states;
 
-import Achievements;
+import backend.Achievements;
 import flixel.ui.FlxBar;
 import flixel.util.FlxSort;
 

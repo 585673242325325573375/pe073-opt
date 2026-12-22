@@ -1,6 +1,6 @@
 package psychlua;
 
-import Controls;
+import backend.Controls;
 import DialogueBoxPsych;
 import Shaders;
 import Type.ValueType;

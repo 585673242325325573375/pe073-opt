@@ -1,6 +1,6 @@
 package backend;
 
-import Controls;
+import backend.Controls;
 import flixel.input.keyboard.FlxKey;
 
 class ClientPrefs { //default settings if it can't find a save file containing your current settings
@@ -350,7 +350,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	}
 
 	public static function reloadControls() {
-		PlayerSettings.player1.controls.setKeyboardScheme(KeyboardScheme.Solo);
+		PlayerSettings.player1.controls.setKeyboardScheme(Controls.KeyboardScheme.Solo);
 
 		TitleState.muteKeys = copyKey(keyBinds.get('volume_mute'));
 		TitleState.volumeDownKeys = copyKey(keyBinds.get('volume_down'));

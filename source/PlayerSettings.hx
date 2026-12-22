@@ -1,6 +1,6 @@
 package;
 
-import Controls;
+import backend.Controls;
 import flixel.util.FlxSignal;
 
 // import props.Player;

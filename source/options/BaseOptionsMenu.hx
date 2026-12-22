@@ -1,6 +1,6 @@
 package options;
 
-import Controls;
+import backend.Controls;
 import flixel.addons.ui.FlxUIInputText; // These are both for the search bars
 import flixel.graphics.FlxGraphic;
 import flixel.input.keyboard.FlxKey;

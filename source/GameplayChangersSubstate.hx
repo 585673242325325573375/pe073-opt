@@ -1,6 +1,6 @@
 package;
 
-import Controls;
+import backend.Controls;
 import flixel.FlxState;
 import flixel.graphics.FlxGraphic;
 import flixel.input.keyboard.FlxKey;

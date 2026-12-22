@@ -1,6 +1,6 @@
 package backend;
 
-import Song;
+import backend.Song;
 
 typedef StageFile = {
 	var directory:String;
@@ -40,7 +40,7 @@ class StageData {
 	}
 
 	public static var forceNextDirectory:String = null;
-	public static function loadDirectory(SONG:SwagSong) {
+	public static function loadDirectory(SONG:Song.SwagSong) {
 		var stage:String = '';
 		if(SONG.stage != null)
 			stage = SONG.stage;

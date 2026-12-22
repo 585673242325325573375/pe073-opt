@@ -1,54 +1,68 @@
 package backend;
 
 /**
- * 0.7.3 兼容层：Psych 0.7.3 的 backend.Rating（判定评级描述对象）。
+ * 判定评级（JSE 原生实现，从 Conductor.hx 拆出，让 backend.Rating 成为可解析的真类路径）
  */
 @:keep
 class Rating
 {
 	public var name:String = '';
 	public var image:String = '';
-	public var hitWindow:Null<Int> = 0; // ms
+	public var counter:String = '';
+	public var hitWindow:Null<Float> = 0.0; //ms
 	public var ratingMod:Float = 1;
-	public var score:Int = 350;
+	public var score:Int = 500;
 	public var noteSplash:Bool = true;
-	public var hits:Int = 0;
 
 	public function new(name:String)
 	{
 		this.name = name;
 		this.image = name;
-		this.hitWindow = 0;
-
-		var window:String = name + 'Window';
-		try
+		this.counter = name + 's';
+		this.hitWindow = Reflect.field(ClientPrefs, name + 'Window');
+		if(hitWindow == null)
 		{
-			this.hitWindow = Reflect.field(ClientPrefs.data, window);
+			hitWindow = 0;
 		}
-		catch(e:Dynamic) trace('[Rating] 读取 ' + window + ' 失败: ' + e);
 	}
 
 	public static function loadDefault():Array<Rating>
 	{
-		var ratingsData:Array<Rating> = [new Rating('sick')];
+		var ratingsData:Array<Rating> = [];
+
+		if (!ClientPrefs.noMarvJudge)
+		{
+			ratingsData.push(new Rating('perfect'));
+		}
+
+		var rating:Rating = new Rating('sick');
+		rating.ratingMod = 1;
+		rating.score = 350;
+		rating.noteSplash = true;
+		ratingsData.push(rating);
 
 		var rating:Rating = new Rating('good');
-		rating.ratingMod = 0.67;
+		rating.ratingMod = 0.7;
 		rating.score = 200;
 		rating.noteSplash = false;
 		ratingsData.push(rating);
 
-		rating = new Rating('bad');
-		rating.ratingMod = 0.34;
+		var rating:Rating = new Rating('bad');
+		rating.ratingMod = 0.4;
 		rating.score = 100;
 		rating.noteSplash = false;
 		ratingsData.push(rating);
 
-		rating = new Rating('shit');
+		var rating:Rating = new Rating('shit');
 		rating.ratingMod = 0;
 		rating.score = 50;
 		rating.noteSplash = false;
 		ratingsData.push(rating);
 		return ratingsData;
+	}
+	
+	public function increase(blah:Int = 1)
+	{
+		Reflect.setField(PlayState.instance, counter, Reflect.field(PlayState.instance, counter) + blah);
 	}
 }
