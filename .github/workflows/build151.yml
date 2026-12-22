@@ -5,138 +5,81 @@ on:
     branches: [ jse151 ]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 180
 
     steps:
       - uses: actions/checkout@main
 
+      # 官方仓库的 assets / setup / hmm.json 太大，不进本仓库，构建时拉一次
       - name: Fetch official 1.51.1 skeleton
         shell: bash
         run: |
           set -e
-          echo "下载官方 1.51.1 源码包..." | tee fetch.log
-          curl -sSL --retry 3 -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1" 2>&1 | tee -a fetch.log
-          ls -lh /tmp/js.tgz | tee -a fetch.log
-          tar -xzf /tmp/js.tgz -C /tmp 2>&1 | tee -a fetch.log
+          echo "下载官方 1.51.1 源码包..."
+          curl -sSL -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1"
+          ls -lh /tmp/js.tgz
+          tar -xzf /tmp/js.tgz -C /tmp
           SRC=/tmp/FNF-JS-Engine-1.51.1
-          test -d "$SRC" || { echo "解压目录不存在"; exit 1; }
           cp -r "$SRC/assets" .
           cp -r "$SRC/setup" .
-          cp -r "$SRC/example_mods" .
-          [ -d "$SRC/art" ] && cp -r "$SRC/art" .
-          [ -f "$SRC/gamemode.ini" ] && cp "$SRC/gamemode.ini" .
           cp "$SRC/hmm.json" .
-          sed -i -e '/^pause/d' -e 's|^cd \.\.$|rem cd disabled|' setup/windows.bat
-          test -d example_mods || { echo "example_mods 缺失"; exit 1; }
-          echo "assets=$(find assets -type f | wc -l) example_mods=$(find example_mods -type f | wc -l)" | tee -a fetch.log
+          # setup/windows.bat 末尾的 pause 在 CI 里会卡住
+          sed -i '/^pause/d' setup/windows.bat
+          echo "assets 文件数: $(find assets -type f | wc -l)"
+          echo "setup 文件数: $(find setup -type f | wc -l)"
 
       - uses: krdlab/setup-haxe@master
         with:
           haxe-version: 4.3.7
 
-      - name: Restore build cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            build/release/windows/obj
-            build/release/windows/haxe
-          key: winobj-${{ github.run_id }}
-          restore-keys: |
-            winobj-
-
       - name: Install Haxelib
         shell: cmd
         run: |
-          @echo on
-          haxelib setup C:/haxelib > setup.log 2>&1
-          haxelib install hxcpp >> setup.log 2>&1
-          call setup\windows.bat >> setup.log 2>&1
-          echo ---HAXELIB LIST--- >> setup.log
-          haxelib list >> setup.log 2>&1
-          type setup.log
-
-      - name: Patch flixel FlxArrayUtil
-        shell: bash
-        run: |
-          F="/c/haxelib/flixel/git/flixel/util/FlxArrayUtil.hx"
-          test -f "$F" || { echo "找不到 $F"; ls /c/haxelib/flixel 2>/dev/null; exit 1; }
-          curl -sSL --retry 3 -o "$F" "https://raw.githubusercontent.com/HaxeFlixel/flixel/5.6.2/flixel/util/FlxArrayUtil.hx"
-          grep -q "function setLength" "$F" || { echo "覆盖后仍无 setLength"; exit 1; }
-          echo "已用官方 5.6.2 版覆盖，方法数: $(grep -c 'public static' $F)"
+          haxelib setup C:/haxelib
+          haxelib install hxcpp > /dev/null --quiet
+          call setup\windows.bat
 
       - name: Compile hxcpp
         shell: cmd
         run: |
-          @echo on
           cd /d C:\haxelib\hxcpp\git\tools\run
-          haxe compile.hxml > "%GITHUB_WORKSPACE%\hxcpp.log" 2>&1
+          haxe compile.hxml
           cd ..
           cd hxcpp
-          haxe compile.hxml >> "%GITHUB_WORKSPACE%\hxcpp.log" 2>&1
-          type "%GITHUB_WORKSPACE%\hxcpp.log"
+          haxe compile.hxml
 
       - name: Build
         shell: pwsh
         run: |
           if (Test-Path assets/preload/gameRenders/renderlinux.sh) { Remove-Item -Force assets/preload/gameRenders/renderlinux.sh }
-          haxelib run lime build windows -D commit *>&1 | Tee-Object -FilePath build.log
-          if ($LASTEXITCODE -ne 0) { Write-Error "lime build 失败"; exit 1 }
+          haxelib run lime build windows -D commit
 
-      - name: Check output
-        if: success()
+      - name: Ensure soundtray on disk
         shell: pwsh
         run: |
-          Get-ChildItem build/release/windows/bin | Select-Object Name, Length | Format-Table -AutoSize
-          Write-Host "文件总数: $((Get-ChildItem build/release/windows/bin -Recurse -File).Count)"
+          $dst = "build/release/windows/bin/assets/soundtray"
+          if (Test-Path "assets/soundtray") {
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            Copy-Item -Recurse -Force "assets/soundtray/*" $dst
+            Write-Host "已复制 soundtray 到 bin"
+          } else {
+            Write-Host "源码无 assets/soundtray，跳过"
+          }
+
+      - name: Check output
+        shell: pwsh
+        run: |
+          if (Test-Path build/release/windows/bin) {
+            Get-ChildItem build/release/windows/bin | Select-Object Name, Length | Format-Table -AutoSize
+            Write-Host "文件总数: $((Get-ChildItem build/release/windows/bin -Recurse -File).Count)"
+          } else {
+            Write-Error "构建目录不存在，编译失败"
+          }
 
       - name: Upload
-        if: success()
         uses: actions/upload-artifact@main
         with:
           name: win151
           path: build/release/windows/bin
-
-      - name: Package
-        if: success()
-        shell: pwsh
-        run: |
-          7z a -tzip -mx=1 JSE151-win.zip .\build\release\windows\bin\* | Select-Object -Last 5
-          Get-Item JSE151-win.zip | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}
-
-      - name: Publish release
-        if: success()
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="win151-${{ github.run_number }}"
-          gh release create "$TAG" JSE151-win.zip --title "$TAG" --notes "JSE 1.51.1 + 073 兼容层 v1" || \
-          gh release upload "$TAG" JSE151-win.zip --clobber
-          echo "已发布: $TAG"
-
-      - name: Publish logs
-        if: always()
-        shell: bash
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          RN: ${{ github.run_number }}
-          JOBSTATUS: ${{ job.status }}
-        run: |
-          touch fetch.log setup.log hxcpp.log build.log
-          mkdir -p /tmp/lr && cd /tmp/lr
-          git init -q .
-          git config user.email ci@local
-          git config user.name ci
-          cp "$GITHUB_WORKSPACE"/fetch.log "$GITHUB_WORKSPACE"/setup.log "$GITHUB_WORKSPACE"/hxcpp.log "$GITHUB_WORKSPACE"/build.log . 2>/dev/null || true
-          echo "run=$RN status=$JOBSTATUS" > STATUS.txt
-          for f in *.log; do echo "$f: $(wc -l < $f) 行"; done
-          git add -A
-          git commit -q -m "run $RN $JOBSTATUS" || echo "无变化"
-          git push -f "https://x-access-token:$TOKEN@github.com/$REPO.git" HEAD:ci-logs 2>&1 | tail -2

@@ -22,29 +22,31 @@ class CustomSoundTray extends FlxSoundTray
 	{
 		var bd:BitmapData = null;
 
-		try
-		{
-			if (Assets.exists(id)) bd = Assets.getBitmapData(id);
-		}
-		catch (e:Dynamic) {}
+		var cands:Array<String> = [id];
+		if (id.indexOf('assets/') == 0) cands.push(id.substr(7));
+		cands.push(id.substr(id.lastIndexOf('/') + 1));
 
-		if (bd == null && id.indexOf('assets/') == 0)
+		for (c in cands)
 		{
-			var alt:String = id.substr(7);
+			if (bd != null) break;
 			try
 			{
-				if (Assets.exists(alt)) bd = Assets.getBitmapData(alt);
+				if (Assets.exists(c)) bd = Assets.getBitmapData(c);
 			}
 			catch (e:Dynamic) {}
 		}
 
 		if (bd == null)
 		{
-			try
+			for (c in cands)
 			{
-				bd = BitmapData.fromFile(id);
+				if (bd != null) break;
+				try
+				{
+					if (sys.FileSystem.exists(c)) bd = BitmapData.fromFile(c);
+				}
+				catch (e:Dynamic) {}
 			}
-			catch (e:Dynamic) {}
 		}
 
 		if (bd == null)
