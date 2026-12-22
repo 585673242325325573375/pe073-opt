@@ -46,7 +46,7 @@ class HScriptFunctions
 			var found:String = findScript(scriptName, '.hx');
 			if(found == null)
 			{
-				LuaUtils.luaTrace(lua, 'addHScript | Script "' + scriptName + '" doesn\'t exist!', false, false, FlxColor.RED);
+				LuaUtils.luaTrace(funk.lua, 'addHScript | Script "' + scriptName + '" doesn\'t exist!', false, false, FlxColor.RED);
 				return;
 			}
 
@@ -54,7 +54,7 @@ class HScriptFunctions
 				for (s in HScriptManager.scripts)
 					if(s.origin == found)
 					{
-						LuaUtils.luaTrace(lua, 'addHScript | The script "' + found + '" is already running!');
+						LuaUtils.luaTrace(funk.lua, 'addHScript | The script "' + found + '" is already running!');
 						return;
 					}
 
@@ -66,10 +66,10 @@ class HScriptFunctions
 				HScriptManager.scripts.push(script);
 			}
 			catch(e:Dynamic) {
-				LuaUtils.luaTrace(lua, 'addHScript | Failed to load "' + found + '": ' + e, false, false, FlxColor.RED);
+				LuaUtils.luaTrace(funk.lua, 'addHScript | Failed to load "' + found + '": ' + e, false, false, FlxColor.RED);
 			}
 			#else
-			LuaUtils.luaTrace(lua, 'addHScript | HScript is not supported on this platform!', false, false, FlxColor.RED);
+			LuaUtils.luaTrace(funk.lua, 'addHScript | HScript is not supported on this platform!', false, false, FlxColor.RED);
 			#end
 		});
 
@@ -84,7 +84,7 @@ class HScriptFunctions
 						HScriptManager.scripts.remove(s);
 						return true;
 					}
-			LuaUtils.luaTrace(lua, 'removeHScript | Script "' + scriptName + '" isn\'t running!', false, false, FlxColor.RED);
+			LuaUtils.luaTrace(funk.lua, 'removeHScript | Script "' + scriptName + '" isn\'t running!', false, false, FlxColor.RED);
 			#end
 			return false;
 		});
@@ -95,9 +95,11 @@ class HScriptFunctions
 			var found:String = findScript(scriptName, '.hx');
 			if(found != null)
 				for (s in HScriptManager.scripts)
-					if(s.origin == found && s.interp != null)
-						for (k in s.interp.variables.keys())
-							Reflect.setField(out, k, true);
+					if(s.origin == found)
+					{
+						var vars:Map<String, Dynamic> = Reflect.field(Reflect.field(s, 'interp'), 'variables');
+						if(vars != null) for (k in vars.keys()) Reflect.setField(out, k, true);
+					}
 			#end
 			return out;
 		});
@@ -119,7 +121,7 @@ class HScriptFunctions
 
 			if(PlayState.instance.variables.exists(variableToSave))
 			{
-				LuaUtils.luaTrace(lua, 'createInstance | Variable ' + variableToSave + ' is already being used and cannot be replaced!', false, false, FlxColor.RED);
+				LuaUtils.luaTrace(funk.lua, 'createInstance | Variable ' + variableToSave + ' is already being used and cannot be replaced!', false, false, FlxColor.RED);
 				return false;
 			}
 
@@ -127,13 +129,13 @@ class HScriptFunctions
 			var myType:Dynamic = Type.resolveClass(className);
 			if(myType == null)
 			{
-				LuaUtils.luaTrace(lua, 'createInstance | Class "' + className + '" was not found!', false, false, FlxColor.RED);
+				LuaUtils.luaTrace(funk.lua, 'createInstance | Class "' + className + '" was not found!', false, false, FlxColor.RED);
 				return false;
 			}
 
 			var obj:Dynamic = Type.createInstance(myType, parseInstances(args));
 			if(obj != null) PlayState.instance.variables.set(variableToSave, obj);
-			else LuaUtils.luaTrace(lua, 'createInstance | Failed to create ' + variableToSave + ', arguments are possibly wrong.', false, false, FlxColor.RED);
+			else LuaUtils.luaTrace(funk.lua, 'createInstance | Failed to create ' + variableToSave + ', arguments are possibly wrong.', false, false, FlxColor.RED);
 			return obj != null;
 		});
 
