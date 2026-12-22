@@ -1,6 +1,5 @@
 package backend;
 
-import BPMChangeEvent;
 import flixel.FlxBasic;
 
 class MusicBeatSubstate extends FlxSubState

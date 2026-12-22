@@ -1,6 +1,5 @@
 package backend;
 
-import SwagSection;
 import haxe.format.JsonParser;
 
 class Song

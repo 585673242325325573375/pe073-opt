@@ -2,8 +2,6 @@ package backend;
 
 import haxe.Json;
 
-;
-
 class Mods
 {
 	static public var currentModDirectory:String = '';

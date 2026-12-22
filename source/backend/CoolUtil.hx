@@ -1,6 +1,5 @@
 package backend;
 
-import SwagSong;
 import haxe.io.Bytes;
 import haxe.io.Path;
 import lime.app.Application;
