@@ -11,38 +11,27 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 180
 
     steps:
       - uses: actions/checkout@main
 
-      - name: Env info
-        shell: bash
-        run: |
-          set -x
-          pwd; ls -la; df -h .
-          echo "--- haxe ---"
-          which haxe haxelib 2>&1 || true
-
-      # 官方仓库的 assets / setup / hmm.json 太大，不进本仓库，构建时拉一次
       - name: Fetch official 1.51.1 skeleton
         shell: bash
         run: |
           set -e
-          echo "下载官方 1.51.1 源码包..."
-          curl -sSL --retry 3 -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1"
-          ls -lh /tmp/js.tgz
-          tar -xzf /tmp/js.tgz -C /tmp
+          echo "下载官方 1.51.1 源码包..." | tee fetch.log
+          curl -sSL --retry 3 -o /tmp/js.tgz "https://codeload.github.com/JordanSantiagoYT/FNF-JS-Engine/tar.gz/refs/tags/1.51.1" 2>&1 | tee -a fetch.log
+          ls -lh /tmp/js.tgz | tee -a fetch.log
+          tar -xzf /tmp/js.tgz -C /tmp 2>&1 | tee -a fetch.log
           SRC=/tmp/FNF-JS-Engine-1.51.1
-          if [ ! -d "$SRC" ]; then echo "解压目录不存在，列出 /tmp:"; ls /tmp; exit 1; fi
-          cp -r "$SRC/assets" . || { echo "assets 拷贝失败"; exit 1; }
+          test -d "$SRC" || { echo "解压目录不存在" | tee -a fetch.log; exit 1; }
+          cp -r "$SRC/assets" . 2>&1 | tee -a fetch.log
           cp -r "$SRC/setup" .
           cp "$SRC/hmm.json" .
-          # CI 从仓库根目录调用 bat，脚本开头的 cd .. 会跑到上一层，注释掉
-          sed -i -e '/^pause/d' -e 's|^cd \.\.$|rem cd .. # disabled in CI|' setup/windows.bat
-          echo "=== windows.bat 头部 ==="
-          head -8 setup/windows.bat
-          echo "assets 文件数: $(find assets -type f | wc -l)"
-          echo "setup 文件数: $(find setup -type f | wc -l)"
+          sed -i -e '/^pause/d' -e 's|^cd \.\.$|rem cd disabled|' setup/windows.bat
+          echo "assets 文件数: $(find assets -type f | wc -l)" | tee -a fetch.log
+          head -8 setup/windows.bat | tee -a fetch.log
 
       - uses: krdlab/setup-haxe@master
         with:
@@ -51,38 +40,41 @@ jobs:
       - name: Install Haxelib
         shell: cmd
         run: |
-          haxelib setup C:/haxelib >> "%GITHUB_WORKSPACE%\setup.log" 2>&1
-          haxelib install hxcpp >> "%GITHUB_WORKSPACE%\setup.log" 2>&1
-          call setup\windows.bat >> "%GITHUB_WORKSPACE%\setup.log" 2>&1
-          type "%GITHUB_WORKSPACE%\setup.log"
+          @echo on
+          haxelib setup C:/haxelib > setup.log 2>&1
+          haxelib install hxcpp >> setup.log 2>&1
+          call setup\windows.bat >> setup.log 2>&1
+          echo ---HAXELIB LIST--- >> setup.log
+          haxelib list >> setup.log 2>&1
+          type setup.log
 
       - name: Compile hxcpp
         shell: cmd
         run: |
+          @echo on
           cd /d C:\haxelib\hxcpp\git\tools\run
-          haxe compile.hxml >> "%GITHUB_WORKSPACE%\build.log" 2>&1
+          haxe compile.hxml > "%GITHUB_WORKSPACE%\hxcpp.log" 2>&1
+          if errorlevel 1 goto show
           cd ..
           cd hxcpp
-          haxe compile.hxml >> "%GITHUB_WORKSPACE%\build.log" 2>&1
-          type "%GITHUB_WORKSPACE%\build.log"
+          haxe compile.hxml >> "%GITHUB_WORKSPACE%\hxcpp.log" 2>&1
+          :show
+          type "%GITHUB_WORKSPACE%\hxcpp.log"
+          if errorlevel 1 exit /b 1
 
       - name: Build
         shell: pwsh
         run: |
           if (Test-Path assets/preload/gameRenders/renderlinux.sh) { Remove-Item -Force assets/preload/gameRenders/renderlinux.sh }
-          haxelib run lime build windows -D commit *>&1 | Tee-Object -FilePath build_log.txt
-          exit $LASTEXITCODE
+          haxelib run lime build windows -D commit *>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) { Write-Error "lime build 失败"; exit 1 }
 
       - name: Check output
         if: success()
         shell: pwsh
         run: |
-          if (Test-Path build/release/windows/bin) {
-            Get-ChildItem build/release/windows/bin | Select-Object Name, Length | Format-Table -AutoSize
-            Write-Host "文件总数: $((Get-ChildItem build/release/windows/bin -Recurse -File).Count)"
-          } else {
-            Write-Error "构建目录不存在，编译失败"
-          }
+          Get-ChildItem build/release/windows/bin | Select-Object Name, Length | Format-Table -AutoSize
+          Write-Host "文件总数: $((Get-ChildItem build/release/windows/bin -Recurse -File).Count)"
 
       - name: Upload
         if: success()
@@ -91,18 +83,25 @@ jobs:
           name: win151
           path: build/release/windows/bin
 
-      # 失败时把日志发成 release，匿名即可下载，不用登录
-      - name: Publish logs on failure
-        if: failure()
+      # 无论成功失败超时取消，都把日志推进 ci-logs 分支，匿名可读
+      - name: Publish logs
+        if: always()
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RN: ${{ github.run_number }}
+          JOBSTATUS: ${{ job.status }}
         run: |
-          TAG="log151-${{ github.run_number }}"
-          touch build.log setup.log build_log.txt
-          echo "=== 收集到的日志文件 ==="
-          ls -lh *.log *.txt 2>/dev/null || true
-          gh release create "$TAG" build.log setup.log build_log.txt \
-            --title "$TAG" --notes "构建失败日志" || \
-          gh release upload "$TAG" build.log setup.log build_log.txt --clobber
-          echo "日志已发布: $TAG"
+          set -x
+          touch fetch.log setup.log hxcpp.log build.log
+          mkdir -p /tmp/lr && cd /tmp/lr
+          git init -q .
+          git config user.email ci@local
+          git config user.name ci
+          cp "$GITHUB_WORKSPACE"/fetch.log "$GITHUB_WORKSPACE"/setup.log "$GITHUB_WORKSPACE"/hxcpp.log "$GITHUB_WORKSPACE"/build.log . 2>/dev/null || true
+          echo "run=$RN status=$JOBSTATUS" > STATUS.txt
+          for f in *.log; do echo "=== $f ($(wc -l < $f) 行, $(du -h $f | cut -f1)) ==="; done
+          git add -A
+          git commit -q -m "run $RN $JOBSTATUS" || echo "无变化"
+          git push -f "https://x-access-token:$TOKEN@github.com/$REPO.git" HEAD:ci-logs 2>&1 | tail -3
