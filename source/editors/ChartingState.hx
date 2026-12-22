@@ -1,9 +1,9 @@
 package editors;
 
 import Character.CharacterFile;
-import backend.Conductor.BPMChangeEvent;
-import backend.Section.SwagSection;
-import backend.Song.SwagSong;
+import backend.BPMChangeEvent;
+import backend.SwagSection;
+import backend.SwagSong;
 import flixel.addons.ui.FlxInputText;
 import flixel.addons.ui.FlxUI9SliceSprite;
 import flixel.addons.ui.FlxUI;
@@ -230,7 +230,7 @@ class ChartingState extends MusicBeatState
   var curEventSelected:Int = 0;
   var curUndoIndex = 0;
   var curRedoIndex = 0;
-  var _song:SwagSong;
+  var _song:backend.SwagSong;
   /*
    * WILL BE THE CURRENT / LAST PLACED NOTE
   **/
@@ -4399,7 +4399,7 @@ class ChartingState extends MusicBeatState
     return GRID_SIZE * beats * 4 * zoomList[curZoom] * value + gridBG.y;
   }
 
-  public function saveUndo(_song:SwagSong)
+  public function saveUndo(_song:backend.SwagSong)
   {
     if (CoolUtil.getNoteAmount(_song) <= 50000 && FlxG.save.data.allowUndo)
     {

@@ -527,7 +527,7 @@ class WeekEditorState extends MusicBeatState
 		trace("Problem loading file");
 	}
 
-	public static function saveWeek(weekFile:WeekFile) {
+	public static function saveWeek(weekFile:backend.WeekFile) {
 		var data:String = Json.stringify(weekFile, "\t");
 		if (data.length > 0)
 		{

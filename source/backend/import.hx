@@ -1,3 +1,16 @@
+import backend.SwagSong;
+import backend.SwagSection;
+import backend.BPMChangeEvent;
+import backend.StageFile;
+import backend.WeekFile;
+import backend.ModsList;
+import backend.Achievement;
+import backend.NoteTypeProperty;
+import backend.KeyboardScheme;
+import backend.Control;
+import backend.Device;
+import backend.Action;
+import backend.Countdown;
 #if !macro
 import backend.Paths;
 
@@ -27,7 +40,7 @@ import backend.Mods;
 #end
 
 //so that it doesn't bring up a "Type not found: Countdown"
-import backend.BaseStage.Countdown;
+import backend.Countdown;
 
 //Flixel
 import flixel.sound.FlxSound;

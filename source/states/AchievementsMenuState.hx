@@ -140,7 +140,7 @@ class AchievementsMenuState extends MusicBeatState
 		FlxG.camera.scroll.y = -FlxG.height;
 	}
 
-	function makeAchievement(achievement:String, data:Achievement, unlocked:Bool, mod:String = null)
+	function makeAchievement(achievement:String, data:backend.Achievement, unlocked:Bool, mod:String = null)
 	{
 		var unlocked:Bool = Achievements.isUnlocked(achievement);
 		return {
@@ -283,7 +283,7 @@ class ResetAchievementSubstate extends MusicBeatSubstate
 		add(bg);
 		FlxTween.tween(bg, {alpha: 0.6}, 0.4, {ease: FlxEase.quartInOut});
 
-		var text:Alphabet = new Alphabet(0, 180, "Reset Achievement:", true);
+		var text:Alphabet = new Alphabet(0, 180, "Reset backend.Achievement:", true);
 		text.screenCenter(X);
 		text.scrollFactor.set();
 		add(text);

@@ -6,9 +6,9 @@ import backend.Rating;
 import CrossFade;
 import DialogueBoxPsych;
 import Note;
-import backend.Section.SwagSection;
+import backend.SwagSection;
 import Shaders;
-import backend.Song.SwagSong;
+import backend.SwagSong;
 import backend.StageData;
 import editors.CharacterEditorState;
 import editors.ChartingState;
@@ -91,7 +91,7 @@ class PlayState extends MusicBeatState
 	static function get_isPixelStage():Bool
 		return stageUI == "pixel" || stageUI.endsWith("-pixel");
 
-	public static var SONG:backend.Song.SwagSong = null;
+	public static var SONG:backend.SwagSong = null;
 	public static var isStoryMode:Bool = false;
 	public static var wasOriginallyFreeplay:Bool = false;
 	public static var storyWeek:Int = 0;
@@ -558,7 +558,7 @@ class PlayState extends MusicBeatState
 
 		SONG.stage = curStage;
 
-		var stageData:backend.StageData.StageFile = StageData.getStageFile(curStage);
+		var stageData:backend.StageFile = StageData.getStageFile(curStage);
 
 		stageUI = "normal";
 		if (stageData.stageUI != null && stageData.stageUI.trim().length > 0)
@@ -2447,7 +2447,7 @@ class PlayState extends MusicBeatState
 		}
 		FlxG.sound.list.add(inst);
 
-		final noteData:Array<backend.Section.SwagSection> = SONG.notes;
+		final noteData:Array<backend.SwagSection> = SONG.notes;
 
 		final eventsToLoad:String = (SONG.specialEventsName.length > 1 ? SONG.specialEventsName : CoolUtil.difficultyString()).toLowerCase();
 

@@ -2,8 +2,8 @@ package editors;
 
 import Character.CharacterFile;
 import Note.PreloadedChartNote;
-import backend.Section.SwagSection;
-import backend.Song.SwagSong;
+import backend.SwagSection;
+import backend.SwagSong;
 import flixel.input.keyboard.FlxKey;
 import flixel.util.FlxSort;
 import openfl.events.KeyboardEvent;

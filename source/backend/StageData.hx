@@ -2,23 +2,6 @@ package backend;
 
 import backend.Song;
 
-typedef StageFile = {
-	var directory:String;
-	var defaultZoom:Float;
-	@:optional var isPixelStage:Null<Bool>;
-	var stageUI:String;
-
-	var boyfriend:Array<Dynamic>;
-	var girlfriend:Array<Dynamic>;
-	var opponent:Array<Dynamic>;
-	var hide_girlfriend:Bool;
-
-	var camera_boyfriend:Array<Float>;
-	var camera_opponent:Array<Float>;
-	var camera_girlfriend:Array<Float>;
-	var camera_speed:Null<Float>;
-}
-
 class StageData {
 	public static function dummy():StageFile
 	{
@@ -40,7 +23,7 @@ class StageData {
 	}
 
 	public static var forceNextDirectory:String = null;
-	public static function loadDirectory(SONG:Song.SwagSong) {
+	public static function loadDirectory(SONG:SwagSong) {
 		var stage:String = '';
 		if(SONG.stage != null)
 			stage = SONG.stage;

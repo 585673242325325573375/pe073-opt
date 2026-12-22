@@ -2,11 +2,7 @@ package backend;
 
 import haxe.Json;
 
-typedef ModsList = {
-	enabled:Array<String>,
-	disabled:Array<String>,
-	all:Array<String>
-};
+;
 
 class Mods
 {

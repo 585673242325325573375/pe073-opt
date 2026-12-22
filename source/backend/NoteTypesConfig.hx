@@ -2,11 +2,6 @@ package backend;
 
 import Note;
 
-typedef NoteTypeProperty = {
-	property:Array<String>,
-	value:Dynamic
-}
-
 class NoteTypesConfig
 {
 	private static var noteTypesData:Map<String, Array<NoteTypeProperty>> = new Map<String, Array<NoteTypeProperty>>();

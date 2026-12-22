@@ -9,19 +9,6 @@ import objects.AchievementPopup;
 import psychlua.FunkinLua.State;
 #end
 
-typedef Achievement =
-{
-	var name:String;
-	var description:String;
-	@:optional var hidden:Bool;
-	@:optional var maxScore:Float;
-	@:optional var maxDecimals:Int;
-
-	//handled automatically, ignore these two
-	@:optional var mod:String;
-	@:optional var ID:Int;
-}
-
 class Achievements {
 	public static function init()
 	{

@@ -1,14 +1,6 @@
 package backend;
 
-import Song.SwagSong;
-
-typedef BPMChangeEvent =
-{
-	var stepTime:Int;
-	var songTime:Float;
-	var bpm:Float;
-	@:optional var stepCrochet:Float;
-}
+import SwagSong;
 
 class Conductor
 {
@@ -123,7 +115,7 @@ class Conductor
 		return Math.floor(getStepRounded(time)/4);
 	}
 
-	public static function mapBPMChanges(song:Song.SwagSong)
+	public static function mapBPMChanges(song:SwagSong)
 	{
 		bpmChangeMap = [];
 
@@ -152,7 +144,7 @@ class Conductor
 			trace("new BPM map BUDDY " + bpmChangeMap);
 	}
 
-	static function getSectionBeats(song:Song.SwagSong, section:Int)
+	static function getSectionBeats(song:SwagSong, section:Int)
 	{
 		var val:Null<Float> = null;
 		if(song.notes[section] != null) val = song.notes[section].sectionBeats;

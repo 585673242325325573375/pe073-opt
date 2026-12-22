@@ -5,15 +5,6 @@ import backend.MusicBeatState;
 import Note.EventNote;
 import flixel.FlxBasic;
 
-enum Countdown
-{
-	THREE;
-	TWO;
-	ONE;
-	GO;
-	START;
-}
-
 class BaseStage extends FlxBasic
 {
 	private var game(default, set):Dynamic = PlayState.instance;
