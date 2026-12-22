@@ -28,7 +28,12 @@ jobs:
           test -d "$SRC" || { echo "解压目录不存在" | tee -a fetch.log; exit 1; }
           cp -r "$SRC/assets" . 2>&1 | tee -a fetch.log
           cp -r "$SRC/setup" .
+          # project.hxp 第 636 行 addAssetPath("example_mods", "mods", ...) 需要这个目录
+          cp -r "$SRC/example_mods" . 2>&1 | tee -a fetch.log
+          [ -d "$SRC/art" ] && cp -r "$SRC/art" .
+          [ -f "$SRC/gamemode.ini" ] && cp "$SRC/gamemode.ini" .
           cp "$SRC/hmm.json" .
+          test -d example_mods || { echo "example_mods 缺失" | tee -a fetch.log; exit 1; }
           sed -i -e '/^pause/d' -e 's|^cd \.\.$|rem cd disabled|' setup/windows.bat
           echo "assets 文件数: $(find assets -type f | wc -l)" | tee -a fetch.log
           head -8 setup/windows.bat | tee -a fetch.log
