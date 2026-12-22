@@ -2481,6 +2481,7 @@ class FunkinLua {
 		#if ACHIEVEMENTS_ALLOWED Achievements.addLuaCallbacks(lua); #end
 		#if HSCRIPT_ALLOWED HScript.implement(this); #end
 		CustomSubstate.implement(this);
+		HScriptFunctions.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 
 		registerFunction("changePresence", function(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float) {

@@ -22,6 +22,8 @@ class HScript
 
 	public var variables(get, never):Map<String, Dynamic>;
 	public var parentLua:FunkinLua;
+	/** S4：脚本来源路径，用于 addHScript/removeHScript/isRunning 匹配 */
+	public var origin:String = null;
 
 	public function get_variables()
 	{
@@ -126,6 +128,15 @@ class HScript
 	}
 
 	#if HSCRIPT_ALLOWED
+	public function destroy()
+	{
+		origin = null;
+		#if HSCRIPT_ALLOWED
+		if(interp != null && interp.variables != null) interp.variables.clear();
+		#end
+		parentLua = null;
+	}
+
 	public function execute(codeToRun:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic>):Dynamic
 	{
 		try {
