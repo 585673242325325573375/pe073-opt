@@ -1,6 +1,6 @@
 package;
 
-import Controls.Control;
+import backend.Controls.Control;
 import GameplayChangersSubstate;
 import flixel.input.keyboard.FlxKey;
 import options.OptionsState;

@@ -44,6 +44,88 @@ class FunkinLua {
 	private static var storedFilters:Map<String, ShaderFilter> = []; // for a few shader functions
 	#end
 
+	/**
+	 * [0.7.3 兼容层 - S1]
+	 * 0.7.3 的模组大量使用 "backend.X" / "states.X" 形式的类路径，
+	 * 而 JSE 1.51.1 把这些类平铺在根包，Type.resolveClass 会直接返回 null，
+	 * 表现为模组里 getPropertyFromClass 全部报错。
+	 * 这里做一层路径翻译，只翻译确实存在的类，解析失败时保持原行为。
+	 */
+	static var PSYCH_CLASS_ALIASES:Map<String, String> = [
+		// backend.*
+		'backend.ClientPrefs' => 'ClientPrefs',
+		'backend.Paths' => 'Paths',
+		'backend.CoolUtil' => 'CoolUtil',
+		'backend.Conductor' => 'Conductor',
+		'backend.Song' => 'Song',
+		'backend.StageData' => 'StageData',
+		'backend.WeekData' => 'WeekData',
+		'backend.Highscore' => 'Highscore',
+		'backend.Section' => 'Section',
+		'backend.MusicBeatState' => 'MusicBeatState',
+		'backend.MusicBeatSubstate' => 'MusicBeatSubstate',
+		'backend.BaseStage' => 'BaseStage',
+		'backend.Controls' => 'Controls',
+		'backend.InputFormatter' => 'InputFormatter',
+		'backend.Achievements' => 'Achievements',
+		'backend.CustomFadeTransition' => 'CustomFadeTransition',
+		'backend.Discord' => 'DiscordClient',
+		// states.*
+		'states.PlayState' => 'PlayState',
+		'states.MainMenuState' => 'MainMenuState',
+		'states.FreeplayState' => 'FreeplayState',
+		'states.TitleState' => 'TitleState',
+		'states.StoryMenuState' => 'StoryMenuState',
+		'states.LoadingState' => 'LoadingState',
+		'states.CreditsState' => 'CreditsState',
+		'states.ModsMenuState' => 'ModsMenuState',
+		'states.OutdatedState' => 'OutdatedState',
+		'states.FlashingState' => 'FlashingState',
+		// objects / substates
+		'objects.Character' => 'Character',
+		'objects.Boyfriend' => 'Character',
+		'objects.BGSprite' => 'BGSprite',
+		'objects.Note' => 'Note',
+		'objects.HealthIcon' => 'HealthIcon',
+		'substates.GameOverSubstate' => 'GameOverSubstate',
+		'substates.PauseSubState' => 'PauseSubState'
+	];
+
+	static function resolvePsychClass(name:String):Class<Dynamic>
+	{
+		if(name == null || name.length == 0) return null;
+
+		// 1) 直接解析（S3 之后 backend.* / states.* 都是真类，直接命中）
+		var cls:Class<Dynamic> = Type.resolveClass(name);
+		if(cls != null) return cls;
+
+		// 2) 人工别名（类型名不同的情况，如 backend.Discord -> DiscordClient）
+		var alias:String = PSYCH_CLASS_ALIASES.get(name);
+		if(alias != null)
+		{
+			cls = Type.resolveClass(alias);
+			if(cls != null) return cls;
+		}
+
+		var dot:Int = name.lastIndexOf('.');
+		var bare:String = (dot > 0) ? name.substr(dot + 1) : name;
+
+		// 3) 剥包名再试（backend.X -> X）
+		if(dot > 0)
+		{
+			cls = Type.resolveClass(bare);
+			if(cls != null) return cls;
+		}
+
+		// 4) S3 反查兜底：模组写的是根包名（PlayState / Paths），真类已搬进 backend/states
+		cls = Type.resolveClass('backend.' + bare);
+		if(cls != null) return cls;
+		cls = Type.resolveClass('states.' + bare);
+		if(cls != null) return cls;
+
+		return null;
+	}
+
 	//public var errorHandler:String->Void;
 	#if LUA_ALLOWED
 	public var lua:State = null;
@@ -968,26 +1050,26 @@ class FunkinLua {
 			@:privateAccess
 			var killMe:Array<String> = variable.split('.');
 			if(killMe.length > 1) {
-				var coverMeInPiss:Dynamic = getVarInArray(Type.resolveClass(classVar), killMe[0]);
+				var coverMeInPiss:Dynamic = getVarInArray(resolvePsychClass(classVar), killMe[0]);
 				for (i in 1...killMe.length-1) {
 					coverMeInPiss = getVarInArray(coverMeInPiss, killMe[i]);
 				}
 				return getVarInArray(coverMeInPiss, killMe[killMe.length-1]);
 			}
-			return getVarInArray(Type.resolveClass(classVar), variable);
+			return getVarInArray(resolvePsychClass(classVar), variable);
 		});
 		registerFunction("setPropertyFromClass", function(classVar:String, variable:String, value:Dynamic) {
 			@:privateAccess
 			var killMe:Array<String> = variable.split('.');
 			if(killMe.length > 1) {
-				var coverMeInPiss:Dynamic = getVarInArray(Type.resolveClass(classVar), killMe[0]);
+				var coverMeInPiss:Dynamic = getVarInArray(resolvePsychClass(classVar), killMe[0]);
 				for (i in 1...killMe.length-1) {
 					coverMeInPiss = getVarInArray(coverMeInPiss, killMe[i]);
 				}
 				setVarInArray(coverMeInPiss, killMe[killMe.length-1], value);
 				return true;
 			}
-			setVarInArray(Type.resolveClass(classVar), variable, value);
+			setVarInArray(resolvePsychClass(classVar), variable, value);
 			return true;
 		});
 
@@ -1460,6 +1542,16 @@ class FunkinLua {
 		registerFunction("getColorFromHex", function(color:String) {
 			if(!color.startsWith('0x')) color = '0xff' + color;
 			return Std.parseInt(color);
+		});
+		// [0.7.3 兼容层 - S1] 颜色工具：支持 'red' / '#ff0000' / '0xff0000' 三种写法
+		registerFunction("FlxColor", function(color:String) {
+			return FlxColor.fromString(color);
+		});
+		registerFunction("getColorFromName", function(color:String) {
+			return FlxColor.fromString(color);
+		});
+		registerFunction("getColorFromString", function(color:String) {
+			return FlxColor.fromString(color);
 		});
 
 		registerFunction("keyboardJustPressed", function(name:String)
@@ -2287,6 +2379,26 @@ class FunkinLua {
 				PlayState.instance.modchartSounds.get(tag).play();
 			}
 		});
+		// [0.7.3 兼容层 - S1] 音高读写
+		registerFunction("getSoundPitch", function(tag:String) {
+			if(tag != null && tag.length > 0 && PlayState.instance.modchartSounds.exists(tag)) {
+				return PlayState.instance.modchartSounds.get(tag).pitch;
+			}
+			return 0;
+		});
+		registerFunction("setSoundPitch", function(tag:String, value:Float, doPause:Bool = false) {
+			if(tag != null && tag.length > 0 && PlayState.instance.modchartSounds.exists(tag)) {
+				var theSound:FlxSound = PlayState.instance.modchartSounds.get(tag);
+				if(theSound != null) {
+					var wasResumed:Bool = theSound.playing;
+					if(doPause) theSound.pause();
+					theSound.pitch = value;
+					if(wasResumed) theSound.play();
+					return;
+				}
+			}
+			LuaUtils.luaTrace(lua, 'setSoundPitch | Sound "$tag" doesn\'t exist!', false, false, FlxColor.RED);
+		});
 		registerFunction("soundFadeIn", function(tag:String, duration:Float, fromValue:Float = 0, toValue:Float = 1) {
 			if(tag == null || tag.length < 1) {
 				FlxG.sound.music.fadeIn(duration / PlayState.instance.playbackRate, fromValue, toValue);
@@ -2415,6 +2527,27 @@ class FunkinLua {
 				return true;
 			}
 			LuaUtils.luaTrace(lua, "setTextWidth | Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			return false;
+		});
+		// [0.7.3 兼容层 - S1] 文本高度 / 自动尺寸
+		registerFunction("setTextHeight", function(tag:String, height:Float) {
+			var obj:FlxText = getTextObject(tag);
+			if(obj != null)
+			{
+				obj.fieldHeight = height;
+				return true;
+			}
+			LuaUtils.luaTrace(lua, "setTextHeight | Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
+			return false;
+		});
+		registerFunction("setTextAutoSize", function(tag:String, value:Bool) {
+			var obj:FlxText = getTextObject(tag);
+			if(obj != null)
+			{
+				obj.autoSize = value;
+				return true;
+			}
+			LuaUtils.luaTrace(lua, "setTextAutoSize | Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		registerFunction("setTextBorder", function(tag:String, size:Int, color:String) {
@@ -2559,6 +2692,15 @@ class FunkinLua {
 				return;
 			}
 			LuaUtils.luaTrace(lua, 'flushSaveData | Save file not initialized: ' + name, false, false, FlxColor.RED);
+		});
+		// [0.7.3 兼容层 - S1] 清除存档
+		registerFunction("eraseSaveData", function(name:String) {
+			if(PlayState.instance.modchartSaves.exists(name))
+			{
+				PlayState.instance.modchartSaves.get(name).erase();
+				return;
+			}
+			LuaUtils.luaTrace(lua, 'eraseSaveData | Save file not initialized: ' + name, false, false, FlxColor.RED);
 		});
 		registerFunction("getDataFromSave", function(name:String, field:String, ?defaultValue:Dynamic = null) {
 			if(PlayState.instance.modchartSaves.exists(name))

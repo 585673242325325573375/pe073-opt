@@ -1,6 +1,6 @@
 package;
 
-import Section.SwagSection;
+import backend.Section.SwagSection;
 import flixel.addons.effects.FlxTrail;
 import flixel.animation.FlxBaseAnimation;
 import flixel.util.FlxSort;

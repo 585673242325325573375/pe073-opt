@@ -27,7 +27,7 @@ import backend.Mods;
 #end
 
 //so that it doesn't bring up a "Type not found: Countdown"
-import BaseStage.Countdown;
+import backend.BaseStage.Countdown;
 
 //Flixel
 import flixel.sound.FlxSound;

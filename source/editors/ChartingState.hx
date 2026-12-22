@@ -1,9 +1,9 @@
 package editors;
 
 import Character.CharacterFile;
-import Conductor.BPMChangeEvent;
-import Section.SwagSection;
-import Song.SwagSong;
+import backend.Conductor.BPMChangeEvent;
+import backend.Section.SwagSection;
+import backend.Song.SwagSong;
 import flixel.addons.ui.FlxInputText;
 import flixel.addons.ui.FlxUI9SliceSprite;
 import flixel.addons.ui.FlxUI;
