@@ -92,6 +92,24 @@ jobs:
           name: win151
           path: build/release/windows/bin
 
+      - name: Package
+        if: success()
+        shell: pwsh
+        run: |
+          7z a -tzip -mx=1 JSE151-win.zip .\build\release\windows\bin\* | Select-Object -Last 5
+          Get-Item JSE151-win.zip | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}
+
+      - name: Publish release
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="win151-${{ github.run_number }}"
+          gh release create "$TAG" JSE151-win.zip --title "$TAG" --notes "JSE 1.51.1 + 073 兼容层 v1" || \
+          gh release upload "$TAG" JSE151-win.zip --clobber
+          echo "已发布: $TAG"
+
       - name: Publish logs
         if: always()
         shell: bash
