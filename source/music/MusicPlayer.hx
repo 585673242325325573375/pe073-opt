@@ -7,7 +7,7 @@ import flixel.ui.FlxBar;
 /**
  * Music player used for Freeplay
  */
-@:access(FreeplayState)
+@:access(states.FreeplayState)
 class MusicPlayer extends FlxGroup
 {
 	public var instance:FreeplayState;
