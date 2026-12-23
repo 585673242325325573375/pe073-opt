@@ -149,6 +149,20 @@ class Song
 
 		var formattedFolder:String = Paths.formatToSongPath(folder);
 		var formattedSong:String = Paths.formatToSongPath(jsonInput);
+		// ===== HCC: 谱面二进制缓存（命中则跳过 JSON 读取与解析）=====
+		if (ClientPrefs.hccCacheEnabled) {
+			var cachePath:String = backend.HCCache.findCache(formattedFolder, formattedSong);
+			if (cachePath != null) {
+				var cached:SwagSong = backend.HCCache.load(cachePath);
+				if (cached != null) {
+					psychV1Chart = false;
+					if (jsonInput != 'events') StageData.loadDirectory(cached);
+					trace('[HCC] chart cache hit: ' + cachePath);
+					return cached;
+				}
+				trace('[HCC] chart cache failed: ' + backend.HCCache.lastError + ' (' + cachePath + ')');
+			}
+		}
 		#if MODS_ALLOWED
 		var moddyFile:String = Paths.modsJson('$formattedFolder/$formattedSong');
 		if(FileSystem.exists(moddyFile)) {

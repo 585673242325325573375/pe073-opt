@@ -7,6 +7,13 @@ class OptimizationSubState extends BaseOptionsMenu
     title = 'Optimization';
     rpcTitle = 'Optimization Settings Menu'; // for Discord Rich Presence
 
+    // ===== HCC chart binary cache =====
+    final hccCache:Option = new Option('Chart Binary Cache (HCC)',
+      'If checked, charts load from .hcc binary cache in mods/cache/<folder>__<song>/' +
+      '\nwhen available. Skips JSON parsing for huge charts.',
+      'hccCacheEnabled', 'bool', false);
+    addOption(hccCache);
+
     // I'd suggest using "Chars & BG" as an example for making your own option since it is the simplest here
     final option:Option = new Option('Chars & BG', // Name
       'If unchecked, gameplay will only show the HUD.', // Description

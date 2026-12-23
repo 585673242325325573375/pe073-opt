@@ -106,6 +106,9 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var noSkipFuncs:Bool = false;
 	public static var lessBotLag:Bool = false;
 	public static var maxNotes:Int = 0;
+	//HCC 谱面二进制缓存（HccConverter 生成 .hcc，放在 mods/cache/<folder>__<song>/）
+	public static var hccCacheEnabled:Bool = false;
+	public static var hccCacheArchive:String = 'auto';
 
 	//Secret Debug
 	public static var noGunsRNG:Bool = false;
