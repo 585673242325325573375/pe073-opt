@@ -7,6 +7,8 @@ import CrossFade;
 import DialogueBoxPsych;
 import Note;
 import Section.SwagSection;
+import backend.CompatDetect;
+import backend.CompatEngine;
 import Shaders;
 import Song.SwagSong;
 import StageData;
@@ -405,6 +407,11 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		// [0.7.3 兼容层] 进曲前确定本曲模拟的引擎版本，并在整曲内钉死
+		CompatDetect.ensureMod();
+		CompatDetect.enterSong(SONG);
+		CompatEngine.lockSongVersion(CompatEngine.current());
+
 		FlxG.mouse.visible = false;
 		//Stops playing on a height that isn't divisible by 2
 		if (ClientPrefs.ffmpegMode && ClientPrefs.resolution != null) {
@@ -5615,6 +5622,8 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+
+		CompatEngine.unlockSong();
 		#if LUA_ALLOWED
 		for (lua in luaArray) {
 			lua.call('onDestroy', []);

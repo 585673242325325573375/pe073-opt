@@ -8,6 +8,12 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var data:SaveVariables = new SaveVariables();
 
 	//Gameplay Settings
+	//===== Psych 0.7.3 兼容层（backend.CompatEngine / CompatDetect）=====
+	// 'Auto' = 按模组内容自动探测；'Native' = JSE 原生；'0.7.3' / '1.0.4' = 强制模拟
+	public static var compatEngine:String = 'Auto';
+	// 旧版布尔开关，等价于 compatEngine = '0.7.3'（Auto 探测不到时的兜底）
+	public static var compatibility_mode:Bool = false;
+
 	public static var controllerMode:Bool = false;
 	public static var downScroll:Bool = false;
 	public static var middleScroll:Bool = false;

@@ -226,5 +226,8 @@ class Mods
 		if(list != null && list[0] != null)
 			Mods.currentModDirectory = list[0];
 		#end
+
+		// [0.7.3 兼容层] 切模组时立刻算一次该模组的引擎版本
+		CompatDetect.enterMod(Mods.currentModDirectory);
 	}
 }

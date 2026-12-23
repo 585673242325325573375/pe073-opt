@@ -2,7 +2,7 @@ name: Build 151
 
 on:
   push:
-    branches: [ jse151 ]
+    branches: [ jse151, se073 ]
   workflow_dispatch:
 
 permissions:

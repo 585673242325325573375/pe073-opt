@@ -10,6 +10,11 @@ class MiscSettingsSubState extends BaseOptionsMenu
   public function new()
   {
     title = 'Misc';
+
+    final compatOpt:Option = new Option('Engine Compatibility Mode (0.7.3)',
+      'If checked, Lua/HScript mods run under Psych Engine 0.7.3 semantics.\nAuto detection still applies when this is off.',
+      'compatibility_mode', 'bool', false);
+    addOption(compatOpt);
     rpcTitle = 'Miscellaneous Settings Menu'; // for Discord Rich Presence
 
     final option:Option = new Option('Use JS Engine Recharts', // Name

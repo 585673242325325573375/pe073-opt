@@ -22,6 +22,23 @@ class SaveVariables
 
 	public function new() {}
 
+	// ===== 0.7.3 兼容层开关（与 ClientPrefs 静态字段同源） =====
+	public var compatEngine(get, set):String;
+	inline function get_compatEngine():String return ClientPrefs.compatEngine;
+	inline function set_compatEngine(v:String):String
+	{
+		ClientPrefs.compatEngine = v;
+		return v;
+	}
+
+	public var compatibility_mode(get, set):Bool;
+	inline function get_compatibility_mode():Bool return ClientPrefs.compatibility_mode;
+	inline function set_compatibility_mode(v:Bool):Bool
+	{
+		ClientPrefs.compatibility_mode = v;
+		return v;
+	}
+
 	// ===== 以下 33 个全部直通 ClientPrefs 静态字段 =====
 	public var downScroll(get, set):Bool;
 	inline function get_downScroll():Bool return ClientPrefs.downScroll;

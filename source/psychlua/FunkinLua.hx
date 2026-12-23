@@ -3,6 +3,7 @@ package psychlua;
 import Controls;
 import DialogueBoxPsych;
 import Shaders;
+import backend.CompatEngine;
 import Type.ValueType;
 import flixel.FlxBasic;
 import flixel.addons.effects.FlxTrail;
@@ -113,6 +114,10 @@ class FunkinLua {
 		set('luaDeprecatedWarnings', true);
 		set('inChartEditor', false);
 		set('modFolder', this.modFolder);
+		// [0.7.3 兼容层] 运行环境标识，供模组判断当前模拟的引擎版本
+		set('compatibility_mode', CompatEngine.compatMode());
+		set('compatEngine', CompatEngine.current());
+		set('version', CompatEngine.current());
 
 		// Song/Week shit
 		set('curBpm', Conductor.bpm);
@@ -2371,6 +2376,70 @@ class FunkinLua {
 		CustomSubstate.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 
+		// ===== [0.7.3 兼容层] Psych Engine 0.7.3 专属 Lua API =====
+		registerFunction("getColorFromName", function(name:String):Int {
+			return resolveColorName(name);
+		});
+		registerFunction("getColorFromString", function(str:String):Int {
+			return resolveColorName(str);
+		});
+		registerFunction("getSoundPitch", function(tag:String, ?pitch:Float):Float {
+			var snd:FlxSound = null;
+			if (PlayState.instance != null && PlayState.instance.modchartSounds.exists(tag))
+				snd = PlayState.instance.modchartSounds.get(tag);
+			if (snd == null)
+			{
+				LuaUtils.luaTrace(lua, "getSoundPitch | Sound " + tag + " doesn't exist!", false, false, FlxColor.RED);
+				return 0.0;
+			}
+			if (pitch != null && pitch > 0) snd.pitch = pitch;
+			return snd.pitch;
+		});
+		registerFunction("setSoundPitch", function(tag:String, pitch:Float) {
+			var snd:FlxSound = null;
+			if (PlayState.instance != null && PlayState.instance.modchartSounds.exists(tag))
+				snd = PlayState.instance.modchartSounds.get(tag);
+			if (snd == null)
+			{
+				LuaUtils.luaTrace(lua, "setSoundPitch | Sound " + tag + " doesn't exist!", false, false, FlxColor.RED);
+				return false;
+			}
+			snd.pitch = (pitch == null || pitch <= 0) ? 1.0 : pitch;
+			return true;
+		});
+		registerFunction("setTextHeight", function(tag:String, height:Int) {
+			var txt:FlxText = getTextObject(tag);
+			if (txt == null)
+			{
+				LuaUtils.luaTrace(lua, "setTextHeight | Text " + tag + " doesn't exist!", false, false, FlxColor.RED);
+				return false;
+			}
+			txt.fieldHeight = height;
+			return true;
+		});
+		registerFunction("setTextAutoSize", function(tag:String, value:Bool) {
+			var txt:FlxText = getTextObject(tag);
+			if (txt == null)
+			{
+				LuaUtils.luaTrace(lua, "setTextAutoSize | Text " + tag + " doesn't exist!", false, false, FlxColor.RED);
+				return false;
+			}
+			txt.autoSize = value;
+			return true;
+		});
+		registerFunction("eraseSaveData", function() {
+			#if sys
+			try
+			{
+				FlxG.save.erase();
+				return true;
+			}
+			catch (e:Dynamic) return false;
+			#else
+			return false;
+			#end
+		});
+
 		registerFunction("changePresence", function(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float) {
 			#if DISCORD_ALLOWED
 			DiscordClient.changePresence(details, state, smallImageKey, hasStartTimestamp, endTimestamp);
@@ -3113,6 +3182,48 @@ class FunkinLua {
 		}
 
 		return Reflect.getProperty(instance, variable);
+	}
+
+	/**
+	 * 0.7.3 的 getColorFromName/getColorFromString：颜色名或 0xRRGGBB / #RRGGBB 转 Int。
+	 * 解析失败返回白色，绝不抛异常打断模组。
+	 */
+	static function resolveColorName(input:String):Int
+	{
+		if (input == null) return FlxColor.WHITE;
+		var raw:String = input.trim();
+		if (raw.length < 1) return FlxColor.WHITE;
+
+		var s:String = raw;
+		if (s.length > 2 && (s.substr(0, 2) == '0x' || s.substr(0, 2) == '0X'))
+			s = s.substr(2);
+		else if (s.charAt(0) == '#')
+			s = s.substr(1);
+
+		if (s.length == 6 || s.length == 8)
+		{
+			var v:Null<Int> = Std.parseInt('0x' + s);
+			if (v != null) return v;
+		}
+
+		switch (raw.toLowerCase())
+		{
+			case 'red': return 0xFFFF0000;
+			case 'green': return 0xFF00FF00;
+			case 'blue': return 0xFF0000FF;
+			case 'yellow': return 0xFFFFFF00;
+			case 'orange': return 0xFFFFA500;
+			case 'purple': return 0xFF800080;
+			case 'pink': return 0xFFFFC0CB;
+			case 'cyan': return 0xFF00FFFF;
+			case 'magenta': return 0xFFFF00FF;
+			case 'lime': return 0xFF32CD32;
+			case 'brown': return 0xFF8B4513;
+			case 'gray', 'grey': return 0xFF808080;
+			case 'black': return 0xFF000000;
+			case 'white': return 0xFFFFFFFF;
+			default: return FlxColor.WHITE;
+		}
 	}
 
 	inline static function getTextObject(name:String):FlxText
