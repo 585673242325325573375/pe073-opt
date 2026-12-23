@@ -1,0 +1,2010 @@
+[INFO] Friday Night Funkin': JS Engine
+[INFO] Initializing build...
+[INFO] Git Branch:     se073
+[INFO] Git Commit:     7ea441b
+[INFO] Git Modified?   true
+[INFO] Display?        false
+[INFO] Target Platform: Windows
+[INFO] Platform Type: Desktop
+[INFO] Target Language: C++
+[INFO] Output directory: build/release/
+[INFO] Including assets alongside executable...
+Creating D:/a/pe073-opt/pe073-opt/build/release/windows/obj/obj/msvc1964-fast-nc/__pch/haxe/hxcpp.pch...
+hxcpp.cpp
+
+Compiling group: haxe (1737 files)
+cl.exe -Iinclude -IC:/haxelib/hxdiscord_rpc/git/project/discord-rpc/include -I D:/a/pe073-opt/pe073-opt/source/debug/mem/include/ -IC:/haxelib/hxluajit/git/project/luajit/include -IC:/haxelib/hxnativefiledialog/git/project/nativefiledialog/src/include -IC:/haxelib/hxvlc/git/project/vlc/include -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [  0.0%] src/openfl/display/_internal/Context3DElementType.cpp 
+- [  0.1%] src/flixel/input/actions/_FlxSteamController/FlxSteamControllerMetadata.cpp 
+- [  0.1%] src/BaseStage.cpp 
+- [  0.2%] src/sys/io/_Process/Stdout.cpp 
+- [  0.2%] src/shaders/RGBPalette.cpp 
+- [  0.3%] src/lime/_internal/backend/native/TextEventInfo.cpp 
+- [  0.4%] src/flixel/system/debug/interaction/tools/Pointer.cpp 
+- [  0.4%] src/flixel/input/actions/_FlxSteamController/FlxSteamUpdater.cpp 
+- [  0.5%] src/flixel/path/FlxPathDrawData.cpp 
+- [  0.5%] src/openfl/system/SecurityDomain.cpp [haxe,release]
+- [  0.6%] src/flxanimate/data/_AnimationData/Layers_Impl_.cpp 
+- [  0.6%] src/lime/media/openal/ALC.cpp [haxe,release]
+- [  0.7%] src/flixel/tweens/motion/LinearPath.cpp 
+- [  0.8%] src/hscript/HEnumValue.cpp 
+- [  0.8%] src/haxe/macro/FieldType.cpp 
+- [  0.9%] src/__ASSET__assets_soundtray_images_bars_2_png.cpp 
+- [  0.9%] src/openfl/display/DOMRenderer.cpp [haxe,release]
+- [  1.0%] src/lime/system/_ThreadPool/ThreadPoolMessage.cpp 
+- [  1.0%] src/sys/io/FileOutput.cpp 
+- [  1.1%] src/openfl/display/_GradientType/GradientType_Impl_.cpp 
+- [  1.2%] src/__ASSET__flixel_fonts_nokiafc22_ttf.cpp 
+- [  1.2%] src/openfl/text/_internal/ShapeCache.cpp [haxe,release]
+- [  1.3%] src/lime/text/harfbuzz/HBGlyphPosition.cpp 
+- [  1.3%] src/sys/thread/NextEventTime.cpp 
+- [  1.4%] src/Section.cpp 
+- [  1.4%] src/AttachedSprite.cpp 
+- [  1.5%] src/flixel/util/_FlxUnicodeUtil/UnicodeBuffer_Impl_.cpp 
+- [  1.6%] src/editors/EditingMusic.cpp 
+- [  1.6%] src/WeekData.cpp 
+- [  1.7%] src/openfl/display/Stage3D.cpp [haxe,release]
+- [  1.7%] src/haxe/macro/Message.cpp 
+- [  1.8%] src/haxe/crypto/BaseCode.cpp 
+- [  1.8%] src/flxanimate/motion/AdjustColor.cpp 
+- [  1.9%] src/flixel/input/gamepad/mappings/PSVitaMapping.cpp 
+- [  2.0%] src/lime/graphics/opengl/ext/OES_surfaceless_context.cpp 
+- [  2.0%] src/haxe/macro/TypedExprDef.cpp 
+- [  2.1%] src/haxe/display/Methods.cpp 
+- [  2.1%] src/flixel/FlxState.cpp 
+- [  2.2%] src/flixel/input/gamepad/FlxAnalogToDigitalMode.cpp 
+- [  2.3%] src/lime/graphics/cairo/_CairoFontFace/CairoFontFace_Impl_.cpp 
+- [  2.3%] src/flxanimate/display/FlxAnimateFilterRenderer.cpp 
+- [  2.4%] src/flixel/system/debug/GraphicInteractive.cpp 
+- [  2.4%] src/openfl/display/Tileset.cpp [haxe,release]
+- [  2.5%] src/lime/app/_Event_lime_graphics_RenderContext_Void.cpp [haxe,release]
+- [  2.5%] src/haxe/macro/ClassKind.cpp 
+- [  2.6%] src/SaveVariables.cpp 
+- [  2.7%] src/haxe/macro/EFieldKind.cpp 
+- [  2.7%] src/Scanline.cpp 
+- [  2.8%] src/flixel/system/debug/watch/TrackerProfile.cpp 
+- [  2.8%] src/__boot__.cpp 
+- [  2.9%] src/haxe/iterators/DynamicAccessKeyValueIterator.cpp 
+- [  2.9%] src/openfl/display/ShaderParameter_Float.cpp 
+- [  3.0%] src/lime/net/curl/CURLMultiMessage.cpp 
+- [  3.1%] src/sys/thread/_Thread/HaxeThread.cpp 
+- [  3.1%] src/flxanimate/geom/FlxMatrix3D.cpp 
+- [  3.2%] src/flixel/addons/ui/interfaces/IFlxUIState.cpp 
+- [  3.2%] src/psychlua/FlxAnimateFunctions.cpp 
+- [  3.3%] src/openfl/display/_internal/Context3DDisplayObject.cpp [haxe,release]
+- [  3.3%] src/openfl/display/_internal/CanvasTextField.cpp 
+- [  3.4%] src/openfl/display/_InterpolationMethod/InterpolationMethod_Impl_.cpp 
+- [  3.5%] src/lime/graphics/_OpenGLES3RenderContext/OpenGLES3RenderContext_Impl_.cpp 
+- [  3.5%] src/flxanimate/data/_AnimationData/GlowFilter_Impl_.cpp 
+- [  3.6%] src/openfl/net/URLRequestDefaults.cpp [haxe,release]
+- [  3.6%] src/openfl/events/InvokeEvent.cpp [haxe,release]
+- [  3.7%] src/lime/media/WebAudioContext.cpp 
+- [  3.7%] src/lime/graphics/_WebGL2RenderContext/WebGL2RenderContext_Impl_.cpp 
+- [  3.8%] src/flixel/graphics/frames/bmfont/BMFontUtil.cpp 
+- [  3.9%] src/openfl/display/_internal/_DrawCommandReader/OverrideBlendModeView_Impl_.cpp 
+- [  3.9%] src/openfl/display/_StageAlign/StageAlign_Impl_.cpp 
+- [  4.0%] src/flixel/input/gamepad/id/SwitchJoyconLeftID.cpp 
+- [  4.0%] src/stages/objects/PhillyTrain.cpp 
+- [  4.1%] src/stages/objects/DarnellBlazinHandler.cpp 
+- [  4.2%] src/lime/text/GlyphMetrics.cpp [haxe,release]
+- [  4.2%] src/flixel/input/actions/FlxActionManager.cpp 
+- [  4.3%] src/editors/MenuCharacterEditorState.cpp 
+- [  4.3%] src/openfl/events/IEventDispatcher.cpp 
+- [  4.4%] src/lime/media/FlashAudioContext.cpp 
+- [  4.4%] src/flxanimate/data/_AnimationData/DropShadowFilter_Impl_.cpp 
+- [  4.5%] src/PreloadedChartNote.cpp 
+- [  4.6%] src/flixel/input/keyboard/FlxKeyboard.cpp 
+- [  4.6%] src/flixel/addons/ui/ButtonLabelStyle.cpp 
+- [  4.7%] src/flixel/math/FlxBasePoint.cpp 
+- [  4.7%] src/flixel/input/actions/FlxInputDeviceObject.cpp 
+- [  4.8%] src/openfl/display/ITileContainer.cpp 
+- [  4.8%] src/lime/_internal/format/BMP.cpp [haxe,release]
+- [  4.9%] src/haxe/io/Input.cpp 
+- [  5.0%] src/__ASSET__assets_images_catto_png.cpp 
+- [  5.0%] src/DialogueBoxPsych.cpp 
+- [  5.1%] src/stages/objects/SpraycanState.cpp 
+- [  5.1%] src/flixel/addons/ui/FlxUIText.cpp 
+- [  5.2%] src/flixel/IFlxBasic.cpp 
+- [  5.2%] src/lime/media/openal/AL.cpp [haxe,release]
+- [  5.3%] src/utils/MemoryUtil.cpp 
+- [  5.4%] src/flixel/input/actions/FlxActionInputDigitalGamepad.cpp 
+- [  5.4%] src/utils/PlatformUtilNative.cpp 
+- [  5.5%] src/lime/graphics/opengl/ext/OES_texture_half_float_linear.cpp 
+- [  5.5%] src/__ASSET__flixel_flixel_ui_img_hilight_png.cpp 
+- [  5.6%] src/lime/utils/_Int8Array/Int8Array_Impl_.cpp 
+- [  5.6%] src/flixel/system/debug/watch/Watch.cpp 
+- [  5.7%] src/lime/utils/_Assets/LibrarySymbol.cpp [haxe,release]
+- [  5.8%] src/hscript/IHScriptCustomConstructor.cpp 
+- [  5.8%] src/flxanimate/FlxAnimate.cpp 
+- [  5.9%] src/openfl/display/DisplayObjectRenderer.cpp [haxe,release]
+- [  5.9%] src/haxe/macro/Binop.cpp 
+- [  6.0%] src/Prompt.cpp 
+- [  6.1%] src/lime/app/_Event_lime_ui_GamepadButton_Void.cpp [haxe,release]
+- [  6.1%] src/grig/audio/lime/UInt8ArrayTools.cpp 
+- [  6.2%] src/lime/system/JNIMethod.cpp [haxe,release]
+- [  6.2%] src/lime/media/AudioManager.cpp [haxe,release]
+- [  6.3%] src/haxe/ds/GenericCell_hscript_Token.cpp 
+- [  6.3%] src/openfl/display3D/_internal/_AGALConverter/SourceRegister.cpp [haxe,release]
+- [  6.4%] src/openfl/display/GraphicsShaderFill.cpp [haxe,release]
+- [  6.5%] src/flixel/input/gamepad/id/OUYAID.cpp 
+- [  6.5%] src/lime/_internal/format/PNG.cpp [haxe,release]
+- [  6.6%] src/flixel/addons/ui/AnchorPoint.cpp 
+- [  6.6%] src/flixel/addons/ui/interfaces/IFlxUIButton.cpp 
+- [  6.7%] src/flixel/group/FlxTypedContainer.cpp 
+- [  6.7%] src/flxanimate/data/_AnimationData/GradientEntry_Impl_.cpp 
+- [  6.8%] src/flixel/input/gamepad/mappings/FlxGamepadMapping.cpp 
+- [  6.9%] src/options/SuperSecretDebugMenu.cpp 
+- [  6.9%] src/__ASSET__OPENFL__assets_fonts_aller_rg_ttf.cpp 
+- [  7.0%] src/haxe/ds/_List/ListNode.cpp 
+- [  7.0%] src/flxanimate/data/_AnimationData/Element_Impl_.cpp 
+- [  7.1%] src/hscript/CustomClassHandler.cpp 
+- [  7.1%] src/openfl/net/NetStream.cpp [haxe,release]
+- [  7.2%] src/lime/utils/Log.cpp [haxe,release]
+- [  7.3%] src/flixel/util/_FlxSignal/FlxTypedSignal_Impl_.cpp 
+- [  7.3%] src/DialogueCharacter.cpp 
+- [  7.4%] src/play/objects/JudgeText.cpp 
+- [  7.4%] src/lime/app/_Event_Float_Float_lime_ui_MouseButton_Void.cpp [haxe,release]
+- [  7.5%] src/flixel/system/frontEnds/LogFrontEnd.cpp 
+- [  7.5%] src/openfl/display/_internal/_DrawCommandReader/LineGradientStyleView_Impl_.cpp 
+- [  7.6%] src/lime/app/Promise_String.cpp 
+- [  7.7%] src/haxe/io/Path.cpp 
+- [  7.7%] src/lime/app/IModule.cpp 
+- [  7.8%] src/sys/io/_Process/Stdin.cpp 
+- [  7.8%] src/lime/net/_HTTPRequest_lime_utils_Bytes.cpp [haxe,release]
+- [  7.9%] src/lime/graphics/opengl/ext/ANGLE_framebuffer_blit.cpp 
+- [  8.0%] src/__ASSET__assets_fonts_old_windows_ttf.cpp 
+- [  8.0%] src/flixel/system/debug/GraphicArrowRight.cpp 
+- [  8.1%] src/flixel/input/gamepad/mappings/Manufacturer.cpp 
+- [  8.1%] src/flixel/input/IFlxInput.cpp 
+- [  8.2%] src/openfl/display/SimpleButton.cpp [haxe,release]
+- [  8.2%] src/flixel/text/FlxText.cpp 
+- [  8.3%] src/lime/_internal/format/JPEG.cpp [haxe,release]
+- [  8.4%] src/flixel/util/FlxBitmapDataUtil.cpp 
+- [  8.4%] src/FlxUIDropDownMenuCustom.cpp 
+- [  8.5%] src/stages/objects/TankmenBG.cpp 
+- [  8.5%] src/backend/CompatDetect.cpp 
+- [  8.6%] src/lime/graphics/opengl/ext/NV_texture_compression_s3tc_update.cpp 
+- [  8.6%] src/haxe/iterators/ArrayKeyValueIterator.cpp 
+- [  8.7%] src/CutsceneHandler.cpp 
+- [  8.8%] src/options/VisualsUISubState.cpp 
+- [  8.8%] src/openfl/display/_internal/PerlinNoise.cpp [haxe,release]
+- [  8.9%] src/lime/graphics/opengl/ext/OES_depth24.cpp 
+- [  8.9%] src/flixel/system/FlxQuadTree.cpp 
+- [  9.0%] src/openfl/display/_internal/_DrawCommandReader/BeginShaderFillView_Impl_.cpp 
+- [  9.0%] src/lime/media/openal/_ALBuffer/ALBuffer_Impl_.cpp 
+- [  9.1%] src/flixel/math/FlxRandom.cpp 
+- [  9.2%] src/PixelSplashShaderRef.cpp 
+- [  9.2%] src/openfl/display/GraphicsStroke.cpp [haxe,release]
+- [  9.3%] src/flixel/ui/FlxBarFillDirection.cpp 
+- [  9.3%] src/openfl/display/OpenGLRenderer.cpp [haxe,release]
+- [  9.4%] src/flixel/util/_FlxPool/PoolFactory_Impl_.cpp 
+- [  9.4%] src/__ASSET__flixel_flixel_ui_xml_default_loading_screen_xml.cpp 
+- [  9.5%] src/openfl/display/GraphicsBitmapFill.cpp [haxe,release]
+- [  9.6%] src/lime/graphics/opengl/ext/EXT_occlusion_query_boolean.cpp 
+- [  9.6%] src/openfl/display/_NativeWindowSystemChrome/NativeWindowSystemChrome_Impl_.cpp 
+- [  9.7%] src/haxe/zip/Huffman.cpp 
+- [  9.7%] src/flxanimate/data/_AnimationData/GradientFilter_Impl_.cpp 
+- [  9.8%] src/flixel/util/_FlxSignal/FlxSignalHandler.cpp 
+- [  9.9%] src/flixel/addons/transition/TransitionCameraMode.cpp 
+- [  9.9%] src/openfl/display/_internal/Context3DBuffer.cpp 
+- [ 10.0%] src/flxanimate/data/_AnimationData/Animation_Impl_.cpp 
+- [ 10.0%] src/Effect.cpp 
+- [ 10.1%] src/haxe/io/Encoding.cpp 
+- [ 10.1%] src/flixel/graphics/frames/FlxFrameCollectionType.cpp 
+- [ 10.2%] src/openfl/display/_internal/_DrawCommandReader/DrawRoundRectView_Impl_.cpp 
+- [ 10.3%] src/openfl/display/Tile.cpp [haxe,release]
+- [ 10.3%] src/lime/system/CFFI.cpp [haxe,release]
+- [ 10.4%] src/lime/graphics/opengl/ext/AMD_performance_monitor.cpp 
+- [ 10.4%] src/flixel/util/_FlxBitmapDataPool/FlxBitmapDataPoolNode.cpp 
+- [ 10.5%] src/flixel/system/frontEnds/BitmapFrontEnd.cpp 
+- [ 10.5%] src/GlitchShader.cpp 
+- [ 10.6%] src/flixel/text/FlxTextFormatMarkerPair.cpp 
+- [ 10.7%] src/flixel/group/FlxTypedSpriteGroup.cpp 
+- [ 10.7%] src/flixel/util/LabelValuePair.cpp 
+- [ 10.8%] src/NoteSplash.cpp 
+- [ 10.8%] src/flixel/addons/transition/FlxTransitionableState.cpp 
+- [ 10.9%] src/lime/graphics/opengl/ext/EXT_sRGB.cpp 
+- [ 10.9%] src/lime/app/Event.cpp [haxe,release]
+- [ 11.0%] src/flixel/graphics/atlas/FlxAtlas.cpp 
+- [ 11.1%] src/openfl/display/NativeWindow.cpp 
+- [ 11.1%] src/flixel/system/macros/FlxMacroUtil.cpp 
+- [ 11.2%] src/CoolUtil.cpp 
+- [ 11.2%] src/openfl/filters/BlurFilter.cpp [haxe,release]
+- [ 11.3%] src/flixel/effects/FlxFlicker.cpp 
+- [ 11.3%] src/flixel/addons/ui/FlxUIRadioGroup.cpp 
+- [ 11.4%] src/psychlua/DebugLuaText.cpp 
+- [ 11.5%] src/WiggleEffectLua.cpp 
+- [ 11.5%] src/openfl/display/Loader.cpp [haxe,release]
+- [ 11.6%] src/lime/_internal/backend/native/GamepadEventInfo.cpp 
+- [ 11.6%] src/sys/thread/EventLoop.cpp 
+- [ 11.7%] src/flixel/addons/ui/XY.cpp 
+- [ 11.8%] src/lime/net/curl/CURLMulti.cpp [haxe,release]
+- [ 11.8%] src/flixel/system/debug/GraphicWatch.cpp 
+- [ 11.9%] src/flixel/input/actions/FlxActionDigital.cpp 
+- [ 11.9%] src/lime/math/Vector2.cpp [haxe,release]
+- [ 12.0%] src/openfl/utils/_ByteArray/ByteArray_Impl_.cpp 
+- [ 12.0%] src/flixel/input/gamepad/id/MFiID.cpp 
+- [ 12.1%] src/openfl/display/DisplayObjectShader.cpp [haxe,release]
+- [ 12.2%] src/lime/utils/BytePointerData.cpp 
+- [ 12.2%] src/flixel/tweens/misc/VarTween.cpp 
+- [ 12.3%] src/AttachedText.cpp 
+- [ 12.3%] src/lime/graphics/opengl/ext/QCOM_perfmon_global_mode.cpp 
+- [ 12.4%] src/Highscore.cpp 
+- [ 12.4%] src/openfl/net/_SharedObjectFlushStatus/SharedObjectFlushStatus_Impl_.cpp 
+- [ 12.5%] src/FuckingTriangle.cpp 
+- [ 12.6%] src/lime/graphics/cairo/_CairoPattern/CairoPattern_Impl_.cpp 
+- [ 12.6%] src/flixel/addons/display/FlxPieDialShape.cpp 
+- [ 12.7%] src/flixel/addons/display/FlxRuntimeShader.cpp 
+- [ 12.7%] src/openfl/display/_internal/CanvasDisplayObject.cpp 
+- [ 12.8%] src/openfl/geom/Matrix3D.cpp [haxe,release]
+- [ 12.8%] src/psychlua/LuaUtils.cpp 
+- [ 12.9%] src/openfl/system/ApplicationDomain.cpp [haxe,release]
+- [ 13.0%] src/lime/ui/_KeyModifier/KeyModifier_Impl_.cpp 
+- [ 13.0%] src/InvertShader.cpp 
+- [ 13.1%] src/lime/net/_HTTPRequest_String.cpp [haxe,release]
+- [ 13.1%] src/flixel/tile/FlxTilemapAutoTiling.cpp 
+- [ 13.2%] src/psychlua/FunkinLua.cpp 
+- [ 13.2%] src/shaders/ErrorHandledShader.cpp 
+- [ 13.3%] src/openfl/events/KeyboardEvent.cpp [haxe,release]
+- [ 13.4%] src/lime/graphics/_FlashRenderContext/FlashRenderContext_Impl_.cpp 
+- [ 13.4%] src/flixel/system/VirtualInputData.cpp 
+- [ 13.5%] src/flixel/util/FlxVerticalAlign.cpp 
+- [ 13.5%] src/openfl/display/_internal/Context3DGraphics.cpp [haxe,release]
+- [ 13.6%] src/flixel/system/debug/interaction/tools/Transform.cpp 
+- [ 13.7%] src/WiggleShader.cpp 
+- [ 13.7%] src/ManifestResources.cpp 
+- [ 13.8%] src/flixel/graphics/frames/bmfont/BMFontInfo.cpp 
+- [ 13.8%] src/openfl/display/IGraphicsData.cpp 
+- [ 13.9%] src/haxe/ds/StringMap.cpp 
+- [ 13.9%] src/__ASSET__OPENFL__flixel_fonts_nokiafc22_ttf.cpp 
+- [ 14.0%] src/__ASSET__assets_soundtray_images_bars_4_png.cpp 
+- [ 14.1%] src/openfl/events/MouseEvent.cpp [haxe,release]
+- [ 14.1%] src/lime/graphics/opengl/ext/NVX_gpu_memory_info.cpp 
+- [ 14.2%] src/openfl/utils/_AGALMiniAssembler/OpCode.cpp [haxe,release]
+- [ 14.2%] src/lime/app/_Event_Array_String__Void.cpp [haxe,release]
+- [ 14.3%] src/openfl/display/FrameScript.cpp [haxe,release]
+- [ 14.3%] src/flixel/system/GraphicVirtualInput.cpp 
+- [ 14.4%] src/lime/utils/CompressionAlgorithm.cpp 
+- [ 14.5%] src/flixel/util/_FlxSignal/FlxSignal0.cpp 
+- [ 14.5%] src/openfl/display/DisplayObjectContainer.cpp [haxe,release]
+- [ 14.6%] src/MusicBeatSubstate.cpp 
+FunkinLua.cpp
+D:\a\pe073-opt\pe073-opt\build\release\windows\obj\src\psychlua\FunkinLua.cpp(7437) : warning C4715: '`psychlua::FunkinLua_obj::__construct'::`2'::_hx_Closure_205::_hx_run': not all control paths return a value
+- [ 14.6%] src/MusicBeatState.cpp 
+- [ 14.7%] src/openfl/net/IDynamicPropertyWriter.cpp 
+- [ 14.7%] src/flixel/util/FlxSaveStatus.cpp 
+- [ 14.8%] src/stages/objects/PicoBlazinHandler.cpp 
+- [ 14.9%] src/openfl/text/_internal/CacheMeasurement.cpp [haxe,release]
+- [ 14.9%] src/haxe/iterators/StringIterator.cpp 
+- [ 15.0%] src/openfl/display3D/Uniform.cpp [haxe,release]
+- [ 15.0%] src/haxe/iterators/MapKeyValueIterator.cpp 
+- [ 15.1%] src/lime/graphics/opengl/ext/NV_coverage_sample.cpp 
+- [ 15.1%] src/lime/graphics/opengl/GLObject.cpp 
+- [ 15.2%] src/sys/thread/Mutex.cpp 
+- [ 15.3%] src/flixel/input/gamepad/lists/FlxGamepadAnalogList.cpp 
+- [ 15.3%] src/lime/graphics/opengl/ext/EXT_discard_framebuffer.cpp 
+- [ 15.4%] src/lime/app/_Event_Float_Float_Void.cpp [haxe,release]
+- [ 15.4%] src/lime/_internal/backend/native/ClipboardEventInfo.cpp 
+- [ 15.5%] src/__ASSET__flixel_flixel_ui_img_tab_png.cpp 
+- [ 15.6%] src/haxe/Timer.cpp 
+- [ 15.6%] src/ChromaticAberrationEffect.cpp 
+- [ 15.7%] src/flixel/FlxCamera.cpp 
+- [ 15.7%] src/openfl/display/LoaderInfo.cpp [haxe,release]
+- [ 15.8%] src/Countdown.cpp 
+- [ 15.8%] src/lime/graphics/ImageChannel.cpp 
+- [ 15.9%] src/flixel/graphics/frames/bmfont/BMFontPage.cpp 
+- [ 16.0%] src/ScanlineEffect.cpp 
+- [ 16.0%] src/lime/graphics/opengl/ext/QCOM_extended_get.cpp 
+- [ 16.1%] src/flixel/math/FlxMatrix.cpp 
+- [ 16.1%] src/cpp/Int64Map.cpp 
+- [ 16.2%] src/haxe/_Rest/Rest_Impl_.cpp 
+- [ 16.2%] src/flixel/graphics/frames/FlxTileFrames.cpp 
+- [ 16.3%] src/openfl/display3D/textures/CubeTexture.cpp [haxe,release]
+- [ 16.4%] src/flixel/math/FlxAngle.cpp 
+- [ 16.4%] src/haxe/macro/PositionTools.cpp 
+- [ 16.5%] src/flixel/util/FlxGradient.cpp 
+- [ 16.5%] src/flixel/input/FlxInput.cpp 
+- [ 16.6%] src/editors/ChartingState.cpp 
+- [ 16.6%] src/Alphabet.cpp 
+- [ 16.7%] src/openfl/display/_internal/DrawCommandBuffer.cpp [haxe,release]
+- [ 16.8%] src/flxanimate/data/_AnimationData/ColorEffects_Impl_.cpp 
+- [ 16.8%] src/lime/graphics/opengl/ext/EXT_read_format_bgra.cpp 
+- [ 16.9%] src/flixel/tile/FlxBaseTilemap.cpp 
+- [ 16.9%] src/flixel/tweens/FlxEase.cpp 
+- [ 17.0%] src/lime/text/harfbuzz/_HBBlob/HBBlob_Impl_.cpp 
+- [ 17.0%] src/flixel/system/frontEnds/ConsoleFrontEnd.cpp 
+- [ 17.1%] src/openfl/display/_internal/CanvasTilemap.cpp 
+- [ 17.2%] src/openfl/display/GraphicsSolidFill.cpp [haxe,release]
+- [ 17.2%] src/flixel/addons/ui/FlxUITooltip.cpp 
+- [ 17.3%] src/lime/media/AudioSource.cpp [haxe,release]
+- [ 17.3%] src/lime/app/_Event_Int_Void.cpp [haxe,release]
+- [ 17.4%] src/haxe/io/FPHelper.cpp 
+- [ 17.5%] src/lime/app/Application.cpp [haxe,release]
+- [ 17.5%] src/lime/system/System.cpp [haxe,release]
+- [ 17.6%] src/openfl/filters/GlowFilter.cpp [haxe,release]
+- [ 17.6%] src/lime/graphics/_WebGLRenderContext/WebGLRenderContext_Impl_.cpp 
+- [ 17.7%] src/openfl/display/FrameLabel.cpp [haxe,release]
+- [ 17.7%] src/flixel/addons/ui/CheckStyle.cpp 
+- [ 17.8%] src/haxe/display/_Protocol/HaxeRequestMethod_Impl_.cpp 
+- [ 17.9%] src/flixel/graphics/frames/bmfont/_BMFontXml/NodeAccess_Impl_.cpp 
+- [ 17.9%] src/lime/graphics/opengl/ext/AMD_compressed_3DC_texture.cpp 
+- [ 18.0%] src/objects/AchievementPopup.cpp 
+- [ 18.0%] src/lime/net/_HTTPRequest/AbstractHTTPRequest.cpp [haxe,release]
+- [ 18.1%] src/hxdiscord_rpc/Types.cpp 
+- [ 18.1%] src/openfl/filters/_GlowFilter/InvertAlphaShader.cpp [haxe,release]
+- [ 18.2%] src/lime/app/_Event_Int_Float_Void.cpp [haxe,release]
+- [ 18.3%] src/openfl/text/_internal/_TextEngine/DefaultFontSet.cpp 
+- [ 18.3%] src/flixel/addons/ui/FlxUISprite.cpp 
+- [ 18.4%] src/lime/graphics/ImageFileFormat.cpp 
+- [ 18.4%] src/hxvlc/util/macros/DefineMacro.cpp 
+- [ 18.5%] src/BloomShader.cpp 
+- [ 18.5%] src/hscript/TokenInfo.cpp 
+- [ 18.6%] src/hscript/MetadataEntry.cpp 
+- [ 18.7%] src/lime/graphics/opengl/_GLSampler/GLSampler_Impl_.cpp 
+- [ 18.7%] src/flixel/addons/ui/FlxUINumericStepper.cpp 
+- [ 18.8%] src/BlockedGlitchShader.cpp 
+- [ 18.8%] src/lime/graphics/opengl/ext/EXT_texture_storage.cpp 
+- [ 18.9%] src/lime/system/BackgroundWorker.cpp [haxe,release]
+- [ 18.9%] src/lime/graphics/opengl/ext/OES_required_internalformat.cpp 
+- [ 19.0%] src/flixel/util/_FlxColor/FlxColor_Impl_.cpp 
+- [ 19.1%] src/lime/math/_ColorMatrix/ColorMatrix_Impl_.cpp 
+- [ 19.1%] src/openfl/media/SoundChannel.cpp [haxe,release]
+- [ 19.2%] src/openfl/events/_EventDispatcher/DispatchIterator.cpp [haxe,release]
+- [ 19.2%] src/lime/utils/AssetCache.cpp [haxe,release]
+- [ 19.3%] src/flixel/input/keyboard/FlxKeyList.cpp 
+- [ 19.4%] src/flixel/input/actions/FlxInputDeviceID.cpp 
+- [ 19.4%] src/stages/Limo.cpp 
+- [ 19.5%] src/flixel/system/debug/interaction/tools/_Transform/GraphicTransformCursorScaleY.cpp 
+- [ 19.5%] src/openfl/display/_internal/_DrawCommandReader/DrawRectView_Impl_.cpp 
+- [ 19.6%] src/openfl/display/_internal/DrawCommandReader.cpp [haxe,release]
+- [ 19.6%] src/lime/text/harfbuzz/_HBFace/HBFace_Impl_.cpp 
+- [ 19.7%] src/flixel/system/FlxBGSprite.cpp 
+- [ 19.8%] src/__ASSET__assets_soundtray_images_copystate_ignore_txt.cpp 
+- [ 19.8%] src/openfl/display/_ShaderParameterType/ShaderParameterType_Impl_.cpp 
+- [ 19.9%] src/openfl/net/URLLoader.cpp [haxe,release]
+- [ 19.9%] src/lime/graphics/opengl/ext/ANGLE_texture_usage.cpp 
+- [ 20.0%] src/funkin/vis/_internal/html5/AnalyzerNode.cpp 
+- [ 20.0%] src/openfl/net/FileReference.cpp [haxe,release]
+- [ 20.1%] src/openfl/display3D/_internal/_AGALConverter/RegisterMapEntry.cpp [haxe,release]
+- [ 20.2%] src/lime/graphics/opengl/_GLTransformFeedback/GLTransformFeedback_Impl_.cpp 
+- [ 20.2%] src/openfl/utils/ByteArrayData.cpp [haxe,release]
+- [ 20.3%] src/openfl/display3D/_Context3DCompareMode/Context3DCompareMode_Impl_.cpp 
+- [ 20.3%] src/lime/net/HTTPRequest.cpp [haxe,release]
+- [ 20.4%] src/flixel/sound/FlxSoundGroup.cpp 
+- [ 20.4%] src/haxe/ds/IntMap.cpp 
+- [ 20.5%] src/openfl/display3D/Context3D.cpp [haxe,release]
+- [ 20.6%] src/haxe/crypto/Adler32.cpp 
+- [ 20.6%] src/lime/graphics/opengl/ext/OES_texture_3D.cpp 
+- [ 20.7%] src/editors/CharacterEditorState.cpp 
+- [ 20.7%] src/MenuCharacter.cpp 
+- [ 20.8%] src/hxvlc/util/Util.cpp 
+- [ 20.8%] src/flixel/addons/ui/FlxUIMouse.cpp 
+- [ 20.9%] src/openfl/filters/_GlowFilter/CombineShader.cpp [haxe,release]
+- [ 21.0%] src/lime/graphics/opengl/ext/OES_vertex_array_object.cpp 
+- [ 21.0%] src/hscript/cache/AccessBehaviourCache.cpp 
+- [ 21.1%] src/haxe/macro/TypedExprTools.cpp 
+- [ 21.1%] src/flixel/system/debug/interaction/tools/Tool.cpp 
+- [ 21.2%] src/backend/FunkinGame.cpp 
+- [ 21.3%] src/openfl/text/_GridFitType/GridFitType_Impl_.cpp 
+- [ 21.3%] src/haxe/io/BytesInput.cpp 
+- [ 21.4%] src/flixel/input/gamepad/lists/FlxGamepadAnalogStateList.cpp 
+- [ 21.4%] src/openfl/net/_ObjectEncoding/ObjectEncoding_Impl_.cpp 
+- [ 21.5%] src/openfl/display/_internal/CairoTilemap.cpp [haxe,release]
+- [ 21.5%] src/lime/graphics/opengl/ext/AMD_program_binary_Z400.cpp 
+- [ 21.6%] src/haxe/macro/PackageRule.cpp 
+- [ 21.7%] src/haxe/zip/HuffTools.cpp 
+- [ 21.7%] src/lime/graphics/opengl/ext/EXT_texture_compression_s3tc.cpp 
+- [ 21.8%] src/flxanimate/data/_AnimationData/SymbolDictionary_Impl_.cpp 
+- [ 21.8%] src/haxe/macro/Constant.cpp 
+- [ 21.9%] src/haxe/iterators/RestKeyValueIterator.cpp 
+- [ 21.9%] src/flixel/addons/ui/U.cpp 
+- [ 22.0%] src/openfl/ui/_MultitouchInputMode/MultitouchInputMode_Impl_.cpp 
+- [ 22.1%] src/lime/net/_HTTPRequest_lime_media_AudioBuffer.cpp [haxe,release]
+- [ 22.1%] src/flixel/addons/transition/TransitionFade.cpp 
+- [ 22.2%] src/flixel/_FlxGame/FlxIntroSplash.cpp 
+- [ 22.2%] src/flixel/input/touch/FlxTouch.cpp 
+- [ 22.3%] src/IntIterator.cpp 
+- [ 22.3%] src/openfl/display/Shader.cpp [haxe,release]
+- [ 22.4%] src/haxe/macro/Context.cpp 
+- [ 22.5%] src/haxe/iterators/ArrayIterator.cpp 
+- [ 22.5%] src/PlayerSettings.cpp 
+- [ 22.6%] src/flixel/util/FlxBitmapDataPool.cpp 
+- [ 22.6%] src/CreditsPopUp.cpp 
+- [ 22.7%] src/flixel/system/debug/watch/Tracker.cpp 
+- [ 22.7%] src/flixel/system/_FlxPreloader/GraphicLogoLight.cpp 
+- [ 22.8%] src/openfl/display/_internal/_DrawCommandReader/LineStyleView_Impl_.cpp 
+- [ 22.9%] src/openfl/desktop/_InvokeEventReason/InvokeEventReason_Impl_.cpp 
+- [ 22.9%] src/flixel/addons/ui/_FlxUICursor/FlxUICursorInputFlag_Impl_.cpp 
+- [ 23.0%] src/lime/app/_Event_Single_Void.cpp [haxe,release]
+- [ 23.0%] src/flixel/util/FlxStringUtil.cpp 
+- [ 23.1%] src/flixel/input/actions/ResetPolicy.cpp 
+- [ 23.2%] src/lime/app/_Event_Dynamic_Void.cpp [haxe,release]
+- [ 23.2%] src/openfl/net/SharedObject.cpp [haxe,release]
+- [ 23.3%] src/flixel/addons/ui/FlxUITabMenu.cpp 
+- [ 23.3%] src/Type.cpp 
+- [ 23.4%] src/flxanimate/animate/FlxMetaData.cpp 
+- [ 23.4%] src/InvertColorsEffect.cpp 
+- [ 23.5%] src/__ASSET__assets_soundtray_images_bars_10_png.cpp 
+- [ 23.6%] src/openfl/_Vector/ObjectVector.cpp [haxe,release]
+- [ 23.6%] src/haxe/ds/GenericCell.cpp 
+- [ 23.7%] src/flixel/addons/ui/FontFixer.cpp 
+- [ 23.7%] src/haxe/macro/FieldAccess.cpp 
+- [ 23.8%] src/openfl/display/_internal/DOMTilemap.cpp 
+- [ 23.8%] src/lime/system/DisplayMode.cpp [haxe,release]
+- [ 23.9%] src/haxe/macro/TypeParam.cpp 
+- [ 24.0%] src/haxe/format/JsonPrinter.cpp 
+- [ 24.0%] src/flixel/text/_FlxText/FlxTextFormatRange.cpp 
+- [ 24.1%] src/hscript/utils/UsingEntry.cpp 
+- [ 24.1%] src/flxanimate/animate/FlxSymbol.cpp 
+- [ 24.2%] src/openfl/desktop/InteractiveIcon.cpp 
+- [ 24.2%] src/flixel/text/FlxTextBorderStyle.cpp 
+- [ 24.3%] src/openfl/errors/Error.cpp [haxe,release]
+- [ 24.4%] src/lime/media/openal/_ALAuxiliaryEffectSlot/ALAuxiliaryEffectSlot_Impl_.cpp 
+- [ 24.4%] src/flixel/util/FlxUnicodeUtil.cpp 
+- [ 24.5%] src/__ASSET__assets_soundtray_images_bars_6_png.cpp 
+- [ 24.5%] src/lime/text/harfbuzz/HB.cpp 
+- [ 24.6%] src/lime/graphics/opengl/ext/EXT_multi_draw_arrays.cpp 
+- [ 24.6%] src/flxanimate/animate/FlxKeyFrame.cpp 
+- [ 24.7%] src/cpp/vm/Gc.cpp 
+- [ 24.8%] src/openfl/_Vector/FunctionVector.cpp [haxe,release]
+- [ 24.8%] src/lime/media/openal/_ALContext/ALContext_Impl_.cpp 
+- [ 24.9%] src/flixel/addons/ui/interfaces/IFlxUIClickable.cpp 
+- [ 24.9%] src/lime/graphics/opengl/ext/OES_vertex_half_float.cpp 
+- [ 25.0%] src/flixel/system/debug/_FlxDebugger/GraphicDrawDebug.cpp 
+- [ 25.1%] src/flixel/addons/ui/FlxTypedUIGroup.cpp 
+- [ 25.1%] src/flixel/addons/ui/interfaces/ICursorPointable.cpp 
+- [ 25.2%] src/openfl/media/SoundTransform.cpp [haxe,release]
+- [ 25.2%] src/flixel/input/gamepad/id/XInputID.cpp 
+- [ 25.3%] src/flixel/input/gamepad/FlxGamepadAnalogStick.cpp 
+- [ 25.3%] src/lime/graphics/opengl/ext/NV_fence.cpp 
+- [ 25.4%] src/lime/_internal/macros/AssetsMacro.cpp 
+- [ 25.5%] src/flixel/util/_FlxDirection/FlxDirection_Impl_.cpp 
+- [ 25.5%] src/hxluajit/Types.cpp 
+- [ 25.6%] src/openfl/utils/_CompressionAlgorithm/CompressionAlgorithm_Impl_.cpp 
+- [ 25.6%] src/flixel/input/gamepad/mappings/SwitchJoyconLeftMapping.cpp 
+- [ 25.7%] src/hxvlc/util/TrackDescription.cpp 
+- [ 25.7%] src/flxanimate/motion/ColorMatrix.cpp 
+- [ 25.8%] src/flixel/text/FlxTextFormat.cpp 
+- [ 25.9%] src/openfl/display/IGraphicsStroke.cpp 
+- [ 25.9%] src/lime/graphics/opengl/ext/QCOM_binning_control.cpp 
+- [ 26.0%] src/lime/graphics/opengl/_GLBuffer/GLBuffer_Impl_.cpp 
+- [ 26.0%] src/openfl/_Vector/BoolVector.cpp [haxe,release]
+- [ 26.1%] src/editors/SelectionNote.cpp 
+- [ 26.1%] src/__ASSET__flixel_flixel_ui_img_check_mark_png.cpp 
+- [ 26.2%] src/flxanimate/effects/FlxBrightness.cpp 
+- [ 26.3%] src/flxanimate/data/_AnimationData/Timeline_Impl_.cpp 
+- [ 26.3%] src/flixel/system/debug/completion/CompletionListScrollBar.cpp 
+- [ 26.4%] src/flixel/addons/ui/FlxUIList.cpp 
+- [ 26.4%] src/lime/ui/_GamepadAxis/GamepadAxis_Impl_.cpp 
+- [ 26.5%] src/lime/system/_ThreadPool/ThreadPoolMessageType.cpp 
+- [ 26.5%] src/lime/graphics/opengl/ext/DMP_shader_binary.cpp 
+- [ 26.6%] src/funkin/vis/dsp/_OffsetArray/OffsetArrayIterator.cpp 
+- [ 26.7%] src/Std.cpp 
+- [ 26.7%] src/WindowColorMode.cpp 
+- [ 26.8%] src/lime/graphics/opengl/ext/EXT_shader_texture_lod.cpp 
+- [ 26.8%] src/flixel/addons/ui/SortMethod.cpp 
+- [ 26.9%] src/lime/utils/Preloader.cpp [haxe,release]
+- [ 27.0%] src/hscript/Error.cpp 
+- [ 27.0%] src/Note.cpp 
+- [ 27.1%] src/options/NoteOffsetState.cpp 
+- [ 27.1%] src/lime/app/_Event_haxe_Int64_Void.cpp [haxe,release]
+- [ 27.2%] src/flixel/addons/ui/FlxInputText.cpp 
+- [ 27.2%] src/openfl/display/_internal/_DrawCommandReader/WindingNonZeroView_Impl_.cpp 
+- [ 27.3%] src/haxe/NativeStackTrace.cpp 
+- [ 27.4%] src/LoadingState.cpp 
+- [ 27.4%] src/flixel/addons/ui/FlxUIDropDownMenuDropDirection.cpp 
+- [ 27.5%] src/sys/thread/_EventLoop/RegularEvent.cpp 
+- [ 27.5%] src/flixel/tweens/misc/AngleTween.cpp 
+- [ 27.6%] src/ValueType.cpp 
+- [ 27.6%] src/__ASSET__flixel_flixel_ui_img_check_box_png.cpp 
+- [ 27.7%] src/stages/Mall.cpp 
+- [ 27.8%] src/Paths.cpp 
+- [ 27.8%] src/lime/math/_BGRA/BGRA_Impl_.cpp 
+- [ 27.9%] src/lime/graphics/opengl/ext/QCOM_writeonly_rendering.cpp 
+- [ 27.9%] src/DateTools.cpp 
+- [ 28.0%] src/lime/_internal/graphics/StackBlur.cpp 
+- [ 28.0%] src/flixel/input/actions/FlxActionInputAnalogMouseMotion.cpp 
+- [ 28.1%] src/lime/_internal/backend/native/RenderEventInfo.cpp 
+- [ 28.2%] src/flixel/addons/ui/Rounding.cpp 
+- [ 28.2%] src/lime/system/JNIStaticField.cpp [haxe,release]
+- [ 28.3%] src/flixel/addons/ui/FlxSlider.cpp 
+- [ 28.3%] src/lime/media/vorbis/VorbisFile.cpp 
+- [ 28.4%] src/flixel/system/debug/TooltipOverlay.cpp 
+- [ 28.4%] src/Crash.cpp 
+- [ 28.5%] src/openfl/system/System.cpp [haxe,release]
+- [ 28.6%] src/haxe/macro/CapturePolicy.cpp 
+- [ 28.6%] src/hscript/utils/FieldsUtil.cpp 
+- [ 28.7%] src/openfl/display3D/textures/S3TCTexture.cpp [haxe,release]
+- [ 28.7%] src/openfl/display/_internal/_DrawCommandReader/BeginGradientFillView_Impl_.cpp 
+- [ 28.8%] src/flixel/graphics/tile/FlxDrawTrianglesItem.cpp 
+- [ 28.9%] src/flixel/addons/transition/GraphicTransTileSquare.cpp 
+- [ 28.9%] src/lime/media/openal/_ALFilter/ALFilter_Impl_.cpp 
+- [ 29.0%] src/flixel/system/frontEnds/SignalFrontEnd.cpp 
+- [ 29.0%] src/__ASSET__flixel_flixel_ui_img_chrome_flat_png.cpp 
+- [ 29.1%] src/haxe/ds/EnumValueMap.cpp 
+- [ 29.1%] src/DialogueBox.cpp 
+- [ 29.2%] src/lime/graphics/opengl/ext/ANGLE_texture_compression_dxt5.cpp 
+- [ 29.3%] src/flixel/input/touch/FlxTouchManager.cpp 
+- [ 29.3%] src/flixel/IFlxSprite.cpp 
+- [ 29.4%] src/hscript/_Interp/Stop.cpp 
+- [ 29.4%] src/haxe/io/Eof.cpp 
+- [ 29.5%] src/RenderingDoneSubState.cpp 
+- [ 29.5%] src/__ASSET__flixel_images_transitions_circle_png.cpp 
+- [ 29.6%] src/hscript/PreprocValue.cpp 
+- [ 29.7%] src/flixel/addons/ui/FlxUI.cpp 
+- [ 29.7%] src/psychlua/Convert.cpp 
+- [ 29.8%] src/lime/utils/_Bytes/Bytes_Impl_.cpp 
+- [ 29.8%] src/lime/graphics/opengl/ext/EXT_multisampled_render_to_texture.cpp 
+- [ 29.9%] src/openfl/display/CairoRenderer.cpp [haxe,release]
+- [ 29.9%] src/lime/graphics/opengl/ext/EXT_texture_type_2_10_10_10_REV.cpp 
+- [ 30.0%] src/psychlua/ModchartAnimateSprite.cpp 
+- [ 30.1%] src/openfl/text/_internal/HTMLParser.cpp [haxe,release]
+- [ 30.1%] src/lime/net/_HTTPRequest_lime_graphics_Image.cpp [haxe,release]
+- [ 30.2%] src/haxe/display/DisplayMethods.cpp 
+- [ 30.2%] src/lime/graphics/opengl/ext/ARM_rgba8.cpp 
+- [ 30.3%] src/flixel/system/FlxPreloader.cpp 
+- [ 30.3%] src/flixel/system/debug/FlxDebuggerLayout.cpp 
+- [ 30.4%] src/openfl/text/_internal/TextFormatRange.cpp [haxe,release]
+- [ 30.5%] src/flxanimate/motion/DynamicMatrix.cpp 
+- [ 30.5%] src/stages/objects/ABotSpeaker.cpp 
+- [ 30.6%] src/lime/utils/_UInt32Array/UInt32Array_Impl_.cpp 
+- [ 30.6%] src/StartupState.cpp 
+- [ 30.7%] src/openfl/display3D/textures/TextureBase.cpp [haxe,release]
+- [ 30.8%] src/flixel/input/gamepad/FlxGamepadButton.cpp 
+- [ 30.8%] src/editors/MasterEditorMenu.cpp 
+- [ 30.9%] src/lime/graphics/_OpenGLRenderContext/OpenGLRenderContext_Impl_.cpp 
+- [ 30.9%] src/haxe/zip/Uncompress.cpp 
+- [ 31.0%] src/haxe/rtti/Meta.cpp 
+- [ 31.0%] src/openfl/display/_internal/_DrawCommandReader/LineToView_Impl_.cpp 
+- [ 31.1%] src/flixel/util/_FlxSave/FlxSharedObject.cpp 
+- [ 31.2%] src/backend/PsychCamera.cpp 
+- [ 31.2%] src/__ASSET__assets_fonts_pixel_otf.cpp 
+- [ 31.3%] src/ResetAchievementSubstate.cpp 
+- [ 31.3%] src/lime/utils/_Resource/Resource_Impl_.cpp 
+- [ 31.4%] src/flixel/input/actions/FlxActionInputDigitalSteam.cpp 
+- [ 31.4%] src/flixel/input/actions/FlxInputType.cpp 
+- [ 31.5%] src/stages/PhillyBlazin.cpp 
+- [ 31.6%] src/openfl/net/URLRequestHeader.cpp [haxe,release]
+- [ 31.6%] src/openfl/events/FocusEvent.cpp [haxe,release]
+- [ 31.7%] src/flixel/graphics/frames/bmfont/BMFontKerning.cpp 
+- [ 31.7%] src/stages/Tank.cpp 
+- [ 31.8%] src/lime/graphics/opengl/_GLTexture/GLTexture_Impl_.cpp 
+- [ 31.8%] src/openfl/display/Graphics.cpp [haxe,release]
+- [ 31.9%] src/openfl/geom/Vector3D.cpp [haxe,release]
+- [ 32.0%] src/lime/graphics/opengl/ext/ANGLE_instanced_arrays.cpp 
+- [ 32.0%] src/openfl/events/HTTPStatusEvent.cpp [haxe,release]
+- [ 32.1%] src/haxe/_DynamicAccess/DynamicAccess_Impl_.cpp 
+- [ 32.1%] src/openfl/utils/AssetLibrary.cpp [haxe,release]
+- [ 32.2%] src/flixel/tweens/misc/NumTween.cpp 
+- [ 32.2%] src/flixel/system/debug/console/_ConsoleUtil/Interp.cpp 
+- [ 32.3%] src/openfl/display/GraphicsQuadPath.cpp [haxe,release]
+- [ 32.4%] src/openfl/display/_internal/_DrawCommandReader/LineBitmapStyleView_Impl_.cpp 
+- [ 32.4%] src/lime/graphics/opengl/ext/OES_rgb8_rgba8.cpp 
+- [ 32.5%] src/openfl/utils/_Dictionary/Dictionary_Impl_.cpp 
+- [ 32.5%] src/lime/media/vorbis/VorbisComment.cpp 
+- [ 32.6%] src/lime/media/AudioBuffer.cpp [haxe,release]
+- [ 32.7%] src/HealthIcon.cpp 
+- [ 32.7%] src/openfl/display/_JointStyle/JointStyle_Impl_.cpp 
+- [ 32.8%] src/haxe/macro/QuoteStatus.cpp 
+- [ 32.8%] src/flixel/addons/ui/FlxUI9SliceSprite.cpp 
+- [ 32.9%] src/GreyscaleShader.cpp 
+- [ 32.9%] src/haxe/IMap.cpp 
+- [ 33.0%] src/openfl/utils/_Dictionary/ClassMap.cpp [haxe,release]
+- [ 33.1%] src/haxe/Resource.cpp 
+- [ 33.1%] src/flixel/system/debug/interaction/tools/Mover.cpp 
+- [ 33.2%] src/flixel/addons/ui/FlxUIBar.cpp 
+- [ 33.2%] src/flixel/input/actions/FlxActionSet.cpp 
+- [ 33.3%] src/sys/io/File.cpp 
+- [ 33.3%] src/stages/School.cpp 
+- [ 33.4%] src/lime/app/_Event_String_Void.cpp [haxe,release]
+- [ 33.5%] src/flixel/system/debug/FlxDebugger.cpp 
+- [ 33.5%] src/lime/app/Promise_lime_media_AudioBuffer.cpp 
+- [ 33.6%] src/DocumentClass.cpp 
+- [ 33.6%] src/lime/utils/_Float64Array/Float64Array_Impl_.cpp 
+- [ 33.7%] src/lime/_internal/backend/native/JoystickEventInfo.cpp 
+- [ 33.7%] src/flixel/system/debug/completion/CompletionListEntry.cpp 
+- [ 33.8%] src/Lambda.cpp 
+- [ 33.9%] src/lime/media/AudioContext.cpp 
+- [ 33.9%] src/flixel/math/_FlxPoint/FlxPoint_Impl_.cpp 
+- [ 34.0%] src/openfl/events/ErrorEvent.cpp [haxe,release]
+- [ 34.0%] src/haxe/macro/VarScopingFlags.cpp 
+- [ 34.1%] src/lime/graphics/opengl/ext/OES_element_index_uint.cpp 
+- [ 34.1%] src/lime/graphics/opengl/_GLFramebuffer/GLFramebuffer_Impl_.cpp 
+- [ 34.2%] src/CustomFadeTransition.cpp 
+- [ 34.3%] src/openfl/ui/Keyboard.cpp [haxe,release]
+- [ 34.3%] src/openfl/events/IOErrorEvent.cpp [haxe,release]
+- [ 34.4%] src/lime/utils/Assets.cpp [haxe,release]
+- [ 34.4%] src/hscript/ObjectField.cpp 
+- [ 34.5%] src/stages/objects/BackgroundDancer.cpp 
+- [ 34.5%] src/lime/graphics/opengl/_GLRenderbuffer/GLRenderbuffer_Impl_.cpp 
+- [ 34.6%] src/lime/graphics/opengl/ext/ANGLE_framebuffer_multisample.cpp 
+- [ 34.7%] src/flxanimate/data/_AnimationData/AdjustColorFilter_Impl_.cpp 
+- [ 34.7%] src/flixel/input/gamepad/mappings/PS4Mapping.cpp 
+- [ 34.8%] src/flixel/input/actions/FlxActionInputAnalogGamepad.cpp 
+- [ 34.8%] src/flixel/util/FlxSave.cpp 
+- [ 34.9%] src/lime/text/harfbuzz/_HBFont/HBFont_Impl_.cpp 
+- [ 35.0%] src/__ASSET__assets_fonts_comic_ttf.cpp 
+- [ 35.0%] src/openfl/display/_internal/CanvasBitmap.cpp 
+- [ 35.1%] src/backend/NoteTypesConfig.cpp 
+- [ 35.1%] src/haxe/ds/_GenericStack/GenericStackIterator.cpp 
+- [ 35.2%] src/openfl/display/_StageDisplayState/StageDisplayState_Impl_.cpp 
+- [ 35.2%] src/flixel/input/gamepad/_FlxGamepadInputID/FlxGamepadInputID_Impl_.cpp 
+- [ 35.3%] src/flixel/input/actions/_FlxActionManager/ActionSetRegister.cpp 
+- [ 35.4%] src/flixel/system/debug/interaction/tools/_Transform/GraphicTransformCursorDefault.cpp 
+- [ 35.4%] src/openfl/events/_EventDispatcher/Listener.cpp [haxe,release]
+- [ 35.5%] src/openfl/display/JPEGEncoderOptions.cpp [haxe,release]
+- [ 35.5%] src/flixel/input/actions/_FlxSteamController/DigitalActionData.cpp 
+- [ 35.6%] src/hscript/Token.cpp 
+- [ 35.6%] src/haxe/_Int64/Int64_Impl_.cpp 
+- [ 35.7%] src/flixel/input/gamepad/mappings/WiiRemoteMapping.cpp 
+- [ 35.8%] src/openfl/display/Tilemap.cpp [haxe,release]
+- [ 35.8%] src/openfl/display/Stage.cpp [haxe,release]
+- [ 35.9%] src/lime/utils/_UInt8Array/UInt8Array_Impl_.cpp 
+- [ 35.9%] src/lime/text/_Glyph/Glyph_Impl_.cpp 
+- [ 36.0%] src/haxe/ds/ArraySort.cpp 
+- [ 36.0%] src/flixel/sound/FlxSound.cpp 
+- [ 36.1%] src/flixel/path/FlxTypedPathfinder.cpp 
+- [ 36.2%] src/flixel/input/IFlxInputManager.cpp 
+- [ 36.2%] src/flixel/addons/ui/FlxBaseMultiInput.cpp 
+- [ 36.3%] src/openfl/display/ShaderInput_openfl_display_BitmapData.cpp 
+- [ 36.3%] src/haxe/iterators/HashMapKeyValueIterator.cpp 
+- [ 36.4%] src/flixel/tile/FlxTileblock.cpp 
+- [ 36.4%] src/haxe/MainLoop.cpp 
+- [ 36.5%] src/openfl/display/_internal/Context3DSimpleButton.cpp [haxe,release]
+- [ 36.6%] src/__resources__.cpp 
+- [ 36.6%] src/lime/graphics/opengl/ext/EXT_multiview_draw_buffers.cpp 
+- [ 36.7%] src/lime/app/_Event_Void_Void.cpp [haxe,release]
+- [ 36.7%] src/haxe/_Unserializer/NullResolver.cpp 
+- [ 36.8%] src/flixel/input/gamepad/lists/FlxGamepadAnalogValueList.cpp 
+- [ 36.9%] src/__ASSET__assets_images_secretsong_png.cpp 
+- [ 36.9%] src/GameplayChangersSubstate.cpp 
+- [ 37.0%] src/flixel/group/FlxTypedGroup.cpp 
+- [ 37.0%] src/haxe/ds/WeakMap.cpp 
+- [ 37.1%] src/funkin/vis/dsp/_OffsetArray/OffsetArray_Impl_.cpp 
+- [ 37.1%] src/flixel/util/typeLimit/_NextState/InitialState_Impl_.cpp 
+- [ 37.2%] src/haxe/io/Error.cpp 
+- [ 37.3%] src/flxanimate/filters/_GradientGlowFilter/FullCombineShader.cpp [haxe,release]
+- [ 37.3%] src/flixel/system/debug/GraphicBitmapLog.cpp 
+- [ 37.4%] src/openfl/display/_internal/Context3DVideo.cpp [haxe,release]
+- [ 37.4%] src/haxe/zip/Reader.cpp 
+- [ 37.5%] src/psychlua/CustomSubstate.cpp 
+- [ 37.5%] src/flxanimate/animate/FlxLabel.cpp 
+- [ 37.6%] src/__ASSET__assets_soundtray_images_bars_8_png.cpp 
+- [ 37.7%] src/openfl/text/_internal/GlyphPosition.cpp [haxe,release]
+- [ 37.7%] src/openfl/display3D/textures/Texture.cpp [haxe,release]
+- [ 37.8%] src/openfl/display/_internal/CanvasDisplayObjectContainer.cpp 
+- [ 37.8%] src/lime/utils/ArrayBufferIO.cpp 
+- [ 37.9%] src/lime/_internal/backend/native/_NativeApplication/OrientationChangeListener.cpp 
+- [ 37.9%] src/hxvlc/flixel/FlxVideoSprite.cpp 
+- [ 38.0%] src/flixel/addons/ui/Anchor.cpp 
+- [ 38.1%] src/editors/NoteSplashDebugState.cpp 
+- [ 38.1%] src/lime/graphics/opengl/ext/OES_compressed_paletted_texture.cpp 
+- [ 38.2%] src/lime/app/_Event_lime_utils_Resource_Void.cpp [haxe,release]
+- [ 38.2%] src/BuildingEffect.cpp 
+- [ 38.3%] src/tjson/FancyStyle.cpp 
+- [ 38.3%] src/openfl/geom/Rectangle.cpp [haxe,release]
+- [ 38.4%] src/FlashingState.cpp 
+- [ 38.5%] src/openfl/display/_PixelSnapping/PixelSnapping_Impl_.cpp 
+- [ 38.5%] src/Boyfriend.cpp 
+- [ 38.6%] src/openfl/filesystem/File.cpp [haxe,release]
+- [ 38.6%] src/lime/ui/_GamepadButton/GamepadButton_Impl_.cpp 
+- [ 38.7%] src/flixel/math/FlxCallbackPoint.cpp 
+- [ 38.8%] src/openfl/display/BitmapData.cpp [haxe,release]
+- [ 38.8%] src/ClientPrefs.cpp 
+- [ 38.9%] src/openfl/display/DisplayObject.cpp [haxe,release]
+- [ 38.9%] src/lime/app/_Event_Int_Float_Float_Void.cpp [haxe,release]
+- [ 39.0%] src/lime/app/Promise_openfl_display_MovieClip.cpp 
+- [ 39.0%] src/haxe/macro/ComplexType.cpp 
+- [ 39.1%] src/flixel/FlxObject.cpp 
+- [ 39.2%] src/openfl/display/_internal/_DrawCommandReader/BeginBitmapFillView_Impl_.cpp 
+- [ 39.2%] src/lime/graphics/opengl/ext/QCOM_extended_get2.cpp 
+- [ 39.3%] src/stages/MallEvil.cpp 
+- [ 39.3%] src/lime/ui/Joystick.cpp [haxe,release]
+- [ 39.4%] src/haxe/iterators/DynamicAccessIterator.cpp 
+- [ 39.4%] src/flixel/system/debug/interaction/Interaction.cpp 
+- [ 39.5%] src/openfl/display/TileContainer.cpp [haxe,release]
+- [ 39.6%] src/lime/graphics/opengl/ext/OES_packed_depth_stencil.cpp 
+- [ 39.6%] src/haxe/Serializer.cpp 
+- [ 39.7%] src/flixel/tweens/misc/ColorTween.cpp 
+- [ 39.7%] src/Conductor.cpp 
+- [ 39.8%] src/openfl/display3D/_internal/_AGALConverter/ProgramType.cpp 
+- [ 39.8%] src/lime/ui/Window.cpp [haxe,release]
+- [ 39.9%] src/flxanimate/filters/MaskShader.cpp 
+- [ 40.0%] src/lime/graphics/opengl/GL.cpp 
+- [ 40.0%] src/openfl/_Vector/Vector_Impl_.cpp 
+- [ 40.1%] src/flixel/system/debug/Tooltip.cpp 
+- [ 40.1%] src/flixel/system/FlxBasePreloader.cpp 
+- [ 40.2%] src/flixel/system/scaleModes/RatioScaleMode.cpp 
+- [ 40.2%] src/Achievements.cpp 
+- [ 40.3%] src/openfl/errors/IOError.cpp [haxe,release]
+- [ 40.4%] src/lime/text/harfbuzz/HBSegmentProperties.cpp 
+- [ 40.4%] src/flixel/addons/ui/FlxUIState.cpp 
+- [ 40.5%] src/flixel/util/IFlxPooled.cpp 
+- [ 40.5%] src/ThreeDShader.cpp 
+- [ 40.6%] src/flixel/system/frontEnds/PluginFrontEnd.cpp 
+- [ 40.7%] src/lime/_internal/backend/native/DropEventInfo.cpp 
+- [ 40.7%] src/funkin/vis/dsp/_Complex/Complex_Impl_.cpp 
+- [ 40.8%] src/lime/math/Matrix3.cpp [haxe,release]
+- [ 40.8%] src/__ASSET__assets_fonts_vcr_ttf.cpp 
+- [ 40.9%] src/openfl/text/_internal/_TextLayout/TextDirection_Impl_.cpp 
+- [ 40.9%] src/openfl/display3D/textures/ASTCTexture.cpp [haxe,release]
+- [ 41.0%] src/openfl/display/_CapsStyle/CapsStyle_Impl_.cpp 
+- [ 41.1%] src/hscript/IHScriptCustomAccessBehaviour.cpp 
+- [ 41.1%] src/play/objects/MSText.cpp 
+- [ 41.2%] src/openfl/filters/ColorMatrixFilter.cpp [haxe,release]
+- [ 41.2%] src/haxe/Json.cpp 
+- [ 41.3%] src/flixel/util/_FlxSignal/FlxSignal1.cpp 
+- [ 41.3%] src/openfl/display/_internal/CanvasBitmapData.cpp 
+- [ 41.4%] src/flixel/addons/display/FlxGridOverlay.cpp 
+- [ 41.5%] src/funkin/vis/dsp/RecentPeakFinder.cpp 
+- [ 41.5%] src/openfl/display/GraphicsGradientFill.cpp [haxe,release]
+- [ 41.6%] src/flixel/graphics/atlas/_AseAtlas/AseAtlasColor_Impl_.cpp 
+- [ 41.6%] src/lime/graphics/_Canvas2DRenderContext/Canvas2DRenderContext_Impl_.cpp 
+- [ 41.7%] src/haxe/format/JsonParser.cpp 
+- [ 41.7%] src/flixel/graphics/tile/FlxGraphicsShader.cpp 
+- [ 41.8%] src/openfl/display3D/_Context3DProgramType/Context3DProgramType_Impl_.cpp 
+- [ 41.9%] src/flixel/input/mouse/_FlxMouse/GraphicCursor.cpp 
+- [ 41.9%] src/openfl/ui/_MouseCursor/MouseCursor_Impl_.cpp 
+- [ 42.0%] src/flixel/ui/FlxTypedButton_flixel_FlxSprite.cpp 
+- [ 42.0%] src/lime/graphics/opengl/ext/EXT_shader_framebuffer_fetch.cpp 
+- [ 42.1%] src/hscript/FunctionDecl.cpp 
+- [ 42.1%] src/flixel/system/debug/completion/CompletionList.cpp 
+- [ 42.2%] src/sys/thread/_Thread/Thread_Impl_.cpp 
+- [ 42.3%] src/haxe/ds/_List/ListKeyValueIterator.cpp 
+- [ 42.3%] src/flixel/addons/ui/GamepadAutoConnectPreference.cpp 
+- [ 42.4%] src/haxe/macro/AnonStatus.cpp 
+- [ 42.4%] src/flixel/input/gamepad/id/PS4ID.cpp 
+- [ 42.5%] src/flixel/addons/text/FlxTypeText.cpp 
+- [ 42.6%] src/haxe/ds/ObjectMap.cpp 
+- [ 42.6%] src/InitState.cpp 
+- [ 42.7%] src/flixel/graphics/FlxGraphic.cpp 
+- [ 42.7%] src/StringTools.cpp 
+- [ 42.8%] src/funkin/vis/audioclip/frontends/LimeAudioClip.cpp 
+- [ 42.8%] src/openfl/display/_internal/Context3DTextField.cpp [haxe,release]
+- [ 42.9%] src/lime/net/_HTTPRequest_lime_text_Font.cpp [haxe,release]
+- [ 43.0%] src/sys/net/Host.cpp 
+- [ 43.0%] src/options/GraphicsSettingsSubState.cpp 
+- [ 43.1%] src/openfl/_Vector/IVector.cpp 
+- [ 43.1%] src/sys/thread/Deque.cpp 
+- [ 43.2%] src/shaders/RGBShaderReference.cpp 
+- [ 43.2%] src/openfl/display3D/Program3D.cpp [haxe,release]
+- [ 43.3%] src/openfl/display/Preloader.cpp [haxe,release]
+- [ 43.4%] src/flixel/input/gamepad/lists/FlxBaseGamepadList.cpp 
+- [ 43.4%] src/openfl/display3D/_Context3DTriangleFace/Context3DTriangleFace_Impl_.cpp 
+- [ 43.5%] src/lime/app/_Event_Float_Void.cpp [haxe,release]
+- [ 43.5%] src/haxe/iterators/StringIteratorUnicode.cpp 
+- [ 43.6%] src/sys/thread/Lock.cpp 
+- [ 43.6%] src/openfl/errors/IllegalOperationError.cpp [haxe,release]
+- [ 43.7%] src/haxe/macro/ComplexTypeTools.cpp 
+- [ 43.8%] src/openfl/display/_internal/_DrawCommandReader/BeginFillView_Impl_.cpp 
+- [ 43.8%] src/lime/graphics/opengl/ext/ANGLE_translated_shader_source.cpp 
+- [ 43.9%] src/flixel/addons/effects/FlxTrail.cpp 
+- [ 43.9%] src/openfl/display/_internal/DOMDisplayObjectContainer.cpp 
+- [ 44.0%] src/lime/graphics/opengl/ext/NV_draw_buffers.cpp 
+- [ 44.0%] src/lime/graphics/cairo/_CairoFTFontFace/CairoFTFontFace_Impl_.cpp 
+- [ 44.1%] src/flxanimate/data/_AnimationData/MetaData_Impl_.cpp 
+- [ 44.2%] src/lime/net/_HTTPRequestErrorResponse.cpp 
+- [ 44.2%] src/openfl/display/_internal/DrawCommandType.cpp 
+- [ 44.3%] src/lime/graphics/opengl/ext/KHR_texture_compression_astc_ldr.cpp 
+- [ 44.3%] src/PulseEffectAlt.cpp 
+- [ 44.4%] src/lime/utils/TAError.cpp 
+- [ 44.5%] src/openfl/display/_internal/_DrawCommandReader/EndFillView_Impl_.cpp 
+- [ 44.5%] src/lime/graphics/opengl/ext/EXT_shadow_samplers.cpp 
+- [ 44.6%] src/openfl/errors/TypeError.cpp [haxe,release]
+- [ 44.6%] src/openfl/display/DefaultPreloader.cpp 
+- [ 44.7%] src/__ASSET__assets_soundtray_images_volumebox_png.cpp 
+- [ 44.7%] src/sys/net/Socket.cpp 
+- [ 44.8%] src/openfl/system/LoaderContext.cpp [haxe,release]
+- [ 44.9%] src/openfl/display3D/_Context3DVertexBufferFormat/Context3DVertexBufferFormat_Impl_.cpp 
+- [ 44.9%] src/openfl/display/PNGEncoderOptions.cpp [haxe,release]
+- [ 45.0%] src/haxe/SysTools.cpp 
+- [ 45.0%] src/haxe/macro/ModuleType.cpp 
+- [ 45.1%] src/openfl/display/_internal/Context3DMaskShader.cpp [haxe,release]
+- [ 45.1%] src/openfl/display/GraphicsPath.cpp [haxe,release]
+- [ 45.2%] src/lime/_internal/format/BMPType.cpp 
+- [ 45.3%] src/flixel/addons/ui/interfaces/IFireTongue.cpp 
+- [ 45.3%] src/GlitchEffect.cpp 
+- [ 45.4%] src/FlxUIDropDownHeader.cpp 
+- [ 45.4%] src/flixel/math/FlxVelocity.cpp 
+- [ 45.5%] src/GameplayOption.cpp 
+- [ 45.5%] src/sys/ssl/Key.cpp 
+- [ 45.6%] src/flixel/path/FlxPathSimplifier.cpp 
+- [ 45.7%] src/psychlua/HScript.cpp 
+- [ 45.7%] src/lime/graphics/opengl/ext/QCOM_driver_control.cpp 
+- [ 45.8%] src/options/GameRendererSettingsSubState.cpp 
+- [ 45.8%] src/flixel/system/debug/interaction/tools/_Mover/GraphicMoverTool.cpp 
+- [ 45.9%] src/flixel/addons/ui/FlxUITooltipManager.cpp 
+- [ 45.9%] src/flixel/system/frontEnds/BitmapLogFrontEnd.cpp 
+- [ 46.0%] src/funkin/vis/dsp/Signal.cpp 
+- [ 46.1%] src/lime/graphics/ImageType.cpp 
+- [ 46.1%] src/ModsMenuState.cpp 
+- [ 46.2%] src/sys/Http.cpp 
+- [ 46.2%] src/flixel/tweens/misc/ShakeTween.cpp 
+- [ 46.3%] src/flixel/addons/ui/FlxUIDropDownHeader.cpp 
+- [ 46.4%] src/openfl/display/_internal/CanvasSimpleButton.cpp 
+- [ 46.4%] src/lime/app/Promise_lime_utils_AssetLibrary.cpp 
+- [ 46.5%] src/flixel/graphics/atlas/_AtlasBase/HashOrArray_Impl_.cpp 
+- [ 46.5%] src/flixel/addons/display/shapes/FlxShape.cpp 
+- [ 46.6%] src/lime/_internal/graphics/ImageCanvasUtil.cpp 
+- [ 46.6%] src/sys/thread/NoEventLoopException.cpp 
+- [ 46.7%] src/lime/app/Promise_openfl_media_Sound.cpp 
+- [ 46.8%] src/haxe/exceptions/PosException.cpp 
+- [ 46.8%] src/flixel/system/debug/Window.cpp 
+- [ 46.9%] src/flixel/system/debug/GraphicArrowLeft.cpp 
+- [ 46.9%] src/MenuButton.cpp 
+- [ 47.0%] src/flixel/addons/transition/TransitionEffect.cpp 
+- [ 47.0%] src/openfl/display/_internal/Context3DBitmap.cpp [haxe,release]
+- [ 47.1%] src/lime/graphics/opengl/ext/NV_texture_npot_2D_mipmap.cpp 
+- [ 47.2%] src/lime/graphics/opengl/ext/EXT_separate_shader_objects.cpp 
+- [ 47.2%] src/openfl/display/Timeline.cpp [haxe,release]
+- [ 47.3%] src/lime/system/JNIMemberField.cpp [haxe,release]
+- [ 47.3%] src/flixel/system/debug/GraphicLog.cpp 
+- [ 47.4%] src/ApplicationMain.cpp 
+- [ 47.4%] src/stages/PhillyStreetsBF.cpp 
+- [ 47.5%] src/openfl/display/_internal/_DrawCommandReader/DrawCircleView_Impl_.cpp 
+- [ 47.6%] src/lime/graphics/opengl/ext/ANGLE_texture_compression_dxt3.cpp 
+- [ 47.6%] src/__ASSET__flixel_flixel_ui_img_tooltip_arrow_png.cpp 
+- [ 47.7%] src/EtternaFunctions.cpp 
+- [ 47.7%] src/lime/graphics/opengl/ext/APPLE_copy_texture_levels.cpp 
+- [ 47.8%] src/openfl/display/_NativeWindowType/NativeWindowType_Impl_.cpp 
+- [ 47.8%] src/lime/_internal/backend/native/NativeWindow.cpp [haxe,release]
+- [ 47.9%] src/flixel/util/FlxColorTransformUtil.cpp 
+- [ 48.0%] src/__ASSET__flixel_flixel_ui_xml_default_popup_xml.cpp 
+- [ 48.0%] src/openfl/errors/ArgumentError.cpp [haxe,release]
+- [ 48.1%] src/haxe/ds/_HashMap/HashMap_Impl_.cpp 
+- [ 48.1%] src/flixel/input/gamepad/lists/FlxGamepadPointerValueList.cpp 
+- [ 48.2%] src/haxe/display/_Protocol/HaxeNotificationMethod_Impl_.cpp 
+- [ 48.3%] src/flixel/graphics/frames/bmfont/_BMFont/BMFontFileType.cpp 
+- [ 48.3%] src/__ASSET__flixel_images_ui_button_png.cpp 
+- [ 48.4%] src/haxe/macro/AbstractFlag.cpp 
+- [ 48.4%] src/WiggleEffect.cpp 
+- [ 48.5%] src/openfl/text/_FontStyle/FontStyle_Impl_.cpp 
+- [ 48.5%] src/hxvlc/funkin/FunkinInternalVideo.cpp 
+- [ 48.6%] src/lime/_internal/format/Zlib.cpp [haxe,release]
+- [ 48.7%] src/flixel/input/gamepad/mappings/XInputMapping.cpp 
+- [ 48.7%] src/lime/graphics/opengl/ext/ARM_mali_program_binary.cpp 
+- [ 48.8%] src/haxe/EntryPoint.cpp 
+- [ 48.8%] src/flixel/addons/ui/BorderDef.cpp 
+- [ 48.9%] src/haxe/Log.cpp 
+- [ 48.9%] src/flixel/addons/text/TypeSound.cpp 
+- [ 49.0%] C:/haxelib/hxcpp/git/src/hx/NoFiles.cpp 
+- [ 49.1%] src/openfl/net/FileFilter.cpp [haxe,release]
+- [ 49.1%] src/lime/_internal/format/Base64.cpp 
+- [ 49.2%] src/openfl/ui/GameInput.cpp [haxe,release]
+- [ 49.2%] src/flixel/FlxG.cpp 
+- [ 49.3%] src/haxe/xml/_Access/NodeAccess_Impl_.cpp 
+- [ 49.3%] src/haxe/_CallStack/CallStack_Impl_.cpp 
+- [ 49.4%] src/lime/graphics/opengl/_GLVertexArrayObject/GLVertexArrayObject_Impl_.cpp 
+- [ 49.5%] src/flxanimate/data/_AnimationData/StageInstance_Impl_.cpp 
+- [ 49.5%] src/lime/_internal/format/GZip.cpp [haxe,release]
+- [ 49.6%] src/flxanimate/animate/FlxTimeline.cpp 
+- [ 49.6%] src/lime/system/Display.cpp [haxe,release]
+- [ 49.7%] src/flixel/addons/transition/TransitionData.cpp 
+- [ 49.7%] src/openfl/display3D/_Context3DTextureFilter/Context3DTextureFilter_Impl_.cpp 
+- [ 49.8%] src/flixel/addons/ui/FlxUISpriteButton.cpp 
+- [ 49.9%] src/lime/system/Sensor.cpp [haxe,release]
+- [ 49.9%] src/hscript/utils/UsingHandler.cpp 
+- [ 50.0%] src/flixel/util/FlxDestroyUtil.cpp 
+- [ 50.0%] src/flixel/math/FlxMath.cpp 
+- [ 50.1%] src/flixel/animation/FlxPrerotatedAnimation.cpp 
+- [ 50.2%] src/flixel/addons/ui/FlxUITileTest.cpp 
+- [ 50.2%] src/openfl/display3D/_internal/AGALConverter.cpp [haxe,release]
+- [ 50.3%] src/hscript/Expr.cpp 
+- [ 50.3%] src/backend/SSPlugin.cpp 
+- [ 50.4%] src/openfl/display3D/_Context3DStencilAction/Context3DStencilAction_Impl_.cpp 
+- [ 50.4%] src/openfl/display3D/_Context3DRenderMode/Context3DRenderMode_Impl_.cpp 
+- [ 50.5%] src/lime/app/_Event_Float_Float_lime_ui_MouseWheelMode_Void.cpp [haxe,release]
+- [ 50.6%] src/hscript/Const.cpp 
+- [ 50.6%] src/flixel/ui/FlxTypedButton_flixel_text_FlxText.cpp 
+- [ 50.7%] src/openfl/events/ProgressEvent.cpp [haxe,release]
+- [ 50.7%] src/flxanimate/interfaces/IFilterable.cpp 
+- [ 50.8%] src/flixel/tweens/motion/CircularMotion.cpp 
+- [ 50.8%] src/openfl/events/_EventType/EventType_Impl_.cpp 
+- [ 50.9%] src/flixel/graphics/frames/bmfont/BMFontCommon.cpp 
+- [ 51.0%] src/cpp/Prime.cpp 
+- [ 51.0%] src/flixel/input/gamepad/mappings/SwitchJoyconRightMapping.cpp 
+- [ 51.1%] src/openfl/display3D/textures/ETC2Texture.cpp [haxe,release]
+- [ 51.1%] src/lime/graphics/cairo/_CairoFontOptions/CairoFontOptions_Impl_.cpp 
+- [ 51.2%] src/shaders/RainShader.cpp 
+- [ 51.2%] src/flixel/util/FlxCollision.cpp 
+- [ 51.3%] src/flixel/input/gamepad/mappings/MFiMapping.cpp 
+- [ 51.4%] src/_EnumValue/EnumValue_Impl_.cpp 
+- [ 51.4%] src/openfl/events/NativeWindowBoundsEvent.cpp 
+- [ 51.5%] src/flixel/util/IFlxSignal.cpp 
+- [ 51.5%] src/flixel/input/gamepad/id/MayflashWiiRemoteID.cpp 
+- [ 51.6%] src/flixel/addons/ui/FlxUICheckBox.cpp 
+- [ 51.6%] src/flixel/math/FlxRect.cpp 
+- [ 51.7%] src/sys/FileSystem.cpp 
+- [ 51.8%] src/lime/graphics/opengl/ext/EXT_debug_marker.cpp 
+- [ 51.8%] src/flixel/system/debug/interaction/tools/GraphicCursorCross.cpp 
+- [ 51.9%] src/openfl/display/_internal/Context3DTilemap.cpp [haxe,release]
+- [ 51.9%] src/lime/app/_Future/FutureWork.cpp [haxe,release]
+- [ 52.0%] src/ErrorState.cpp 
+- [ 52.1%] src/openfl/events/ActivityEvent.cpp [haxe,release]
+- [ 52.1%] src/editors/CharacterChange.cpp 
+- [ 52.2%] src/openfl/events/Event.cpp [haxe,release]
+- [ 52.2%] src/openfl/display3D/_Context3DTextureFormat/Context3DTextureFormat_Impl_.cpp 
+- [ 52.3%] src/openfl/display/GraphicsEndFill.cpp [haxe,release]
+- [ 52.3%] src/lime/_internal/backend/native/MouseEventInfo.cpp 
+- [ 52.4%] src/flxanimate/filters/_GradientBevelFilter/ColorRatioBevelShader.cpp [haxe,release]
+- [ 52.5%] src/flixel/input/gamepad/mappings/SwitchProMapping.cpp 
+- [ 52.5%] src/flxanimate/PsychFlxAnimate.cpp 
+- [ 52.6%] src/flixel/system/FlxVersion.cpp 
+- [ 52.6%] src/lime/_internal/format/LZMA.cpp [haxe,release]
+- [ 52.7%] src/flixel/input/actions/FlxActionInputDigitalIFlxInput.cpp 
+- [ 52.7%] src/TitleState.cpp 
+- [ 52.8%] src/__ASSET__flixel_flixel_ui_img_button_arrow_up_png.cpp 
+- [ 52.9%] src/flixel/system/FlxAssets.cpp 
+- [ 52.9%] src/flixel/input/actions/FlxInputDevice.cpp 
+- [ 53.0%] src/lime/graphics/opengl/ext/APPLE_texture_format_BGRA8888.cpp 
+- [ 53.0%] src/debug/Memory.cpp 
+- [ 53.1%] src/DistortBGEffect.cpp 
+- [ 53.1%] src/openfl/media/SoundMixer.cpp [haxe,release]
+- [ 53.2%] src/lime/graphics/opengl/ext/OES_standard_derivatives.cpp 
+- [ 53.3%] src/openfl/utils/_AGALMiniAssembler/Sampler.cpp [haxe,release]
+- [ 53.3%] src/openfl/display/_internal/_DrawCommandReader/OverrideMatrixView_Impl_.cpp 
+- [ 53.4%] src/haxe/macro/Access.cpp 
+- [ 53.4%] src/flxanimate/filters/BevelFilter.cpp [haxe,release]
+- [ 53.5%] src/flixel/ui/FlxButton.cpp 
+- [ 53.5%] src/flixel/addons/ui/FlxMultiGamepadAnalogStick.cpp 
+- [ 53.6%] src/sys/io/FileSeek.cpp 
+- [ 53.7%] src/flixel/input/FlxPointer.cpp 
+- [ 53.7%] src/__ASSET__assets_soundtray_images_bars_7_png.cpp 
+- [ 53.8%] src/lime/graphics/opengl/ext/APPLE_texture_max_level.cpp 
+- [ 53.8%] src/tjson/TJSON.cpp 
+- [ 53.9%] src/lime/utils/AssetManifest.cpp [haxe,release]
+- [ 54.0%] src/flixel/input/mouse/FlxMouseButton.cpp 
+- [ 54.0%] src/openfl/errors/EOFError.cpp [haxe,release]
+- [ 54.1%] src/openfl/display3D/_internal/_AGALConverter/RegisterUsage.cpp 
+- [ 54.1%] src/flixel/ui/FlxSpriteButton.cpp 
+- [ 54.2%] src/openfl/filters/ShaderFilter.cpp [haxe,release]
+- [ 54.2%] src/lime/graphics/opengl/ext/OES_mapbuffer.cpp 
+- [ 54.3%] src/__ASSET__flixel_flixel_ui_img_radio_dot_png.cpp 
+- [ 54.4%] src/__ASSET__flixel_sounds_flixel_ogg.cpp 
+- [ 54.4%] src/openfl/text/_TextFormatAlign/TextFormatAlign_Impl_.cpp 
+- [ 54.5%] src/openfl/display3D/_Context3DProgramFormat/Context3DProgramFormat_Impl_.cpp 
+- [ 54.5%] src/openfl/display/ShaderParameter.cpp [haxe,release]
+- [ 54.6%] src/lime/_internal/backend/native/OrientationEventInfo.cpp 
+- [ 54.6%] src/lime/media/openal/_ALEffect/ALEffect_Impl_.cpp 
+- [ 54.7%] src/PlayState.cpp 
+- [ 54.8%] src/lime/graphics/opengl/ext/EXT_debug_label.cpp 
+- [ 54.8%] src/flixel/input/actions/FlxActionAnalog.cpp 
+- [ 54.9%] src/flixel/FlxCameraFollowStyle.cpp 
+- [ 54.9%] src/openfl/text/TextLineMetrics.cpp [haxe,release]
+- [ 55.0%] src/openfl/display3D/UniformMap.cpp [haxe,release]
+- [ 55.0%] src/openfl/display3D/_Context3DWrapMode/Context3DWrapMode_Impl_.cpp 
+- [ 55.1%] src/flixel/system/_FlxAssets/FlxAngelCodeAsset_Impl_.cpp 
+- [ 55.2%] src/stages/NeneState.cpp 
+- [ 55.2%] src/lime/ui/_ScanCode/ScanCode_Impl_.cpp 
+- [ 55.3%] src/hscript/Property.cpp 
+- [ 55.3%] src/haxe/iterators/RestIterator.cpp 
+- [ 55.4%] src/openfl/Lib.cpp [haxe,release]
+- [ 55.4%] src/hxvlc/openfl/Video.cpp 
+- [ 55.5%] src/flixel/input/gamepad/mappings/OUYAMapping.cpp 
+- [ 55.6%] src/hscript/EnumDecl.cpp 
+- [ 55.6%] src/Alignment.cpp 
+- [ 55.7%] src/flixel/tweens/motion/QuadPath.cpp 
+- [ 55.7%] src/__ASSET__flixel_flixel_ui_img_swatch_png.cpp 
+- [ 55.8%] src/sys/ssl/_Socket/SocketOutput.cpp 
+- [ 55.9%] src/flxanimate/effects/FlxAdvanced.cpp 
+- [ 55.9%] src/openfl/display/ShaderParameter_Int.cpp 
+- [ 56.0%] src/hscript/EnumTools.cpp 
+- [ 56.0%] src/hscript/Interp.cpp 
+- [ 56.1%] src/flixel/system/debug/GraphicStats.cpp 
+- [ 56.1%] src/flixel/addons/plugin/screengrab/FlxScreenGrab.cpp 
+- [ 56.2%] src/openfl/events/DataEvent.cpp [haxe,release]
+- [ 56.3%] src/lime/media/openal/_ALDevice/ALDevice_Impl_.cpp 
+- [ 56.3%] src/flxanimate/effects/FlxAlpha.cpp 
+- [ 56.4%] src/flixel/util/FlxTimer.cpp 
+- [ 56.4%] src/lime/ui/Gamepad.cpp [haxe,release]
+- [ 56.5%] src/lime/system/JNISafetyTools.cpp 
+- [ 56.5%] src/flixel/FlxRenderMethod.cpp 
+- [ 56.6%] src/flixel/util/FlxPool.cpp 
+- [ 56.7%] src/flixel/input/gamepad/FlxGamepadManager.cpp 
+- [ 56.7%] src/openfl/events/GameInputEvent.cpp [haxe,release]
+- [ 56.8%] src/__ASSET__flixel_flixel_ui_img_minus_mark_png.cpp 
+- [ 56.8%] src/haxe/macro/DisplayKind.cpp 
+- [ 56.9%] src/openfl/display3D/_Context3DBlendFactor/Context3DBlendFactor_Impl_.cpp 
+- [ 56.9%] src/lime/graphics/RenderContext.cpp 
+- [ 57.0%] src/hscript/utils/TypeListRegistry.cpp 
+- [ 57.1%] src/flixel/util/FlxSpriteUtil.cpp 
+- [ 57.1%] src/openfl/utils/IDataOutput.cpp 
+- [ 57.2%] src/flixel/addons/ui/FlxUIInputText.cpp 
+- [ 57.2%] src/flixel/addons/display/FlxBackdrop.cpp 
+- [ 57.3%] src/openfl/events/UncaughtErrorEvents.cpp [haxe,release]
+- [ 57.3%] src/lime/ui/FileDialog.cpp [haxe,release]
+- [ 57.4%] src/VideoSprite.cpp 
+- [ 57.5%] src/MenuItem.cpp 
+- [ 57.5%] src/flxanimate/data/_AnimationData/BevelFilter_Impl_.cpp 
+- [ 57.6%] src/lime/graphics/opengl/ext/NV_read_depth.cpp 
+- [ 57.6%] src/lime/utils/_Float32Array/Float32Array_Impl_.cpp 
+- [ 57.7%] src/__ASSET__flixel_flixel_ui_img_tab_back_png.cpp 
+- [ 57.8%] src/flixel/addons/transition/GraphicTransTileCircle.cpp 
+- [ 57.8%] src/ColorSwapShader.cpp 
+- [ 57.9%] src/flixel/util/FlxSort.cpp 
+- [ 57.9%] src/flixel/input/gamepad/FlxGamepad.cpp 
+- [ 58.0%] src/Song.cpp 
+- [ 58.0%] src/openfl/display/_internal/CairoBitmapData.cpp [haxe,release]
+- [ 58.1%] src/openfl/display/_StageQuality/StageQuality_Impl_.cpp 
+- [ 58.2%] src/openfl/events/SampleDataEvent.cpp [haxe,release]
+- [ 58.2%] src/openfl/utils/_Object/Object_Impl_.cpp 
+- [ 58.3%] src/openfl/display/ShaderInput.cpp [haxe,release]
+- [ 58.3%] src/flixel/ui/FlxBar.cpp 
+- [ 58.4%] src/flixel/util/IFlxDestroyable.cpp 
+- [ 58.4%] src/lime/graphics/opengl/ext/EXT_unpack_subimage.cpp 
+- [ 58.5%] src/lime/graphics/opengl/ext/EXT_texture_compression_dxt1.cpp 
+- [ 58.6%] src/DiscordClient.cpp 
+- [ 58.6%] src/openfl/display/Scene.cpp [haxe,release]
+- [ 58.7%] src/openfl/display/_BlendMode/BlendMode_Impl_.cpp 
+- [ 58.7%] src/flixel/system/debug/stats/_Stats/GraphicMaximizeButton.cpp 
+- [ 58.8%] src/__ASSET__flixel_flixel_ui_img_radio_png.cpp 
+- [ 58.8%] src/lime/app/_Event_Int_lime_system_Orientation_Void.cpp [haxe,release]
+- [ 58.9%] src/funkin/vis/dsp/FFT.cpp 
+- [ 59.0%] src/flixel/FlxStrip.cpp 
+- [ 59.0%] src/haxe/xml/Parser.cpp 
+- [ 59.1%] src/sys/io/FileInput.cpp 
+- [ 59.1%] src/openfl/text/_FontType/FontType_Impl_.cpp 
+- [ 59.2%] src/openfl/filters/_DropShadowFilter/HideShader.cpp [haxe,release]
+- [ 59.2%] src/sys/io/Process.cpp 
+- [ 59.3%] src/openfl/utils/_AGALMiniAssembler/Register.cpp [haxe,release]
+- [ 59.4%] src/KeyboardScheme.cpp 
+- [ 59.4%] src/flixel/system/frontEnds/InputFrontEnd.cpp 
+- [ 59.5%] src/flxanimate/animate/SymbolParameters.cpp 
+- [ 59.5%] src/flixel/addons/ui/FlxUIButton.cpp 
+- [ 59.6%] src/flixel/system/debug/GraphicCloseButton.cpp 
+- [ 59.7%] src/lime/graphics/opengl/_GLQuery/GLQuery_Impl_.cpp 
+- [ 59.7%] src/haxe/macro/ExprDef.cpp 
+- [ 59.8%] src/flixel/input/gamepad/id/PSVitaID.cpp 
+- [ 59.8%] src/openfl/media/Video.cpp [haxe,release]
+- [ 59.9%] src/lime/graphics/opengl/ext/NV_fbo_color_attachments.cpp 
+- [ 59.9%] src/Main.cpp 
+- [ 60.0%] src/flixel/path/FlxPath.cpp 
+- [ 60.1%] src/flixel/ui/FlxTypedButton.cpp 
+- [ 60.1%] src/openfl/display/GraphicsShader.cpp [haxe,release]
+- [ 60.2%] src/lime/graphics/opengl/ext/APPLE_framebuffer_multisample.cpp 
+- [ 60.2%] src/lime/app/_Event_lime_ui_Joystick_Void.cpp [haxe,release]
+- [ 60.3%] src/flixel/tweens/misc/FlickerTween.cpp 
+- [ 60.3%] src/flixel/input/gamepad/mappings/MayflashWiiRemoteMapping.cpp 
+- [ 60.4%] src/flixel/graphics/frames/bmfont/BMFontChar.cpp 
+- [ 60.5%] src/hxvlc/openfl/textures/VideoTexture.cpp 
+- [ 60.5%] src/utils/HiddenProcess.cpp 
+- [ 60.6%] src/flixel/input/FlxBaseKeyList.cpp 
+- [ 60.6%] src/hxnativefiledialog/Types.cpp 
+- [ 60.7%] src/flixel/util/_FlxSignal/Macro.cpp 
+- [ 60.7%] src/backend/FlxFixedShader.cpp 
+- [ 60.8%] src/options/GameplaySettingsSubState.cpp 
+- [ 60.9%] src/lime/app/_Event_lime_ui_Gamepad_Void.cpp [haxe,release]
+- [ 60.9%] src/hscript/Tools.cpp 
+- [ 61.0%] src/openfl/display/_internal/DOMShape.cpp 
+- [ 61.0%] src/__ASSET__flixel_fonts_monsterrat_ttf.cpp 
+- [ 61.1%] src/flxanimate/data/_AnimationData/SymbolInstance_Impl_.cpp 
+- [ 61.1%] src/FuckingTriangleEffect.cpp 
+- [ 61.2%] src/__ASSET__flxanimate_images_indicator_png.cpp 
+- [ 61.3%] src/lime/ui/_JoystickHatPosition/JoystickHatPosition_Impl_.cpp 
+- [ 61.3%] src/hscript/CustomClass.cpp 
+- [ 61.4%] src/openfl/display/_TriangleCulling/TriangleCulling_Impl_.cpp 
+- [ 61.4%] src/lime/graphics/opengl/ext/EXT_blend_minmax.cpp 
+- [ 61.5%] src/lime/graphics/ImageBuffer.cpp 
+- [ 61.6%] src/openfl/display3D/_internal/_AGALConverter/DestRegister.cpp [haxe,release]
+- [ 61.6%] src/openfl/display/_internal/_DrawCommandReader/MoveToView_Impl_.cpp 
+- [ 61.7%] src/utils/PlatformUtil.cpp 
+- [ 61.7%] src/lime/ui/MouseCursor.cpp 
+- [ 61.8%] src/haxe/MainEvent.cpp 
+- [ 61.8%] src/flixel/graphics/frames/bmfont/_BMFontXml/AttribAccess_Impl_.cpp 
+- [ 61.9%] src/editors/AttachedFlxText.cpp 
+- [ 62.0%] src/FreeplayState.cpp 
+- [ 62.0%] src/Rating.cpp 
+- [ 62.1%] src/lime/utils/_LogLevel/LogLevel_Impl_.cpp 
+- [ 62.1%] src/flixel/graphics/frames/FlxFramesCollection.cpp 
+- [ 62.2%] src/openfl/display/Bitmap.cpp [haxe,release]
+- [ 62.2%] src/stages/objects/PhillyGlowGradient.cpp 
+- [ 62.3%] src/stages/Philly.cpp 
+- [ 62.4%] src/openfl/display/_internal/CairoBitmap.cpp [haxe,release]
+- [ 62.4%] src/openfl/text/StyleSheet.cpp 
+- [ 62.5%] src/openfl/display/_internal/CairoDisplayObjectContainer.cpp [haxe,release]
+- [ 62.5%] src/openfl/display/_StageScaleMode/StageScaleMode_Impl_.cpp 
+- [ 62.6%] src/lime/graphics/_OpenGLES2RenderContext/OpenGLES2RenderContext_Impl_.cpp 
+- [ 62.6%] src/__ASSET__flixel_flixel_ui_img_button_toggle_png.cpp 
+- [ 62.7%] src/haxe/macro/VarAccess.cpp 
+- [ 62.8%] src/Xml.cpp 
+- [ 62.8%] src/haxe/display/_FsPath/FsPath_Impl_.cpp 
+- [ 62.9%] src/lime/media/openal/_ALSource/ALSource_Impl_.cpp 
+- [ 62.9%] src/flxanimate/animate/FlxAnim.cpp 
+- [ 63.0%] src/__ASSET__assets_images_copystate_ignore_txt.cpp 
+- [ 63.0%] src/openfl/errors/RangeError.cpp [haxe,release]
+- [ 63.1%] src/lime/_internal/graphics/BlurStack.cpp 
+- [ 63.2%] src/hxvlc/flixel/FlxInternalVideo.cpp 
+- [ 63.2%] src/haxe/io/Output.cpp 
+- [ 63.3%] src/flixel/tweens/motion/Motion.cpp 
+- [ 63.3%] src/openfl/display3D/textures/VideoTexture.cpp [haxe,release]
+- [ 63.4%] src/flixel/addons/transition/Transition.cpp 
+- [ 63.5%] src/utils/Stdout.cpp 
+- [ 63.5%] src/hscript/IHScriptAbstractBehaviour.cpp 
+- [ 63.6%] src/flixel/util/_FlxSignal/FlxSignal4.cpp 
+- [ 63.6%] src/flixel/tweens/FlxTweenManager.cpp 
+- [ 63.7%] src/backend/HCCache.cpp 
+- [ 63.7%] src/StrumNote.cpp 
+- [ 63.8%] src/openfl/events/TextEvent.cpp [haxe,release]
+- [ 63.9%] src/lime/graphics/opengl/ext/IMG_multisampled_render_to_texture.cpp 
+- [ 63.9%] src/lime/app/_Event_ofEvents_T_Void.cpp [haxe,release]
+- [ 64.0%] src/lime/app/Promise_openfl_text_Font.cpp 
+- [ 64.0%] src/__ASSET__flixel_flixel_ui_img_dropdown_mark_png.cpp 
+- [ 64.1%] src/stages/StageWeek1.cpp 
+- [ 64.1%] src/flixel/util/_FlxSignal/FlxBaseSignal.cpp 
+- [ 64.2%] src/flixel/system/debug/log/LogStyle.cpp 
+- [ 64.3%] src/__ASSET__flxanimate_images_pivot_png.cpp 
+- [ 64.3%] src/lime/utils/_Int16Array/Int16Array_Impl_.cpp 
+- [ 64.4%] src/openfl/text/_TextFieldType/TextFieldType_Impl_.cpp 
+- [ 64.4%] src/flixel/input/gamepad/id/SwitchProID.cpp 
+- [ 64.5%] src/flixel/addons/display/shapes/FlxShapeCircle.cpp 
+- [ 64.5%] src/utils/DateUtils.cpp 
+- [ 64.6%] src/openfl/ui/Mouse.cpp [haxe,release]
+- [ 64.7%] src/grig/audio/FFT.cpp 
+- [ 64.7%] src/flixel/addons/transition/GraphicTransTileDiamond.cpp 
+- [ 64.8%] src/hscript/ModuleDecl.cpp 
+- [ 64.8%] src/flixel/ui/_FlxButton/FlxButtonEvent.cpp 
+- [ 64.9%] src/openfl/display3D/_internal/RegisterMap.cpp [haxe,release]
+- [ 64.9%] src/hscript/Parser.cpp 
+- [ 65.0%] src/flixel/graphics/tile/FlxDrawItemType.cpp 
+- [ 65.1%] src/openfl/filters/_GlowFilter/CombineKnockoutShader.cpp [haxe,release]
+- [ 65.1%] src/lime/_internal/backend/native/NativeAudioSource.cpp [haxe,release]
+- [ 65.2%] src/SongMetadata.cpp 
+- [ 65.2%] src/haxe/xml/Printer.cpp 
+- [ 65.3%] src/flixel/addons/ui/FlxUISubState.cpp 
+- [ 65.4%] src/lime/net/_HTTPRequest_Bytes.cpp [haxe,release]
+- [ 65.4%] src/StageData.cpp 
+- [ 65.5%] src/lime/app/Module.cpp [haxe,release]
+- [ 65.5%] src/flixel/addons/ui/FlxMultiGamepad.cpp 
+- [ 65.6%] src/__ASSET__assets_soundtray_images_bars_9_png.cpp 
+- [ 65.6%] src/_Xml/XmlType_Impl_.cpp 
+- [ 65.7%] src/__ASSET__OPENFL__assets_fonts_comic_ttf.cpp 
+- [ 65.8%] src/__ASSET__flixel_flixel_ui_img_chrome_png.cpp 
+- [ 65.8%] src/flixel/FlxBasic.cpp 
+- [ 65.9%] src/lime/media/vorbis/VorbisInfo.cpp 
+- [ 65.9%] src/openfl/events/EventDispatcher.cpp [haxe,release]
+- [ 66.0%] src/stages/objects/BackgroundTank.cpp 
+- [ 66.0%] src/hscript/EnumField.cpp 
+- [ 66.1%] src/flixel/util/FlxTimerManager.cpp 
+- [ 66.2%] src/flixel/addons/ui/FlxMultiKey.cpp 
+- [ 66.2%] src/lime/utils/ArrayBufferView.cpp [haxe,release]
+- [ 66.3%] src/openfl/display3D/_Context3DProfile/Context3DProfile_Impl_.cpp 
+- [ 66.3%] src/flxanimate/effects/FlxColorEffect.cpp 
+- [ 66.4%] src/flixel/util/FlxArrayUtil.cpp 
+- [ 66.4%] src/lime/text/Font.cpp [haxe,release]
+- [ 66.5%] src/openfl/media/ID3Info.cpp [haxe,release]
+- [ 66.6%] src/openfl/display/_internal/CanvasVideo.cpp 
+- [ 66.6%] src/lime/app/_Event_Int_Int_Void.cpp [haxe,release]
+- [ 66.7%] src/flixel/input/actions/FlxActionInputAnalogClickAndDragMouseMotion.cpp 
+- [ 66.7%] src/PulseEffect.cpp 
+- [ 66.8%] src/InputFormatter.cpp 
+- [ 66.8%] src/haxe/lang/Iterator.cpp 
+- [ 66.9%] src/lime/graphics/opengl/ext/IMG_program_binary.cpp 
+- [ 67.0%] src/flxanimate/frames/FlxAnimateFrames.cpp 
+- [ 67.0%] src/flixel/system/frontEnds/CameraFrontEnd.cpp 
+- [ 67.1%] src/openfl/utils/AssetCache.cpp [haxe,release]
+- [ 67.1%] src/openfl/_Vector/FloatVector.cpp [haxe,release]
+- [ 67.2%] src/lime/ui/_KeyCode/KeyCode_Impl_.cpp 
+- [ 67.2%] src/haxe/xml/_Access/HasAttribAccess_Impl_.cpp 
+- [ 67.3%] src/haxe/io/BytesBuffer.cpp 
+- [ 67.4%] src/flixel/sound/SoundContext.cpp 
+- [ 67.4%] src/flixel/system/frontEnds/SoundFrontEnd.cpp 
+- [ 67.5%] src/flixel/system/debug/GraphicConsole.cpp 
+- [ 67.5%] src/flixel/system/debug/DebuggerUtil.cpp 
+- [ 67.6%] src/PixelSplashShader.cpp 
+- [ 67.7%] src/options/NotesSubState.cpp 
+- [ 67.7%] src/openfl/net/IDynamicPropertyOutput.cpp 
+- [ 67.8%] src/lime/_internal/backend/native/KeyEventInfo.cpp 
+- [ 67.8%] src/flixel/system/ui/FlxSystemButton.cpp 
+- [ 67.9%] src/openfl/utils/Assets.cpp 
+- [ 67.9%] src/flixel/addons/ui/interfaces/IHasParams.cpp 
+- [ 68.0%] src/__ASSET__flixel_images_transitions_diagonal_gradient_png.cpp 
+- [ 68.1%] src/__ASSET__flixel_flixel_ui_img_box_png.cpp 
+- [ 68.1%] src/grig/audio/FFTVisualization.cpp 
+- [ 68.2%] src/haxe/ds/GenericStack.cpp 
+- [ 68.2%] src/flixel/util/_FlxSignal/FlxSignal2.cpp 
+- [ 68.3%] src/lime/net/_IHTTPRequest.cpp 
+- [ 68.3%] src/lime/graphics/opengl/ext/APPLE_rgb_422.cpp 
+- [ 68.4%] src/lime/graphics/opengl/ext/NV_read_stencil.cpp 
+- [ 68.5%] src/flixel/input/mouse/FlxMouseEventManager.cpp 
+- [ 68.5%] src/ChromaticAberrationShader.cpp 
+- [ 68.6%] src/stages/Spooky.cpp 
+- [ 68.6%] src/flixel/input/actions/FlxActionInputDigitalMouse.cpp 
+- [ 68.7%] src/openfl/utils/IDataInput.cpp 
+- [ 68.7%] src/hscript/IHScriptCustomBehaviour.cpp 
+- [ 68.8%] src/flixel/text/_FlxText/FlxTextAlign_Impl_.cpp 
+- [ 68.9%] src/flixel/input/keyboard/_FlxKey/FlxKey_Impl_.cpp 
+- [ 68.9%] src/lime/graphics/opengl/ext/EXT_color_buffer_half_float.cpp 
+- [ 69.0%] src/flixel/input/mouse/FlxMouse.cpp 
+- [ 69.0%] src/OutdatedState.cpp 
+- [ 69.1%] src/__ASSET__flixel_images_transitions_diamond_png.cpp 
+- [ 69.1%] src/openfl/geom/Transform.cpp [haxe,release]
+- [ 69.2%] src/lime/_internal/format/Deflate.cpp [haxe,release]
+- [ 69.3%] src/flxanimate/filters/_BevelFilter/InnerCombineShader.cpp [haxe,release]
+- [ 69.3%] src/WiggleEffectType.cpp 
+- [ 69.4%] src/__ASSET__assets_images_moron_png.cpp 
+- [ 69.4%] src/VCRDistortionEffect.cpp 
+- [ 69.5%] src/sys/ssl/Socket.cpp 
+- [ 69.6%] src/lime/graphics/opengl/ext/EXT_robustness.cpp 
+- [ 69.6%] src/haxe/macro/Type.cpp 
+- [ 69.7%] src/cpp/_CastCharStar/CastCharStar_Impl_.cpp 
+- [ 69.7%] src/PulseShader.cpp 
+- [ 69.8%] src/lime/graphics/opengl/ext/ARM_mali_shader_binary.cpp 
+- [ 69.8%] src/lime/app/_Event_lime_ui_KeyCode_lime_ui_KeyModifier_Void.cpp [haxe,release]
+- [ 69.9%] src/haxe/macro/StringLiteralKind.cpp 
+- [ 70.0%] src/Device.cpp 
+- [ 70.0%] src/openfl/text/_TextFieldAutoSize/TextFieldAutoSize_Impl_.cpp 
+- [ 70.1%] src/flxanimate/format/PropertyList.cpp 
+- [ 70.1%] src/flixel/input/gamepad/lists/FlxGamepadButtonList.cpp 
+- [ 70.2%] src/flixel/graphics/frames/FlxFrame.cpp 
+- [ 70.2%] src/play/objects/SustainSplash.cpp 
+- [ 70.3%] src/lime/app/_Event_String_Int_Int_Void.cpp [haxe,release]
+- [ 70.4%] src/hxvlc/util/Stats.cpp 
+- [ 70.4%] src/hscript/IHScriptCustomClassBehaviour.cpp 
+- [ 70.5%] src/cpp/_Int64/Int64_Impl_.cpp 
+- [ 70.5%] src/lime/system/JNISafety.cpp 
+- [ 70.6%] src/flxanimate/filters/_BevelFilter/FullCombineShader.cpp [haxe,release]
+- [ 70.6%] src/__ASSET__OPENFL__assets_fonts_pixel_otf.cpp 
+- [ 70.7%] src/flixel/util/IFlxPool.cpp 
+- [ 70.8%] src/stages/SchoolEvil.cpp 
+- [ 70.8%] src/backend/Verdict.cpp 
+- [ 70.9%] src/lime/graphics/_CairoRenderContext/CairoRenderContext_Impl_.cpp 
+- [ 70.9%] src/openfl/desktop/Icon.cpp 
+- [ 71.0%] src/flixel/animation/FlxBaseAnimation.cpp 
+- [ 71.0%] src/lime/graphics/opengl/ext/IMG_read_format.cpp 
+- [ 71.1%] src/lime/_internal/backend/native/SensorEventInfo.cpp 
+- [ 71.2%] src/haxe/macro/Error.cpp 
+- [ 71.2%] src/flixel/system/debug/interaction/tools/_Eraser/GraphicEraserTool.cpp 
+- [ 71.3%] src/hscript/cache/VariableCache.cpp 
+- [ 71.3%] src/haxe/zip/ExtraField.cpp 
+- [ 71.4%] src/haxe/xml/_Access/Access_Impl_.cpp 
+- [ 71.5%] src/openfl/display/Window.cpp [haxe,release]
+- [ 71.5%] src/lime/utils/_DataPointer/DataPointer_Impl_.cpp 
+- [ 71.6%] src/openfl/display/_internal/DOMDisplayObject.cpp 
+- [ 71.6%] src/flixel/input/gamepad/id/WiiRemoteID.cpp 
+- [ 71.7%] src/openfl/text/_internal/TextEngine.cpp [haxe,release]
+- [ 71.7%] src/haxe/macro/TypeTools.cpp 
+- [ 71.8%] src/cpp/Lib.cpp 
+- [ 71.9%] src/openfl/display/_internal/SamplerState.cpp [haxe,release]
+- [ 71.9%] src/openfl/display/_NativeWindowDisplayState/NativeWindowDisplayState_Impl_.cpp 
+- [ 72.0%] src/lime/graphics/opengl/ext/QCOM_tiled_rendering.cpp 
+- [ 72.0%] src/haxe/macro/ExprTools.cpp 
+- [ 72.1%] src/flixel/input/actions/FlxSteamController.cpp 
+- [ 72.1%] src/openfl/desktop/NativeApplication.cpp 
+- [ 72.2%] src/hscript/EnumValueTools.cpp 
+- [ 72.3%] src/openfl/display/Application.cpp [haxe,release]
+- [ 72.3%] src/cpp/_UInt64/UInt64_Impl_.cpp 
+- [ 72.4%] src/openfl/events/UncaughtErrorEvent.cpp [haxe,release]
+- [ 72.4%] src/flxanimate/filters/GradientBevelFilter.cpp 
+- [ 72.5%] src/flixel/input/actions/FlxAction.cpp 
+- [ 72.5%] src/flxanimate/data/_AnimationData/Bitmap_Impl_.cpp 
+- [ 72.6%] src/lime/math/_RGBA/RGBA_Impl_.cpp 
+- [ 72.7%] src/openfl/utils/IAssetCache.cpp 
+- [ 72.7%] src/__ASSET__flixel_flixel_ui_img_button_arrow_right_png.cpp 
+- [ 72.8%] src/lime/app/Future.cpp [haxe,release]
+- [ 72.8%] src/flxanimate/data/_AnimationData/AnimAtlas_Impl_.cpp 
+- [ 72.9%] src/openfl/filters/_GlowFilter/InnerCombineKnockoutShader.cpp [haxe,release]
+- [ 72.9%] src/lime/ui/Touch.cpp [haxe,release]
+- [ 73.0%] src/_UInt/UInt_Impl_.cpp 
+- [ 73.1%] src/flixel/util/typeLimit/_NextState/NextState_Impl_.cpp 
+- [ 73.1%] src/flixel/system/debug/interaction/tools/Eraser.cpp 
+- [ 73.2%] src/openfl/text/TextFormat.cpp [haxe,release]
+- [ 73.2%] src/openfl/filters/_BlurFilter/BlurShader.cpp [haxe,release]
+- [ 73.3%] src/lime/utils/_ArrayBuffer/ArrayBuffer_Impl_.cpp 
+- [ 73.4%] src/openfl/text/Font.cpp 
+- [ 73.4%] src/lime/graphics/opengl/ext/OES_texture_float_linear.cpp 
+- [ 73.5%] src/__ASSET__assets_fonts_aller_rg_ttf.cpp 
+- [ 73.5%] src/haxe/ds/_List/ListIterator.cpp 
+- [ 73.6%] src/lime/_internal/backend/native/NativeHTTPRequest.cpp [haxe,release]
+- [ 73.6%] src/flixel/util/_FlxAxes/FlxAxes_Impl_.cpp 
+- [ 73.7%] src/openfl/display/_GraphicsPathWinding/GraphicsPathWinding_Impl_.cpp 
+- [ 73.8%] src/haxe/display/NoData.cpp 
+- [ 73.8%] src/haxe/_Unserializer/DefaultResolver.cpp 
+- [ 73.9%] src/funkin/vis/AudioBuffer.cpp 
+- [ 73.9%] src/__ASSET__assets_soundtray_images_bars_1_png.cpp 
+- [ 74.0%] src/lime/utils/_UInt8ClampedArray/UInt8ClampedArray_Impl_.cpp 
+- [ 74.0%] src/BloomEffect.cpp 
+- [ 74.1%] src/openfl/display3D/_Context3DMipFilter/Context3DMipFilter_Impl_.cpp 
+- [ 74.2%] src/lime/graphics/opengl/ext/OES_texture_half_float.cpp 
+- [ 74.2%] src/hscript/cache/PathInfo.cpp 
+- [ 74.3%] src/backend/HaxeCommit.cpp 
+- [ 74.3%] src/flxanimate/animate/FlxLayer.cpp 
+- [ 74.4%] src/flixel/system/ui/FlxSoundTray.cpp 
+- [ 74.4%] src/openfl/display3D/VertexBuffer3D.cpp [haxe,release]
+- [ 74.5%] src/openfl/geom/Point.cpp [haxe,release]
+- [ 74.6%] src/lime/net/_HTTPRequest_openfl_utils_ByteArray.cpp [haxe,release]
+- [ 74.6%] src/sys/ssl/Certificate.cpp 
+- [ 74.7%] src/openfl/display3D/IndexBuffer3D.cpp [haxe,release]
+- [ 74.7%] src/sys/net/_Socket/SocketOutput.cpp 
+- [ 74.8%] src/Tiltshift.cpp 
+- [ 74.8%] src/tjson/EncodeStyle.cpp 
+- [ 74.9%] src/openfl/ui/Multitouch.cpp [haxe,release]
+- [ 75.0%] src/openfl/display/_internal/_DrawCommandReader/CubicCurveToView_Impl_.cpp 
+- [ 75.0%] src/openfl/display/_internal/Context3DBitmapData.cpp [haxe,release]
+- [ 75.1%] src/flixel/system/debug/console/ConsoleUtil.cpp 
+- [ 75.1%] src/openfl/display/IGraphicsFill.cpp 
+- [ 75.2%] src/lime/text/harfbuzz/_HBLanguage/HBLanguage_Impl_.cpp 
+- [ 75.3%] src/lime/graphics/opengl/ext/OES_stencil4.cpp 
+- [ 75.3%] src/AchievementsMenuState.cpp 
+- [ 75.4%] src/stages/HenchmenKillState.cpp 
+- [ 75.4%] src/openfl/display/GraphicsTrianglePath.cpp [haxe,release]
+- [ 75.5%] src/lime/graphics/opengl/ext/APPLE_sync.cpp 
+- [ 75.5%] src/FlxUIDropDownMenuDropDirection.cpp 
+- [ 75.6%] src/options/BaseOptionsMenu.cpp 
+- [ 75.7%] src/openfl/display3D/_Context3DBufferUsage/Context3DBufferUsage_Impl_.cpp 
+- [ 75.7%] src/openfl/display/NativeWindowInitOptions.cpp 
+- [ 75.8%] src/openfl/filters/BitmapFilterShader.cpp [haxe,release]
+- [ 75.8%] src/flixel/util/helpers/FlxRange.cpp 
+- [ 75.9%] src/ThreeDEffect.cpp 
+- [ 75.9%] src/openfl/display3D/_internal/_AGALConverter/SamplerRegister.cpp [haxe,release]
+- [ 76.0%] src/flixel/input/FlxKeyManager.cpp 
+- [ 76.1%] src/openfl/text/_internal/TextLayout.cpp [haxe,release]
+- [ 76.1%] src/openfl/events/SecurityErrorEvent.cpp [haxe,release]
+- [ 76.2%] src/lime/text/harfbuzz/HBGlyphInfo.cpp 
+- [ 76.2%] src/ModItem.cpp 
+- [ 76.3%] src/openfl/display/InteractiveObject.cpp [haxe,release]
+- [ 76.3%] src/lime/system/SensorType.cpp 
+- [ 76.4%] src/flixel/system/debug/interaction/tools/_Transform/GraphicTransformTool.cpp 
+- [ 76.5%] src/flixel/graphics/atlas/_AseAtlas/AseAtlasTagDirection_Impl_.cpp 
+- [ 76.5%] src/flixel/addons/ui/FlxUICursor.cpp 
+- [ 76.6%] src/psychlua/ModchartSprite.cpp 
+- [ 76.6%] src/haxe/macro/Compiler.cpp 
+- [ 76.7%] src/lime/app/_Event_lime_ui_Window_Void.cpp [haxe,release]
+- [ 76.7%] src/flixel/input/actions/FlxActionInputDigital.cpp 
+- [ 76.8%] src/lime/math/Rectangle.cpp [haxe,release]
+- [ 76.9%] src/openfl/display/_internal/FlashTilemap.cpp 
+- [ 76.9%] src/funkin/vis/dsp/SpectralAnalyzer.cpp 
+- [ 77.0%] src/stages/objects/PhillyGlowParticle.cpp 
+- [ 77.0%] src/openfl/net/NetConnection.cpp [haxe,release]
+- [ 77.1%] src/lime/utils/_Int32Array/Int32Array_Impl_.cpp 
+- [ 77.2%] src/flxanimate/animate/ButtonEvent.cpp 
+- [ 77.2%] src/_UnicodeString/UnicodeString_Impl_.cpp 
+- [ 77.3%] src/haxe/ValueException.cpp 
+- [ 77.3%] src/openfl/display3D/_internal/ATFReader.cpp [haxe,release]
+- [ 77.4%] src/hscript/Argument.cpp 
+- [ 77.4%] src/flxanimate/filters/GradientGlowFilter.cpp 
+- [ 77.5%] src/flixel/FlxGame.cpp 
+- [ 77.6%] src/openfl/display/_internal/CairoTextField.cpp [haxe,release]
+- [ 77.6%] src/lime/_internal/backend/native/WindowEventInfo.cpp 
+- [ 77.7%] src/haxe/StackItem.cpp 
+- [ 77.7%] src/openfl/media/SoundLoaderContext.cpp [haxe,release]
+- [ 77.8%] src/lime/app/Promise.cpp [haxe,release]
+- [ 77.8%] src/flixel/input/gamepad/id/SwitchJoyconRightID.cpp 
+- [ 77.9%] src/flixel/addons/ui/FlxUIAssets.cpp 
+- [ 78.0%] src/lime/math/_Matrix4/Matrix4_Impl_.cpp 
+- [ 78.0%] src/flixel/system/debug/interaction/tools/_Transform/GraphicTransformCursorRotate.cpp 
+- [ 78.1%] src/openfl/display/_internal/DOMBitmap.cpp 
+- [ 78.1%] src/lime/graphics/opengl/ext/EXT_texture_format_BGRA8888.cpp 
+- [ 78.2%] src/__ASSET__flixel_flixel_ui_img_button_png.cpp 
+- [ 78.2%] src/flixel/addons/ui/FlxUIRegion.cpp 
+- [ 78.3%] src/openfl/display/_internal/Context3DDisplayObjectContainer.cpp [haxe,release]
+- [ 78.4%] src/haxe/macro/MethodKind.cpp 
+- [ 78.4%] src/TypedAlphabet.cpp 
+- [ 78.5%] src/haxe/lang/Iterable.cpp 
+- [ 78.5%] src/flixel/input/FlxSwipe.cpp 
+- [ 78.6%] src/flixel/graphics/tile/FlxDrawBaseItem.cpp 
+- [ 78.6%] src/__ASSET__flixel_flixel_ui_img_button_arrow_down_png.cpp 
+- [ 78.7%] src/flxanimate/zip/Zip.cpp 
+- [ 78.8%] src/flxanimate/data/SymbolT.cpp 
+- [ 78.8%] src/flixel/tweens/motion/CubicMotion.cpp 
+- [ 78.9%] src/flixel/addons/display/FlxTiledSprite.cpp 
+- [ 78.9%] src/__ASSET__assets_fonts_calibri_ttf.cpp 
+- [ 79.0%] src/lime/graphics/opengl/ext/OES_depth_texture.cpp 
+- [ 79.1%] src/funkin/vis/AudioClip.cpp 
+- [ 79.1%] src/Control.cpp 
+- [ 79.2%] src/BGSprite.cpp 
+- [ 79.2%] src/lime/graphics/opengl/ext/EXT_color_buffer_float.cpp 
+- [ 79.3%] src/haxe/ds/TreeNode.cpp 
+- [ 79.3%] src/editors/WeekEditorFreeplayState.cpp 
+- [ 79.4%] src/AlphaCharacter.cpp 
+- [ 79.5%] src/hscript/CType.cpp 
+- [ 79.5%] src/flixel/tweens/FlxTween.cpp 
+- [ 79.6%] src/lime/graphics/Image.cpp 
+- [ 79.6%] src/__ASSET__flixel_flixel_ui_img_finger_small_png.cpp 
+- [ 79.7%] src/Controls.cpp 
+- [ 79.7%] src/haxe/ds/_Vector/Vector_Impl_.cpp 
+- [ 79.8%] src/openfl/display/_internal/CanvasGraphics.cpp 
+- [ 79.9%] src/haxe/macro/FieldKind.cpp 
+- [ 79.9%] src/flixel/system/FlxSplash.cpp 
+- [ 80.0%] src/openfl/ui/GameInputDevice.cpp [haxe,release]
+- [ 80.0%] src/shaders/IErrorHandler.cpp 
+- [ 80.1%] src/objects/CustomSoundTray.cpp 
+- [ 80.1%] src/haxe/ds/BalancedTree.cpp 
+- [ 80.2%] src/flixel/system/debug/interaction/tools/_Transform/GraphicTransformCursorScaleXY.cpp 
+- [ 80.3%] src/flixel/graphics/tile/FlxDrawQuadsItem.cpp 
+- [ 80.3%] src/lime/_internal/backend/native/NativeCFFI.cpp [haxe,release]
+- [ 80.4%] src/lime/math/Vector4.cpp [haxe,release]
+- [ 80.4%] src/haxe/Exception.cpp 
+- [ 80.5%] src/lime/graphics/opengl/ext/VIV_shader_binary.cpp 
+- [ 80.5%] src/lime/graphics/opengl/ext/OES_compressed_ETC1_RGB8_texture.cpp 
+- [ 80.6%] src/lime/system/_CFFIPointer/CFFIPointer_Impl_.cpp 
+- [ 80.7%] src/flixel/tweens/motion/LinearMotion.cpp 
+- [ 80.7%] src/openfl/text/_internal/TextLayoutGroup.cpp [haxe,release]
+- [ 80.8%] src/lime/graphics/opengl/ext/OES_depth32.cpp 
+- [ 80.8%] src/sys/ssl/_Socket/SocketInput.cpp 
+- [ 80.9%] src/objects/Popup.cpp 
+- [ 81.0%] src/flxanimate/data/_AnimationData/AtlasSymbolInstance_Impl_.cpp 
+- [ 81.0%] src/options/Option.cpp 
+- [ 81.1%] src/lime/app/_Event_Int_lime_ui_JoystickHatPosition_Void.cpp [haxe,release]
+- [ 81.1%] src/haxe/Utf8.cpp 
+- [ 81.2%] src/openfl/text/TextField.cpp [haxe,release]
+- [ 81.2%] src/__ASSET__OPENFL__flixel_fonts_monsterrat_ttf.cpp 
+- [ 81.3%] src/stages/objects/DadBattleFog.cpp 
+- [ 81.4%] src/lime/graphics/opengl/ext/EXT_texture_filter_anisotropic.cpp 
+- [ 81.4%] src/__ASSET__flixel_flixel_ui_img_chrome_light_png.cpp 
+- [ 81.5%] src/Date.cpp 
+- [ 81.5%] src/lime/media/OpenALAudioContext.cpp [haxe,release]
+- [ 81.6%] src/editors/DialogueEditorState.cpp 
+- [ 81.6%] src/__ASSET__OPENFL__assets_fonts_riffic_ttf.cpp 
+- [ 81.7%] src/__ASSET__OPENFL__assets_fonts_old_windows_ttf.cpp 
+- [ 81.8%] src/lime/app/_Event_lime_ui_GamepadAxis_Float_Void.cpp [haxe,release]
+- [ 81.8%] src/flixel/addons/ui/_FlxUITooltipManager/FlxUITooltipEntry.cpp 
+- [ 81.9%] src/psychlua/LuaFunction.cpp 
+- [ 81.9%] src/flixel/input/actions/FlxActionInputDigitalMouseWheel.cpp 
+- [ 82.0%] src/haxe/macro/ExprArrayTools.cpp 
+- [ 82.0%] src/haxe/http/HttpBase.cpp 
+- [ 82.1%] src/options/OptionsState.cpp 
+- [ 82.2%] src/lime/graphics/opengl/ext/OES_EGL_image_external.cpp 
+- [ 82.2%] src/flixel/input/mouse/FlxMouseEvent.cpp 
+- [ 82.3%] src/flixel/graphics/frames/bmfont/_BMFontXml/BMFontXml_Impl_.cpp 
+- [ 82.3%] src/openfl/_Vector/IntVector.cpp [haxe,release]
+- [ 82.4%] src/flixel/system/debug/_FlxDebugger/GraphicFlixel.cpp 
+- [ 82.4%] src/__ASSET__flixel_flixel_ui_img_finger_big_png.cpp 
+- [ 82.5%] src/flixel/addons/ui/interfaces/IEventGetter.cpp 
+- [ 82.6%] src/openfl/display3D/textures/RectangleTexture.cpp [haxe,release]
+- [ 82.6%] src/objects/_CustomSoundTray/MathTools.cpp 
+- [ 82.7%] src/flixel/addons/ui/FlxUIDropDownMenu.cpp 
+- [ 82.7%] src/__ASSET__flixel_flixel_ui_img_invis_png.cpp 
+- [ 82.8%] src/haxe/Unserializer.cpp 
+- [ 82.9%] src/openfl/display3D/_internal/Context3DState.cpp 
+- [ 82.9%] src/openfl/display/_internal/_DrawCommandReader/CurveToView_Impl_.cpp 
+- [ 83.0%] src/flxanimate/data/_AnimationData/BlurFilter_Impl_.cpp 
+- [ 83.0%] src/flixel/system/_FlxPreloader/GraphicLogoCorners.cpp 
+- [ 83.1%] src/editors/DialogueCharacterEditorState.cpp 
+- [ 83.1%] src/flixel/system/scaleModes/BaseScaleMode.cpp 
+- [ 83.2%] src/BuildingShader.cpp 
+- [ 83.3%] src/haxe/ds/List.cpp 
+- [ 83.3%] src/openfl/filters/_GlowFilter/BlurAlphaShader.cpp [haxe,release]
+- [ 83.4%] src/openfl/events/TouchEvent.cpp [haxe,release]
+- [ 83.4%] src/openfl/display/_internal/DOMVideo.cpp 
+- [ 83.5%] src/tjson/TJSONEncoder.cpp 
+- [ 83.5%] src/openfl/display/_internal/DOMSimpleButton.cpp 
+- [ 83.6%] src/flixel/input/gamepad/mappings/LogitechMapping.cpp 
+- [ 83.7%] src/CrashHandler.cpp 
+- [ 83.7%] src/options/MiscSettingsSubState.cpp 
+- [ 83.8%] src/lime/graphics/cairo/CairoGlyph.cpp [haxe,release]
+- [ 83.8%] src/openfl/geom/ColorTransform.cpp [haxe,release]
+- [ 83.9%] src/Character.cpp 
+- [ 83.9%] src/lime/text/harfbuzz/_HBBuffer/HBBuffer_Impl_.cpp 
+- [ 84.0%] src/editors/EditorPlayState.cpp 
+- [ 84.1%] src/hscript/Config.cpp 
+- [ 84.1%] src/haxe/macro/Printer.cpp 
+- [ 84.2%] src/lime/ui/FileDialogType.cpp 
+- [ 84.2%] src/lime/text/harfbuzz/_HBFTFont/HBFTFont_Impl_.cpp 
+- [ 84.3%] src/editors/WeekEditorState.cpp 
+- [ 84.3%] src/lime/utils/_UInt16Array/UInt16Array_Impl_.cpp 
+- [ 84.4%] src/tjson/TJSONParser.cpp 
+- [ 84.5%] src/openfl/display/CanvasRenderer.cpp [haxe,release]
+- [ 84.5%] src/haxe/macro/MacroStringTools.cpp 
+- [ 84.6%] src/flxanimate/data/_SpriteMapData/Meta_Impl_.cpp 
+- [ 84.6%] src/flxanimate/data/AnimationData.cpp 
+- [ 84.7%] src/__ASSET__flixel_flixel_ui_img_plus_mark_png.cpp 
+- [ 84.8%] src/openfl/display/Sprite.cpp [haxe,release]
+- [ 84.8%] src/stages/PhillyStreets.cpp 
+- [ 84.9%] src/lime/graphics/opengl/ext/NV_read_buffer_front.cpp 
+- [ 84.9%] src/flxanimate/filters/_GradientGlowFilter/ColorRatioShader.cpp [haxe,release]
+- [ 85.0%] src/flixel/system/debug/stats/_Stats/GraphicMinimizeButton.cpp 
+- [ 85.0%] src/flixel/addons/ui/LineAxis.cpp 
+- [ 85.1%] src/lime/utils/ObjectPool.cpp [haxe,release]
+- [ 85.2%] src/haxe/zip/InflateImpl.cpp 
+- [ 85.2%] src/openfl/display/_LineScaleMode/LineScaleMode_Impl_.cpp 
+- [ 85.3%] src/lime/_internal/graphics/_ImageDataUtil/ImageDataView.cpp 
+- [ 85.3%] src/flixel/input/actions/FlxActionInput.cpp 
+- [ 85.4%] src/flxanimate/filters/_BevelFilter/BevelShader.cpp [haxe,release]
+- [ 85.4%] src/flixel/graphics/frames/bmfont/BMFont.cpp 
+- [ 85.5%] src/lime/graphics/opengl/_GLProgram/GLProgram_Impl_.cpp 
+- [ 85.6%] src/flxanimate/data/_AnimationData/SymbolData_Impl_.cpp 
+- [ 85.6%] src/flixel/system/debug/interaction/tools/_Transform/GraphicTransformCursorScaleX.cpp 
+- [ 85.7%] src/shaders/ErrorHandledRuntimeShader.cpp 
+- [ 85.7%] src/lime/graphics/cairo/Cairo.cpp [haxe,release]
+- [ 85.8%] src/flxanimate/data/ColorEffect.cpp 
+- [ 85.8%] src/flixel/system/debug/_Window/GraphicWindowHandle.cpp 
+- [ 85.9%] src/flixel/system/_FlxAssets/FlxXmlAsset_Impl_.cpp 
+- [ 86.0%] src/flixel/addons/transition/TransitionTiles.cpp 
+- [ 86.0%] src/lime/_internal/backend/native/ApplicationEventInfo.cpp 
+- [ 86.1%] src/flixel/addons/ui/FlxUILine.cpp 
+- [ 86.1%] src/flixel/system/frontEnds/WatchFrontEnd.cpp 
+- [ 86.2%] src/openfl/utils/_Endian/Endian_Impl_.cpp 
+- [ 86.2%] src/flixel/group/FlxTypedGroupIterator.cpp 
+- [ 86.3%] src/openfl/display/_internal/_DrawCommandReader/DrawTrianglesView_Impl_.cpp 
+- [ 86.4%] src/lime/graphics/opengl/ext/NV_read_buffer.cpp 
+- [ 86.4%] src/__ASSET__flixel_flixel_ui_xml_defaults_xml.cpp 
+- [ 86.5%] src/openfl/filters/_GlowFilter/InnerCombineShader.cpp [haxe,release]
+- [ 86.5%] src/lime/graphics/opengl/ext/QCOM_alpha_test.cpp 
+- [ 86.6%] src/lime/graphics/cairo/_CairoImageSurface/CairoImageSurface_Impl_.cpp 
+- [ 86.7%] src/__ASSET__assets_soundtray_images_bars_3_png.cpp 
+- [ 86.7%] src/haxe/crypto/Base64.cpp 
+- [ 86.8%] src/openfl/utils/_internal/TouchData.cpp [haxe,release]
+- [ 86.8%] src/openfl/net/URLRequest.cpp [haxe,release]
+- [ 86.9%] src/flixel/addons/ui/interfaces/ILabeled.cpp 
+- [ 86.9%] src/openfl/display/_internal/Context3DShape.cpp [haxe,release]
+- [ 87.0%] src/flixel/addons/ui/FlxUIPopup.cpp 
+- [ 87.1%] src/__ASSET__flixel_images_logo_default_png.cpp 
+- [ 87.1%] src/flixel/addons/display/FlxPieDial.cpp 
+- [ 87.2%] src/lime/app/_Event_lime_ui_Touch_Void.cpp [haxe,release]
+- [ 87.2%] src/backend/WindowBackend.cpp 
+- [ 87.3%] src/openfl/display/_internal/CairoDisplayObject.cpp [haxe,release]
+- [ 87.3%] src/flixel/graphics/atlas/_AseAtlas/AseAtlasTagRepeat_Impl_.cpp 
+- [ 87.4%] src/flixel/addons/ui/FlxUITypedButton.cpp 
+- [ 87.5%] src/lime/graphics/opengl/ext/EXT_packed_depth_stencil.cpp 
+- [ 87.5%] src/haxe/io/Bytes.cpp [haxe,release]
+- [ 87.6%] src/lime/graphics/opengl/ext/ANGLE_pack_reverse_row_order.cpp 
+- [ 87.6%] src/ResetScoreSubState.cpp 
+- [ 87.7%] src/openfl/events/FileListEvent.cpp 
+- [ 87.7%] src/lime/app/_Event_lime_system_Orientation_Void.cpp [haxe,release]
+- [ 87.8%] src/hscript/utils/UnsafeReflect.cpp 
+- [ 87.9%] src/haxe/xml/_Access/NodeListAccess_Impl_.cpp 
+- [ 87.9%] src/haxe/macro/VarScope.cpp 
+- [ 88.0%] src/__ASSET__flixel_flixel_ui_img_chrome_inset_png.cpp 
+- [ 88.0%] src/lime/ui/MouseWheelMode.cpp 
+- [ 88.1%] src/GrainEffect.cpp 
+- [ 88.1%] src/openfl/utils/_Dictionary/FloatMap.cpp [haxe,release]
+- [ 88.2%] src/lime/system/JNI.cpp [haxe,release]
+- [ 88.3%] src/haxe/ds/_ReadOnlyArray/ReadOnlyArray_Impl_.cpp 
+- [ 88.3%] src/openfl/display/_internal/_DrawCommandReader/DrawEllipseView_Impl_.cpp 
+- [ 88.4%] src/hscript/SwitchCase.cpp 
+- [ 88.4%] src/openfl/events/RenderEvent.cpp [haxe,release]
+- [ 88.5%] src/haxe/zip/_InflateImpl/State.cpp 
+- [ 88.6%] src/openfl/geom/Matrix.cpp [haxe,release]
+- [ 88.6%] src/openfl/text/_internal/CSSParser.cpp 
+- [ 88.7%] src/lime/app/Promise_openfl_utils_ByteArray.cpp 
+- [ 88.7%] src/haxe/iterators/StringKeyValueIterator.cpp 
+- [ 88.8%] src/openfl/display/IBitmapDrawable.cpp 
+- [ 88.8%] src/openfl/display/_internal/IDisplayObject.cpp 
+- [ 88.9%] src/GameOverSubstate.cpp 
+- [ 89.0%] src/hscript/Printer.cpp 
+- [ 89.0%] src/flxanimate/effects/FlxTint.cpp 
+- [ 89.1%] src/backend/_SSPlugin/FileFormatOption_Impl_.cpp 
+- [ 89.1%] src/openfl/display/Shape.cpp [haxe,release]
+- [ 89.2%] src/lime/graphics/opengl/ext/OES_texture_npot.cpp 
+- [ 89.2%] src/Sys.cpp 
+- [ 89.3%] src/flixel/input/gamepad/lists/FlxGamepadMotionValueList.cpp 
+- [ 89.4%] src/flixel/input/gamepad/FlxGamepadDeadZoneMode.cpp 
+- [ 89.4%] src/flixel/input/actions/FlxActionInputAnalogMousePosition.cpp 
+- [ 89.5%] src/__ASSET__flixel_images_transitions_square_png.cpp 
+- [ 89.5%] src/haxe/ds/_GenericStack/GenericStackIterator_hscript_Token.cpp 
+- [ 89.6%] src/lime/graphics/opengl/ext/OES_EGL_image.cpp 
+- [ 89.6%] src/BlockedGlitchEffect.cpp 
+- [ 89.7%] src/__ASSET__flixel_sounds_beep_ogg.cpp 
+- [ 89.8%] src/flixel/FlxSprite.cpp 
+- [ 89.8%] src/hscript/HEnum.cpp 
+- [ 89.9%] src/flixel/addons/ui/FlxUISlider.cpp 
+- [ 89.9%] src/GreyscaleEffect.cpp 
+- [ 90.0%] src/flixel/system/frontEnds/DebuggerFrontEnd.cpp 
+- [ 90.0%] src/lime/graphics/opengl/ext/OES_get_program_binary.cpp 
+- [ 90.1%] src/hscript/RedeclaredVar.cpp 
+- [ 90.2%] src/hscript/FieldKind.cpp 
+- [ 90.2%] src/__ASSET__flixel_flixel_ui_img_button_thin_png.cpp 
+- [ 90.3%] src/openfl/display/_Tileset/TileData.cpp [haxe,release]
+- [ 90.3%] src/openfl/display/_ShaderPrecision/ShaderPrecision_Impl_.cpp 
+- [ 90.4%] src/lime/app/Promise_lime_text_Font.cpp 
+- [ 90.5%] src/flixel/input/gamepad/id/LogitechID.cpp 
+- [ 90.5%] src/tjson/SimpleStyle.cpp 
+- [ 90.6%] src/flixel/graphics/frames/bmfont/BMFontSpacing.cpp 
+- [ 90.6%] src/__ASSET__assets_images_funkayold_png.cpp 
+- [ 90.7%] src/openfl/text/_internal/_TextLayout/TextScript_Impl_.cpp 
+- [ 90.7%] src/flixel/graphics/frames/FlxAtlasFrames.cpp 
+- [ 90.8%] src/flixel/system/_FlxAssets/FlxJsonAsset_Impl_.cpp 
+- [ 90.9%] src/openfl/display/_internal/_DrawCommandReader/WindingEvenOddView_Impl_.cpp 
+- [ 90.9%] src/hscript/_Expr/Binop_Impl_.cpp 
+- [ 91.0%] src/haxe/macro/ImportMode.cpp 
+- [ 91.0%] src/haxe/macro/TypeDefKind.cpp 
+- [ 91.1%] src/haxe/_Int32/Int32_Impl_.cpp 
+- [ 91.1%] src/flixel/path/FlxDiagonalPathfinder.cpp 
+- [ 91.2%] src/openfl/geom/_Orientation3D/Orientation3D_Impl_.cpp 
+- [ 91.3%] src/openfl/filters/DropShadowFilter.cpp [haxe,release]
+- [ 91.3%] src/lime/system/ThreadPool.cpp [haxe,release]
+- [ 91.4%] src/haxe/zip/_InflateImpl/Window.cpp 
+- [ 91.4%] src/haxe/macro/TConstant.cpp 
+- [ 91.5%] src/openfl/display/ShaderParameter_Bool.cpp 
+- [ 91.5%] src/openfl/media/Sound.cpp [haxe,release]
+- [ 91.6%] src/lime/_internal/backend/native/NativeOpenGLRenderContext.cpp [haxe,release]
+- [ 91.7%] src/flxanimate/data/Loop.cpp 
+- [ 91.7%] src/flixel/addons/display/shapes/FlxShapeType.cpp 
+- [ 91.8%] src/openfl/utils/_Dictionary/UtilsObjectMap.cpp [haxe,release]
+- [ 91.8%] src/flixel/system/_FlxBasePreloader/DefaultPreloader.cpp 
+- [ 91.9%] src/openfl/display/_internal/AbstractNoise.cpp [haxe,release]
+- [ 91.9%] src/openfl/display/_internal/ShaderBuffer.cpp [haxe,release]
+- [ 92.0%] src/lime/graphics/opengl/ext/FJ_shader_binary_GCCSO.cpp 
+- [ 92.1%] src/backend/Mods.cpp 
+- [ 92.1%] src/lime/_internal/backend/native/TouchEventInfo.cpp 
+- [ 92.2%] src/lime/utils/_BytePointer/BytePointer_Impl_.cpp 
+- [ 92.2%] src/flxanimate/filters/_BevelFilter/CombineShader.cpp [haxe,release]
+- [ 92.3%] src/CrossFade.cpp 
+- [ 92.4%] src/stages/objects/MallCrowd.cpp 
+- [ 92.4%] src/__ASSET__OPENFL__assets_fonts_vcr_ttf.cpp 
+- [ 92.5%] src/haxe/io/BytesOutput.cpp 
+- [ 92.5%] src/flxanimate/data/_AnimationData/Frame_Impl_.cpp 
+- [ 92.6%] src/flixel/input/actions/FlxActionInputAnalog.cpp 
+- [ 92.6%] src/options/OptimizationSubState.cpp 
+- [ 92.7%] src/openfl/utils/_internal/Lib.cpp [haxe,release]
+- [ 92.8%] src/flixel/addons/ui/interfaces/IResizable.cpp 
+- [ 92.8%] src/lime/_internal/backend/native/NativeApplication.cpp [haxe,release]
+- [ 92.9%] src/lime/app/_Event_Float_Float_Int_Void.cpp [haxe,release]
+- [ 92.9%] src/haxe/xml/_Access/AttribAccess_Impl_.cpp 
+- [ 93.0%] src/stages/objects/BackgroundGirls.cpp 
+- [ 93.0%] src/ColorSwap.cpp 
+- [ 93.1%] src/lime/text/harfbuzz/HBFeature.cpp 
+- [ 93.2%] src/Reflect.cpp 
+- [ 93.2%] src/lime/graphics/opengl/ext/IMG_texture_compression_pvrtc.cpp 
+- [ 93.3%] src/haxe/macro/FunctionKind.cpp 
+- [ 93.3%] src/haxe/ds/GenericStack_hscript_Token.cpp 
+- [ 93.4%] src/utils/Stdin.cpp 
+- [ 93.4%] src/openfl/display/_internal/CairoGraphics.cpp [haxe,release]
+- [ 93.5%] src/openfl/filters/BitmapFilter.cpp [haxe,release]
+- [ 93.6%] src/flxanimate/data/LayerType.cpp 
+- [ 93.6%] src/openfl/text/_AntiAliasType/AntiAliasType_Impl_.cpp 
+- [ 93.7%] src/openfl/events/NativeWindowDisplayStateEvent.cpp 
+- [ 93.7%] src/openfl/events/FullScreenEvent.cpp [haxe,release]
+- [ 93.8%] src/openfl/display/_internal/_DrawCommandReader/DrawQuadsView_Impl_.cpp 
+- [ 93.8%] src/lime/_internal/graphics/ImageDataUtil.cpp [haxe,release]
+- [ 93.9%] src/lime/graphics/opengl/ext/EXT_map_buffer_range.cpp 
+- [ 94.0%] src/lime/app/Promise_haxe_io_Bytes.cpp 
+- [ 94.0%] src/haxe/ds/_HashMap/HashMapData.cpp 
+- [ 94.1%] src/debug/FPSCounter.cpp 
+- [ 94.1%] src/__ASSET__assets_fonts_riffic_ttf.cpp 
+- [ 94.2%] src/haxe/exceptions/NotImplementedException.cpp 
+- [ 94.3%] src/openfl/display/_internal/CairoSimpleButton.cpp [haxe,release]
+- [ 94.3%] src/objects/CustomSoundFrontEnd.cpp 
+- [ 94.4%] src/lime/graphics/opengl/ext/AMD_compressed_ATC_texture.cpp 
+- [ 94.4%] src/StoryMenuState.cpp 
+- [ 94.5%] src/flixel/animation/FlxAnimationController.cpp 
+- [ 94.5%] src/lime/graphics/opengl/_GLShader/GLShader_Impl_.cpp 
+- [ 94.6%] src/TiltshiftEffect.cpp 
+- [ 94.7%] src/hscript/DeclaredVar.cpp 
+- [ 94.7%] src/hscript/_Expr/Unop_Impl_.cpp 
+- [ 94.8%] src/lime/graphics/_DOMRenderContext/DOMRenderContext_Impl_.cpp 
+- [ 94.8%] src/flixel/util/_FlxSignal/FlxSignal3.cpp 
+- [ 94.9%] src/flixel/graphics/atlas/FlxNode.cpp 
+- [ 94.9%] src/Grain.cpp 
+- [ 95.0%] src/EReg.cpp 
+- [ 95.1%] src/CreditsState.cpp 
+- [ 95.1%] src/CheckboxThingie.cpp 
+- [ 95.2%] src/flixel/addons/ui/interfaces/IFlxUIWidget.cpp 
+- [ 95.2%] src/MainMenuState.cpp 
+- [ 95.3%] src/backend/CompatEngine.cpp 
+- [ 95.3%] src/hscript/macros/WildcardMacro.cpp 
+- [ 95.4%] src/haxe/Int64Helper.cpp 
+- [ 95.5%] src/openfl/display/MovieClip.cpp [haxe,release]
+- [ 95.5%] src/flixel/system/FlxLinkedList.cpp 
+- [ 95.6%] src/lime/net/curl/CURL.cpp [haxe,release]
+- [ 95.6%] src/haxe/xml/XmlParserException.cpp 
+- [ 95.7%] src/flixel/tweens/motion/QuadMotion.cpp 
+- [ 95.7%] src/music/MusicPlayer.cpp 
+- [ 95.8%] src/lime/graphics/opengl/ext/OES_texture_float.cpp 
+- [ 95.9%] src/lime/graphics/opengl/ext/NV_read_depth_stencil.cpp 
+- [ 95.9%] src/flixel/animation/FlxAnimation.cpp 
+- [ 96.0%] src/flixel/input/actions/FlxActionInputDigitalKeyboard.cpp 
+- [ 96.0%] src/flixel/addons/transition/FlxTransitionSprite.cpp 
+- [ 96.1%] src/lime/graphics/opengl/ext/EXT_bgra.cpp 
+- [ 96.2%] src/StringBuf.cpp 
+- [ 96.2%] src/utils/CoolSystemStuff.cpp 
+- [ 96.3%] src/lime/system/Endian.cpp 
+- [ 96.3%] src/openfl/events/NetStatusEvent.cpp [haxe,release]
+- [ 96.4%] src/lime/utils/AssetBundle.cpp [haxe,release]
+- [ 96.4%] src/openfl/utils/AGALMiniAssembler.cpp [haxe,release]
+- [ 96.5%] src/openfl/filters/_BitmapFilterType/BitmapFilterType_Impl_.cpp 
+- [ 96.6%] src/lime/graphics/opengl/ext/EXT_texture_rg.cpp 
+- [ 96.6%] src/openfl/filters/_ColorMatrixFilter/ColorMatrixShader.cpp [haxe,release]
+- [ 96.7%] src/flixel/addons/ui/StrNameLabel.cpp 
+- [ 96.7%] src/flixel/addons/display/BackdropBlitMode.cpp 
+- [ 96.8%] src/__ASSET__OPENFL__assets_fonts_calibri_ttf.cpp 
+- [ 96.8%] src/lime/math/_ARGB/ARGB_Impl_.cpp 
+- [ 96.9%] src/flixel/addons/transition/_TransitionFade/GraphicDiagonalGradient.cpp 
+- [ 97.0%] src/openfl/display/_SpreadMethod/SpreadMethod_Impl_.cpp 
+- [ 97.0%] src/lime/graphics/opengl/ext/OES_vertex_type_10_10_10_2.cpp 
+- [ 97.1%] src/flxanimate/animate/FlxElement.cpp 
+- [ 97.1%] src/Screenshot.cpp 
+- [ 97.2%] src/shaders/RGBPaletteShader.cpp 
+- [ 97.2%] src/hscript/TemplateClass.cpp 
+- [ 97.3%] src/haxe/macro/Unop.cpp 
+- [ 97.4%] src/openfl/net/_URLLoaderDataFormat/URLLoaderDataFormat_Impl_.cpp 
+- [ 97.4%] src/lime/graphics/opengl/ext/KHR_debug.cpp 
+- [ 97.5%] src/lime/graphics/cairo/_CairoSurface/CairoSurface_Impl_.cpp 
+- [ 97.5%] src/lime/net/HTTPRequestHeader.cpp [haxe,release]
+- [ 97.6%] src/haxe/ds/Either.cpp 
+- [ 97.6%] src/flxanimate/data/_AnimationData/Filters_Impl_.cpp 
+- [ 97.7%] src/flixel/system/GraphicLogo.cpp 
+- [ 97.8%] src/openfl/display/IGraphicsPath.cpp 
+- [ 97.8%] src/DistortBGShader.cpp 
+- [ 97.9%] src/__ASSET__assets_soundtray_images_bars_5_png.cpp 
+- [ 97.9%] src/haxe/ds/_Map/Map_Impl_.cpp 
+- [ 98.0%] src/openfl/display/_internal/CairoShape.cpp [haxe,release]
+- [ 98.1%] src/lime/media/HTML5AudioContext.cpp 
+- [ 98.1%] src/openfl/display/_ShaderData/ShaderData_Impl_.cpp 
+- [ 98.2%] src/lime/utils/AssetLibrary.cpp [haxe,release]
+- [ 98.2%] src/sys/net/_Socket/SocketInput.cpp 
+- [ 98.3%] src/flixel/path/FlxTypedPathfinderData.cpp 
+- [ 98.3%] src/flixel/input/gamepad/FlxGamepadModel.cpp 
+- [ 98.4%] src/flixel/addons/ui/FontDef.cpp 
+- [ 98.5%] src/flixel/FlxSubState.cpp 
+- [ 98.5%] src/lime/app/_Event_Float_Float_Float_Void.cpp [haxe,release]
+- [ 98.6%] src/haxe/iterators/StringKeyValueIteratorUnicode.cpp 
+- [ 98.6%] src/__ASSET__flixel_flixel_ui_img_button_arrow_left_png.cpp 
+- [ 98.7%] src/options/ControlsSubState.cpp 
+- [ 98.7%] src/haxe/zip/FlushMode.cpp 
+- [ 98.8%] src/PauseSubState.cpp 
+- [ 98.9%] src/stages/objects/SpraycanAtlasSprite.cpp 
+- [ 98.9%] src/flixel/graphics/frames/bmfont/BMFontPadding.cpp 
+- [ 99.0%] src/openfl/ui/GameInputControl.cpp [haxe,release]
+- [ 99.0%] src/lime/app/Promise_openfl_display_BitmapData.cpp 
+- [ 99.1%] src/flixel/util/FlxHorizontalAlign.cpp 
+- [ 99.1%] src/lime/graphics/opengl/ext/IMG_shader_binary.cpp 
+- [ 99.2%] src/hxvlc/util/Handle.cpp 
+- [ 99.3%] src/haxe/xml/_Access/HasNodeAccess_Impl_.cpp 
+- [ 99.3%] src/openfl/display/_internal/FlashRenderer.cpp 
+- [ 99.4%] src/openfl/display/_internal/DOMTextField.cpp 
+- [ 99.4%] src/flixel/util/_FlxDirectionFlags/FlxDirectionFlags_Impl_.cpp 
+- [ 99.5%] src/flixel/graphics/frames/FlxImageFrame.cpp 
+- [ 99.5%] src/funkin/vis/dsp/MathType.cpp 
+- [ 99.6%] src/lime/system/Clipboard.cpp [haxe,release]
+- [ 99.7%] src/flixel/input/gamepad/FlxGamepadAttachment.cpp 
+- [ 99.7%] src/lime/graphics/opengl/ext/OES_stencil1.cpp 
+- [ 99.8%] src/lime/graphics/opengl/ext/NV_depth_nonlinear.cpp 
+- [ 99.8%] src/flixel/addons/util/PNGEncoder.cpp 
+- [ 99.9%] src/VCRDistortionShader.cpp 
+- [100.0%] src/flixel/input/actions/FlxActionInputAnalogSteam.cpp 
+
+Compiling group: __main__ (1 file)
+cl.exe -Iinclude -DHX_DECLARE_MAIN -IC:/haxelib/hxdiscord_rpc/git/project/discord-rpc/include -IC:/haxelib/hxluajit/git/project/luajit/include -IC:/haxelib/hxnativefiledialog/git/project/nativefiledialog/src/include -IC:/haxelib/hxvlc/git/project/vlc/include -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,main,static]
+- [100.0%] src/__main__.cpp 
+Creating D:/a/pe073-opt/pe073-opt/build/release/windows/obj/obj/msvc1964-fast-nc/__pch/runtime/hxcpp.pch...
+hxcpp.cpp
+
+Compiling group: runtime (29 files)
+cl.exe -DHX_UNDEFINE_H -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe]
+- [  3.4%] src/Array.cpp 
+- [  6.8%] src/hx/Object.cpp 
+- [ 10.3%] src/hx/thread/RecursiveMutex.cpp 
+- [ 13.7%] src/Enum.cpp 
+- [ 17.2%] src/Dynamic.cpp 
+- [ 20.6%] src/Math.cpp 
+- [ 24.1%] src/hx/Hash.cpp 
+- [ 27.5%] src/hx/Thread.cpp 
+- [ 31.0%] src/hx/gc/Immix.cpp [haxe,gc]
+- [ 34.4%] src/hx/atomic/AtomicObject.cpp 
+- [ 37.9%] src/hx/atomic/AtomicInt.cpp 
+- [ 41.3%] src/hx/Debug.cpp 
+- [ 44.8%] src/hx/thread/ThreadImpl.cpp 
+- [ 48.2%] src/String.cpp [haxe,hxstring]
+- [ 51.7%] src/hx/thread/ThreadImpl.win32.cpp 
+- [ 55.1%] src/hx/Boot.cpp 
+- [ 58.6%] src/hx/Date.cpp 
+- [ 62.0%] src/hx/thread/ConditionVariable.cpp 
+- [ 65.5%] src/hx/Anon.cpp 
+- [ 68.9%] src/hx/thread/ThreadLocal.cpp 
+- [ 72.4%] src/hx/CFFI.cpp [haxe,static,cffi]
+- [ 75.8%] src/hx/Class.cpp 
+- [ 79.3%] src/hx/gc/GcRegCapture.cpp [haxe,gc]
+- [ 82.7%] src/hx/Lib.cpp [haxe,static]
+- [ 86.2%] src/hx/StdLibs.cpp [haxe,static]
+- [ 89.6%] src/hx/thread/Scratch.cpp 
+- [ 93.1%] src/hx/thread/CountingSemaphore.win32.cpp 
+- [ 96.5%] src/hx/gc/GcCommon.cpp [haxe,gc]
+- [100.0%] src/cpp/encoding/Encodings.cpp 
+
+Compiling group: hxcpp_std (5 files)
+cl.exe -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [ 20.0%] File.cpp 
+- [ 40.0%] Random.cpp 
+- [ 60.0%] Process.cpp 
+- [ 80.0%] Socket.cpp 
+- [100.0%] Sys.cpp 
+
+Compiling group: discord-rpc (5 files)
+cl.exe -IC:/haxelib/hxdiscord_rpc/git/project/discord-rpc/include -IC:/haxelib/hxdiscord_rpc/git/project/rapidjson/include -DWIN32_LEAN_AND_MEAN -DNOMCX -DNOSERVICE -DNOIME -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [ 20.0%] C:/haxelib/hxdiscord_rpc/git/project/discord-rpc/src/serialization.cpp 
+- [ 40.0%] C:/haxelib/hxdiscord_rpc/git/project/discord-rpc/src/rpc_connection.cpp 
+- [ 60.0%] C:/haxelib/hxdiscord_rpc/git/project/discord-rpc/src/connection_windows.cpp 
+- [ 80.0%] C:/haxelib/hxdiscord_rpc/git/project/discord-rpc/src/discord_register_windows.cpp 
+- [100.0%] C:/haxelib/hxdiscord_rpc/git/project/discord-rpc/src/discord_rpc.cpp 
+
+Compiling group: hxcpp_regexp (1 file)
+cl.exe -IC:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [100.0%] C:/haxelib/hxcpp/git/src/hx/libs/regexp/RegExp.cpp 
+
+Compiling group: pcre2-8 (27 files)
+cl.exe -DPCRE2_CODE_UNIT_WIDTH=8 -DSUPPORT_PCRE2_8 -DHAVE_CONFIG_H -DPCRE2_STATIC -DSUPPORT_UNICODE -IC:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[]
+- [  3.7%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_ord2utf.c 
+- [  7.4%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_substitute.c 
+- [ 11.1%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_serialize.c 
+- [ 14.8%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_ucd.c 
+- [ 18.5%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_convert.c 
+- [ 22.2%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_script_run.c 
+- [ 25.9%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_valid_utf.c 
+- [ 29.6%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_dfa_match.c 
+- [ 33.3%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_maketables.c 
+- [ 37.0%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_match.c 
+- [ 40.7%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_string_utils.c 
+- [ 44.4%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_config.c 
+- [ 48.1%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_match_data.c 
+- [ 51.8%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_tables.c 
+- [ 55.5%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_error.c 
+- [ 59.2%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_context.c 
+- [ 62.9%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_extuni.c 
+- [ 66.6%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_pattern_info.c 
+- [ 70.3%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_study.c 
+- [ 74.0%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_auto_possess.c 
+- [ 77.7%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_find_bracket.c 
+- [ 81.4%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_newline.c 
+- [ 85.1%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_xclass.c 
+- [ 88.8%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_chartables.c 
+- [ 92.5%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_compile.c 
+- [ 96.2%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_jit_compile.c 
+- [100.0%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_substring.c 
+
+Compiling group: pcre2-16 (27 files)
+cl.exe -DPCRE2_CODE_UNIT_WIDTH=16 -DSUPPORT_PCRE2_16 -DHAVE_CONFIG_H -DPCRE2_STATIC -DSUPPORT_UNICODE -IC:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[]
+- [  3.7%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_serialize.c 
+- [  7.4%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_ord2utf.c 
+- [ 11.1%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_substitute.c 
+- [ 14.8%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_ucd.c 
+- [ 18.5%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_convert.c 
+- [ 22.2%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_script_run.c 
+- [ 25.9%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_valid_utf.c 
+- [ 29.6%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_dfa_match.c 
+- [ 33.3%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_maketables.c 
+- [ 37.0%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_match.c 
+- [ 40.7%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_string_utils.c 
+- [ 44.4%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_config.c 
+- [ 48.1%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_match_data.c 
+- [ 51.8%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_tables.c 
+- [ 55.5%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_error.c 
+- [ 59.2%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_context.c 
+- [ 62.9%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_extuni.c 
+- [ 66.6%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_pattern_info.c 
+- [ 70.3%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_study.c 
+- [ 74.0%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_auto_possess.c 
+- [ 77.7%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_find_bracket.c 
+- [ 81.4%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_newline.c 
+- [ 85.1%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_xclass.c 
+- [ 88.8%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_chartables.c 
+- [ 92.5%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_compile.c 
+- [ 96.2%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_jit_compile.c 
+- [100.0%] C:/haxelib/hxcpp/git/project/thirdparty/pcre2-10.42/src/pcre2_substring.c 
+
+Compiling group: hxcpp_ssl (1 file)
+cl.exe -IC:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/include -IC:/haxelib/hxcpp/git/project/thirdparty/config/mbedtls/include -DMBEDTLS_USER_CONFIG_FILE=<mbedtls_config.h> -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [100.0%] C:/haxelib/hxcpp/git/src/hx/libs/ssl/SSL.cpp 
+
+Compiling group: mbedtls (96 files)
+cl.exe -IC:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/include -IC:/haxelib/hxcpp/git/project/thirdparty/config/mbedtls/include -DMBEDTLS_USER_CONFIG_FILE=<mbedtls_config.h> -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[]
+- [  1.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/sha256.c 
+- [  2.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509write_crt.c 
+- [  3.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pkcs11.c 
+- [  4.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_cache.c 
+- [  5.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_ticket.c 
+- [  6.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/blowfish.c 
+- [  7.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/constant_time.c 
+- [  8.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_aead.c 
+- [  9.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/aria.c 
+- [ 10.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_ecp.c 
+- [ 11.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_ciphersuites.c 
+- [ 12.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509_crt.c 
+- [ 13.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_cookie.c 
+- [ 14.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/chacha20.c 
+- [ 15.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto.c 
+- [ 16.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/rsa.c 
+- [ 17.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ccm.c 
+- [ 18.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/hkdf.c 
+- [ 19.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/sha1.c 
+- [ 20.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/des.c 
+- [ 21.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/net_sockets.c 
+- [ 22.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/havege.c 
+- [ 23.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pkwrite.c 
+- [ 25.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_cli.c 
+- [ 26.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_its_file.c 
+- [ 27.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/rsa_internal.c 
+- [ 28.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_cipher.c 
+- [ 29.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/asn1parse.c 
+- [ 30.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/md5.c 
+- [ 31.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/mps_trace.c 
+- [ 32.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pkcs12.c 
+- [ 33.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/aes.c 
+- [ 34.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/base64.c 
+- [ 35.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/md.c 
+- [ 36.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_hash.c 
+- [ 37.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/debug.c 
+- [ 38.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_storage.c 
+- [ 39.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509_csr.c 
+- [ 40.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/cipher_wrap.c 
+- [ 41.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/nist_kw.c 
+- [ 42.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ecdh.c 
+- [ 43.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/threading.c 
+- [ 44.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ctr_drbg.c 
+- [ 45.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ecp.c 
+- [ 46.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/camellia.c 
+- [ 47.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/entropy_poll.c 
+- [ 48.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/md4.c 
+- [ 50.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_msg.c 
+- [ 51.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/bignum.c 
+- [ 52.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pkparse.c 
+- [ 53.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/sha512.c 
+- [ 54.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/timing.c 
+- [ 55.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509write_csr.c 
+- [ 56.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_srv.c 
+- [ 57.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/dhm.c 
+- [ 58.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/aesni.c 
+- [ 59.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/padlock.c 
+- [ 60.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ripemd160.c 
+- [ 61.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_tls.c 
+- [ 62.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/asn1write.c 
+- [ 63.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pkcs5.c 
+- [ 64.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509_crl.c 
+- [ 65.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ecdsa.c 
+- [ 66.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/error.c 
+- [ 67.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pem.c 
+- [ 68.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509.c 
+- [ 69.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/entropy.c 
+- [ 70.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/chachapoly.c 
+- [ 71.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/version_features.c 
+- [ 72.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/hmac_drbg.c 
+- [ 73.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/arc4.c 
+- [ 75.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/mps_reader.c 
+- [ 76.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_driver_wrappers.c 
+- [ 77.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ecjpake.c 
+- [ 78.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/platform.c 
+- [ 79.1%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_se.c 
+- [ 80.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/version.c 
+- [ 81.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ecp_curves.c 
+- [ 82.2%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/cmac.c 
+- [ 83.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/oid.c 
+- [ 84.3%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/platform_util.c 
+- [ 85.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/xtea.c 
+- [ 86.4%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/cipher.c 
+- [ 87.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/md2.c 
+- [ 88.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pk.c 
+- [ 89.5%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_slot_management.c 
+- [ 90.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/certs.c 
+- [ 91.6%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/gcm.c 
+- [ 92.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/x509_create.c 
+- [ 93.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/pk_wrap.c 
+- [ 94.7%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/poly1305.c 
+- [ 95.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_rsa.c 
+- [ 96.8%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/memory_buffer_alloc.c 
+- [ 97.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_client.c 
+- [ 98.9%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/psa_crypto_mac.c 
+- [100.0%] C:/haxelib/hxcpp/git/project/thirdparty/mbedtls-2.28.2/library/ssl_tls13_keys.c 
+
+Compiling group: hxcpp_zlib_impl (2 files)
+cl.exe -IC:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1 -IC:/haxelib/hxcpp/git/src/hx/zip/zlib -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [ 50.0%] C:/haxelib/hxcpp/git/src/hx/zip/zlib/ZLibCompress.cpp 
+- [100.0%] C:/haxelib/hxcpp/git/src/hx/zip/zlib/ZLibUncompress.cpp 
+
+Compiling group: zlib_sources (15 files)
+cl.exe -IC:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1 -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [  6.6%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/infback.c []
+- [ 13.3%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/gzclose.c []
+- [ 20.0%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/inflate.c []
+- [ 26.6%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/crc32.c []
+- [ 33.3%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/deflate.c []
+- [ 40.0%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/inffast.c []
+- [ 46.6%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/trees.c []
+- [ 53.3%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/uncompr.c []
+- [ 60.0%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/gzread.c []
+- [ 66.6%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/zutil.c []
+- [ 73.3%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/adler32.c []
+- [ 80.0%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/gzwrite.c []
+- [ 86.6%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/inftrees.c []
+- [ 93.3%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/compress.c []
+- [100.0%] C:/haxelib/hxcpp/git/project/thirdparty/zlib-1.3.1/gzlib.c []
+
+Compiling group: hxcpp_zip_api (1 file)
+cl.exe -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [100.0%] C:/haxelib/hxcpp/git/src/hx/zip/Zip.cpp 
+
+Compiling group: nativefiledialog (2 files)
+cl.exe -IC:/haxelib/hxnativefiledialog/git/project/nativefiledialog/src/include -IC:/haxelib/hxnativefiledialog/git/project/nativefiledialog/src -DFTG_IGNORE_UNICODE -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdD:\a\pe073-opt\pe073-opt\build\release\windows\obj\obj/msvc1964-fast-nc/vc.pdb(debug) -Od(debug) -O2(release) -Zc:inline -Os(optim-size) -FS -Oy- -c -EHa -GS- -IC:/haxelib/hxcpp/git/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHXCPP_STACK_LINE(haxe) -DHXCPP_GC_BIG_BLOCKS(gc) -DHXCPP_GC_DYNAMIC_SIZE(gc) -DHXCPP_GC_GENERATIONAL(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_CATCH_SEGV(haxe) -DHXCPP_API_LEVEL=430(haxe) -DHXCPP_GC_GENERATIONAL(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+- [ 50.0%] C:/haxelib/hxnativefiledialog/git/project/nativefiledialog/src/nfd_win.cpp 
+- [100.0%] C:/haxelib/hxnativefiledialog/git/project/nativefiledialog/src/nfd_common.c 
+Link: ApplicationMain.exe
+   Creating library ApplicationMain.lib and object ApplicationMain.exp
