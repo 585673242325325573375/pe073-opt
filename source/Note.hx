@@ -418,6 +418,12 @@ class Note extends FlxSprite
 		}
 	}
 
+	//===== 超级性能模式用到的缓存字段 =====
+	var _spHitboxSynced:Bool = false;
+	var _spClipY:Float = -999999;
+	var _spClipH:Float = -999999;
+	var _spClipW:Float = -999999;
+
 	public static function getNoteSkinPostfix()
 	{
 		var skin:String = '';
@@ -464,14 +470,21 @@ class Note extends FlxSprite
 		if (isSustainNote)
 		{
 			flipY = strum.downScroll;
-			scale.set(0.7, animation != null && animation.curAnim != null && animation.curAnim.name.endsWith('end') ? 1 : Conductor.stepCrochet * 0.0105 * (songSpeed * multSpeed) * sustainScale);
+			var newSY:Float = animation != null && animation.curAnim != null && animation.curAnim.name.endsWith('end') ? 1 : Conductor.stepCrochet * 0.0105 * (songSpeed * multSpeed) * sustainScale;
+			var syChanged:Bool = (!_spHitboxSynced || Math.abs(scale.y - newSY) > 0.0001);
+			scale.set(0.7, newSY);
 
 			if (PlayState.isPixelStage)
 			{
 				scale.y *= PlayState.daPixelZoom * 1.20;
 				scale.x *= PlayState.daPixelZoom;
 			}
-			updateHitbox();
+			// 超级性能：scale 没变就不再重算 hitbox（长条最贵的一步）
+			if (!ClientPrefs.superPerf || syChanged || PlayState.isPixelStage)
+			{
+				updateHitbox();
+				_spHitboxSynced = true;
+			}
 		}
 
 		distance = (0.45 * (Conductor.songPosition - strumTime) * songSpeed * multSpeed);
@@ -483,12 +496,26 @@ class Note extends FlxSprite
 		if(copyAlpha)
 			alpha = strum.alpha * multAlpha;
 
+		// 超级性能：方向只有 0/180 时直接给三角函数定值，省掉两次 sin/cos
+		var cosD:Float = 1;
+		var sinD:Float = 0;
+		if (ClientPrefs.superPerf && (strum.direction == 0 || strum.direction == 180))
+		{
+			cosD = (strum.direction == 180) ? -1 : 1;
+			sinD = 0;
+		}
+		else
+		{
+			cosD = Math.cos(strum.direction * Math.PI / 180);
+			sinD = Math.sin(strum.direction * Math.PI / 180);
+		}
+
 		if(copyX)
-			x = strum.x + offsetX + Math.cos(strum.direction * Math.PI / 180) * distance;
+			x = strum.x + offsetX + cosD * distance;
 
 		if(copyY)
 		{
-			y = strum.y + offsetY + (!isSustainNote || strum.downScroll ? 0 : 55) + Math.sin(strum.direction * Math.PI / 180) * distance;
+			y = strum.y + offsetY + (!isSustainNote || strum.downScroll ? 0 : 55) + sinD * distance;
 			if(strum.downScroll && isSustainNote)
 			{
 				if(PlayState.isPixelStage)
@@ -501,8 +528,9 @@ class Note extends FlxSprite
 
 		if(copyScaleX)
 		{
+			var sxChanged:Bool = Math.abs(scale.x - strum.scale.x) > 0.0001;
 			scale.x = strum.scale.x;
-			if (isSustainNote) updateHitbox();
+			if (isSustainNote && (!ClientPrefs.superPerf || sxChanged)) updateHitbox();
 		}
 		if(copyScaleY && !isSustainNote)
 		{
@@ -533,6 +561,16 @@ class Note extends FlxSprite
 			swagRect.y = (center - y) / scale.y;
 			swagRect.height = (height / scale.y) - swagRect.y;
 			swagRect.width = width / scale.x;
+		}
+
+		// 超级性能：裁剪矩形几乎没动就不再重建 frame（每帧 frame.clipTo 会新分配对象）
+		if (ClientPrefs.superPerf)
+		{
+			if (Math.abs(_spClipY - swagRect.y) < 0.5 && Math.abs(_spClipH - swagRect.height) < 0.5
+				&& Math.abs(_spClipW - swagRect.width) < 0.5) return;
+			_spClipY = swagRect.y;
+			_spClipH = swagRect.height;
+			_spClipW = swagRect.width;
 		}
 
 		// Bypass accessor + directly update _frame like the Codename approach
@@ -628,6 +666,8 @@ class Note extends FlxSprite
 	var shouldCenterOffsets:Bool = true;
 	public function setupNoteData(chartNoteData:PreloadedChartNote):Void
 	{
+		_spHitboxSynced = false;
+		_spClipY = _spClipH = _spClipW = -999999;
 		var ns = chartNoteData.noteskin ?? "";
 		var tx = chartNoteData.texture ?? "";
 

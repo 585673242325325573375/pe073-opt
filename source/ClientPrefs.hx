@@ -110,6 +110,14 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var hccCacheEnabled:Bool = false;
 	public static var hccCacheArchive:String = 'auto';
 
+	//===== 超级性能模式（Super Performance）=====
+	// 只削减「每帧重复计算」，完全不动吞噬（skippedCount / noteLimit）与判定语义
+	public static var superPerf:Bool = false;        // 总开关：排序降频 + HUD 降频 + 按键查找线性化 + 长条裁剪合并
+	public static var spSortEvery:Int = 6;          // 每 N 帧排一次渲染顺序（1 = 每帧，等于关掉降频）
+	public static var spHudEvery:Int = 12;          // 每 N 帧刷一次 Rendered/Skipped 文本
+	public static var spNoSplash:Bool = false;      // 纯性能：命中不生成喷溅
+	public static var spNoCharSing:Bool = false;    // 纯性能：角色不播唱歌动画（只跳表情）
+
 	//Secret Debug
 	public static var noGunsRNG:Bool = false;
 	public static var rainbowFPS:Bool = false;

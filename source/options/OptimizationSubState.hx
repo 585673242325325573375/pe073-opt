@@ -14,6 +14,44 @@ class OptimizationSubState extends BaseOptionsMenu
       'hccCacheEnabled', 'bool', false);
     addOption(hccCache);
 
+    // ===== Super Performance =====
+    // 只削减每帧重复计算，不改吞噬（skippedCount / noteLimit）与判定语义
+    final spMain:Option = new Option('Super Performance Mode',
+      'Cuts per-frame repeated work instead of changing how notes are culled.\n' +
+      'Swallow behaviour (note spawn limit / skip counting) stays exactly the same.\n' +
+      'Turns on: render-sort throttling, HUD text throttling,\n' +
+      'linear key lookup (no array alloc per press), sustain clip merging.',
+      'superPerf', 'bool', false);
+    addOption(spMain);
+
+    final spSort:Option = new Option('SP: Sort Every N Frames',
+      'How often the note render order is re-sorted while Super Performance is on.\n1 = every frame (same as vanilla).',
+      'spSortEvery', 'int', 6);
+    addOption(spSort);
+    spSort.scrollSpeed = 100;
+    spSort.minValue = 1;
+    spSort.maxValue = 60;
+    spSort.displayFormat = '%v frames';
+
+    final spHud:Option = new Option('SP: HUD Text Every N Frames',
+      'How often the Rendered/Skipped debug text refreshes while Super Performance is on.',
+      'spHudEvery', 'int', 12);
+    addOption(spHud);
+    spHud.scrollSpeed = 100;
+    spHud.minValue = 1;
+    spHud.maxValue = 120;
+    spHud.displayFormat = '%v frames';
+
+    final spSplash:Option = new Option('SP: No Note Splash',
+      'While Super Performance is on, hitting a note will not spawn a splash.',
+      'spNoSplash', 'bool', false);
+    addOption(spSplash);
+
+    final spSing:Option = new Option('SP: No Character Sing',
+      'While Super Performance is on, characters will not play sing animations.',
+      'spNoCharSing', 'bool', false);
+    addOption(spSing);
+
     // I'd suggest using "Chars & BG" as an example for making your own option since it is the simplest here
     final option:Option = new Option('Chars & BG', // Name
       'If unchecked, gameplay will only show the HUD.', // Description

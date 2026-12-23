@@ -3007,8 +3007,25 @@ class PlayState extends MusicBeatState
 	var energyDrainSpeed:Float = 1;
 	var energyRefillSpeed:Float = 1;
 
+	//===== 超级性能模式（Super Performance）=====
+	// 只削减每帧重复计算，不改吞噬（skippedCount / noteLimit）与判定
+	var spFrame:Int = 0;
+	inline function spCanSort():Bool
+	{
+		if (!ClientPrefs.superPerf) return true;
+		var every:Int = ClientPrefs.spSortEvery;
+		return every <= 1 || (spFrame % every) == 0;
+	}
+	inline function spCanHud():Bool
+	{
+		if (!ClientPrefs.superPerf) return true;
+		var every:Int = ClientPrefs.spHudEvery;
+		return every <= 1 || (spFrame % every) == 0;
+	}
+
 	override public function update(elapsed:Float)
 	{
+		spFrame++;
 		grpCrossFade.update(elapsed);
 		grpCrossFade.forEachDead(function(img:CrossFade)
 		{
@@ -3390,10 +3407,10 @@ class PlayState extends MusicBeatState
 
 				amountOfRenderedNotes = 0;
 				notes.forEach(updateNote);
-				if (notes.length > 1)
+				if (notes.length > 1 && spCanSort())
 					notes.sort(FlxSort.byY, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 				sustainNotes.forEach(updateNote);
-				if (sustainNotes.length > 1)
+				if (sustainNotes.length > 1 && spCanSort())
 					sustainNotes.sort(FlxSort.byY, ClientPrefs.downScroll ? FlxSort.ASCENDING : FlxSort.DESCENDING);
 			}
 
@@ -3453,7 +3470,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if (ClientPrefs.showRendered)
+		if (ClientPrefs.showRendered && spCanHud())
 		{
 			if (!ffmpegMode) renderedTxt.text = 'Rendered/Skipped: ${formatNumber(amountOfRenderedNotes)}/${formatNumber(skippedCount)}/${formatNumber(maxRenderedNotes)}/${formatNumber(maxSkipped)}';
 			else renderedTxt.text = 'Rendered Notes: ${formatNumber(amountOfRenderedNotes)}/${formatNumber(maxRenderedNotes)}/${formatNumber(notes.members.length + sustainNotes.members.length)}';
@@ -4753,20 +4770,47 @@ class PlayState extends MusicBeatState
 
 		var canMiss:Bool = !ClientPrefs.ghostTapping;
 
-		// obtain notes that the player can hit
-		var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool {
-			var canHit:Bool = !usingBotEnergy && !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
-			// trace('[keyPressed] Note? ${n != null}, noteData=${n.noteData}, strumTime=${n.strumTime}, canHit=$canHit, mustPress=${n.mustPress}, tooLate=${n.tooLate}, wasGoodHit=${n.wasGoodHit}, Conductor=${Conductor.songPosition}');
-			return n != null && n.exists && canHit && !n.isSustainNote && n.noteData == key;
-		});
-		plrInputNotes.sort(sortHitNotes);
+		// 超级性能：一次线性扫替代 filter（每次按键都会新分配数组）+ sort。
+		// 开着 ezSpam 时仍走原路径，连打语义保持一致。
+		var plrInputNotes:Array<Note> = null;
+		var funnyNote:Note = null;
+		var doubleNote:Note = null;
+		var spFast:Bool = ClientPrefs.superPerf && !ClientPrefs.ezSpam;
+		if (spFast)
+		{
+			for (n in notes.members)
+			{
+				if (n == null || !n.exists || n.isSustainNote || n.noteData != key) continue;
+				var hitOk:Bool = !usingBotEnergy && !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
+				if (!hitOk) continue;
+				if (funnyNote == null || n.strumTime < funnyNote.strumTime)
+				{
+					doubleNote = funnyNote;
+					funnyNote = n;
+				}
+				else if (doubleNote == null || n.strumTime < doubleNote.strumTime)
+				{
+					doubleNote = n;
+				}
+			}
+		}
+		else
+		{
+			// obtain notes that the player can hit
+			plrInputNotes = notes.members.filter(function(n:Note):Bool {
+				var canHit:Bool = !usingBotEnergy && !strumsBlocked[n.noteData] && n.canBeHit && n.mustPress && !n.tooLate && !n.wasGoodHit && !n.blockHit;
+				return n != null && n.exists && canHit && !n.isSustainNote && n.noteData == key;
+			});
+			plrInputNotes.sort(sortHitNotes);
+			if (plrInputNotes.length != 0)
+			{
+				funnyNote = plrInputNotes[0];
+				if (plrInputNotes.length > 1) doubleNote = plrInputNotes[1];
+			}
+		}
 
-		if (plrInputNotes.length != 0) {
-			var funnyNote:Note = plrInputNotes[0]; // front note
-
-			if (plrInputNotes.length > 1) {
-				var doubleNote:Note = plrInputNotes[1];
-
+		if (funnyNote != null) {
+			if (doubleNote != null) {
 				//if the note has the same notedata and doOppStuff indicator as funnynote, then do the check
 				if (doubleNote.noteData == funnyNote.noteData && doubleNote.doOppStuff == funnyNote.doOppStuff) {
 					// if the note has a 0ms distance (is on top of the current note), kill it
@@ -4781,7 +4825,7 @@ class PlayState extends MusicBeatState
 				else goodNoteHit(doubleNote); //otherwise, hit doubleNote instead of killing it
 			}
 			goodNoteHit(funnyNote);
-			if (plrInputNotes.length > 2 && ClientPrefs.ezSpam) {
+			if (plrInputNotes != null && plrInputNotes.length > 2 && ClientPrefs.ezSpam) {
 				for (i in 1...plrInputNotes.length) goodNoteHit(plrInputNotes[i]);
 			}
 		}
@@ -4884,6 +4928,8 @@ class PlayState extends MusicBeatState
 		if (opponentChart) char = dad;
 		if (startedCountdown && !char.stunned && generatedMusic)
 		{
+			// 超级性能：strumHeldAmount == 0 时 holdArray 全 false，下面这遍扫描什么都不做
+			if (!ClientPrefs.superPerf || strumHeldAmount > 0)
 			for (group in [notes, sustainNotes]){
 				if (group.length > 0)
 				{
@@ -5242,7 +5288,7 @@ class PlayState extends MusicBeatState
 								canPlay = false;
 						}
 
-						if(canPlay) playerChar.playAnim(animToPlay, true);
+						if(canPlay && !(ClientPrefs.superPerf && ClientPrefs.spNoCharSing)) playerChar.playAnim(animToPlay, true);
 						playerChar.holdTimer = 0;
 
 						switch (note.noteType)
@@ -5456,7 +5502,7 @@ class PlayState extends MusicBeatState
 							canPlay = false;
 					}
 
-					if(canPlay) oppChar.playAnim(animToPlay, true);
+					if(canPlay && !(ClientPrefs.superPerf && ClientPrefs.spNoCharSing)) oppChar.playAnim(animToPlay, true);
 					oppChar.holdTimer = 0;
 				}
 			}
@@ -5584,6 +5630,7 @@ class PlayState extends MusicBeatState
 	}
 
 	public function spawnHoldSplashOnNote(note:Note, ?isDad:Bool = false) {
+		if (ClientPrefs.superPerf && ClientPrefs.spNoSplash) return;
 		if (!ClientPrefs.noteSplashes || note == null || !note.alive)
 			return;
 
@@ -5607,6 +5654,7 @@ class PlayState extends MusicBeatState
 	}
 
 	public function spawnNoteSplashOnNote(isDad:Bool, note:Note) {
+		if (ClientPrefs.superPerf && ClientPrefs.spNoSplash) return; // 超级性能：纯性能模式不出喷溅
 		if(ClientPrefs.noteSplashes && note != null) {
 			splashesPerFrame[(isDad ? 0 : 1)] += 1;
 			final strum:StrumNote = !isDad ? playerStrums.members[note.noteData] : opponentStrums.members[note.noteData];
