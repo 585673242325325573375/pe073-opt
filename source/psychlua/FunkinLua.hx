@@ -2392,7 +2392,7 @@ class FunkinLua {
 				LuaUtils.luaTrace(lua, "getSoundPitch | Sound " + tag + " doesn't exist!", false, false, FlxColor.RED);
 				return 0.0;
 			}
-			if (pitch != null && pitch > 0) snd.pitch = pitch;
+			if (pitch > 0) snd.pitch = pitch;
 			return snd.pitch;
 		});
 		registerFunction("setSoundPitch", function(tag:String, pitch:Float) {
@@ -2404,7 +2404,7 @@ class FunkinLua {
 				LuaUtils.luaTrace(lua, "setSoundPitch | Sound " + tag + " doesn't exist!", false, false, FlxColor.RED);
 				return false;
 			}
-			snd.pitch = (pitch == null || pitch <= 0) ? 1.0 : pitch;
+			snd.pitch = (pitch <= 0) ? 1.0 : pitch;
 			return true;
 		});
 		registerFunction("setTextHeight", function(tag:String, height:Int) {
