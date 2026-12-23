@@ -52,6 +52,16 @@ class OptimizationSubState extends BaseOptionsMenu
       'spNoCharSing', 'bool', false);
     addOption(spSing);
 
+    final spBulk:Option = new Option('SP: Bulk Judge (all perfect)',
+      'Notes past the strum line are NOT judged one by one.\n' +
+      'They are counted in bulk and scored as perfect (500 each), exactly like\n' +
+      'the big-engine "super performance" mode.\n\n' +
+      'WARNING: with this on you get no judgement, no character singing,\n' +
+      'no splash, no onNoteHit Lua calls, and pressing keys does not judge either.\n' +
+      'Note spawning and swallow limit stay exactly the same.',
+      'spBulkJudge', 'bool', false);
+    addOption(spBulk);
+
     // I'd suggest using "Chars & BG" as an example for making your own option since it is the simplest here
     final option:Option = new Option('Chars & BG', // Name
       'If unchecked, gameplay will only show the HUD.', // Description

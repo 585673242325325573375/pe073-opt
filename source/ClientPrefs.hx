@@ -117,6 +117,8 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var spHudEvery:Int = 12;          // 每 N 帧刷一次 Rendered/Skipped 文本
 	public static var spNoSplash:Bool = false;      // 纯性能：命中不生成喷溅
 	public static var spNoCharSing:Bool = false;    // 纯性能：角色不播唱歌动画（只跳表情）
+	public static var spBulkJudge:Bool = false;      // 批量判定：过线音符不逐个判定，直接按 perfect 记账（分数 x500/颗）
+	                                                // 注：开了之后角色不唱、喷溅不出、Lua onNoteHit 不触发
 
 	//Secret Debug
 	public static var noGunsRNG:Bool = false;

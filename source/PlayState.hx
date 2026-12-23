@@ -3023,6 +3023,38 @@ class PlayState extends MusicBeatState
 		return every <= 1 || (spFrame % every) == 0;
 	}
 
+	// ===== 批量判定（Super Perf 档 2）=====
+	// 过线音符不逐个走 goodNoteHit / opponentNoteHit，只累计颗数，帧末一次性按 perfect 记账。
+	// 物化与吞噬完全沿用 JSE 原逻辑（音符照建、超限照吞），只是跳过判定本身。
+	var spBulkK:Int = 0;
+	var spBulkKo:Int = 0;
+	public var spBulkOppHits:Int = 0;
+
+	inline function spBulkActive():Bool
+	{
+		return ClientPrefs.superPerf && ClientPrefs.spBulkJudge;
+	}
+
+	function spBulkScore(k:Int, ko:Int):Void
+	{
+		if (ko > 0) spBulkOppHits += ko;
+		if (k < 1) return;
+		combo += k;
+		if (combo > maxCombo) maxCombo = combo;
+		if (practiceMode) return;
+		songScore += k * 500.0;
+		songHits += k;
+		totalPlayed += k;
+		if (ratingsData.length > 0)
+		{
+			final r:Rating = ratingsData[0];
+			r.increase(k);
+			if (!ClientPrefs.complexAccuracy) totalNotesHit += r.ratingMod * k;
+			else totalNotesHit += k;
+		}
+		RecalculateRating(false);
+	}
+
 	override public function update(elapsed:Float)
 	{
 		spFrame++;
@@ -3415,6 +3447,12 @@ class PlayState extends MusicBeatState
 			}
 
 			destroyNotes();
+			if (spBulkK > 0 || spBulkKo > 0)
+			{
+				spBulkScore(spBulkK, spBulkKo);
+				spBulkK = 0;
+				spBulkKo = 0;
+			}
 
 			while(eventNotes.length > 0 && eventNotes[eventIndex] != null && Conductor.songPosition > eventNotes[eventIndex].strumTime) {
 				var value1:String = '';
@@ -3455,6 +3493,8 @@ class PlayState extends MusicBeatState
 				lastUpdateTime = 0.0;
 				Conductor.songPosition = 0;
 				notesAddedCount = eventIndex = 0;
+				spBulkK = 0;
+				spBulkKo = 0;
 
 				if (SONG.song.toLowerCase() != 'anti-cheat-song')
 				{
@@ -4762,6 +4802,8 @@ class PlayState extends MusicBeatState
 	{
 		if(cpuControlled || paused || key < 0) return;
 		if(!generatedMusic || endingSong || boyfriend.stunned) return;
+		// 批量判定档：判定全部由记账完成，按键不再参与判定（否则一部分有判定、一部分没有）
+		if (spBulkActive()) return;
 
 		//more accurate hit time for the ratings?
 		var lastTime:Float = Conductor.songPosition;
@@ -5146,9 +5188,18 @@ class PlayState extends MusicBeatState
 
 			if (targetNote != null && !targetNote.wasHit)
 			{
+				final bulkJudge:Bool = spBulkActive();
 				while (targetNote.strumTime <= Conductor.songPosition - ClientPrefs.noteOffset) {
 					targetNote.wasHit = true;
-					targetNote.mustPress ? goodNoteHit(null, targetNote) : opponentNoteHit(null, targetNote);
+					if (bulkJudge)
+					{
+						if (!targetNote.isSustainNote)
+						{
+							if (targetNote.mustPress) spBulkK++;
+							else spBulkKo++;
+						}
+					}
+					else targetNote.mustPress ? goodNoteHit(null, targetNote) : opponentNoteHit(null, targetNote);
 					notesAddedCount++;
 					if (unspawnNotes[notesAddedCount+1] != null) targetNote = unspawnNotes[notesAddedCount];
 					else break;
@@ -5175,15 +5226,31 @@ class PlayState extends MusicBeatState
 	{
 		if (daNote != null && daNote.exists)
 		{
-			//first, process whether or not the note should be hit. this prevents pointless strum following
-			if (!daNote.mustPress && !daNote.hitByOpponent && !daNote.ignoreNote && daNote.strumTime <= Conductor.songPosition)
-				opponentNoteHit(daNote);
+			final bulkJudge:Bool = spBulkActive();
+			var bulkKill:Bool = false;
+			if (!bulkJudge)
+			{
+				//first, process whether or not the note should be hit. this prevents pointless strum following
+				if (!daNote.mustPress && !daNote.hitByOpponent && !daNote.ignoreNote && daNote.strumTime <= Conductor.songPosition)
+					opponentNoteHit(daNote);
 
-			if(daNote.mustPress) {
-				if((cpuControlled || usingBotEnergy && strumsHeld[daNote.noteData]) && !daNote.wasGoodHit && daNote.strumTime <= Conductor.songPosition && !daNote.ignoreNote)
-					goodNoteHit(daNote);
+				if(daNote.mustPress) {
+					if((cpuControlled || usingBotEnergy && strumsHeld[daNote.noteData]) && !daNote.wasGoodHit && daNote.strumTime <= Conductor.songPosition && !daNote.ignoreNote)
+						goodNoteHit(daNote);
+				}
+				if (!daNote.exists) return;
 			}
-			if (!daNote.exists) return;
+			else if (!daNote.wasGoodHit && daNote.strumTime <= Conductor.songPosition)
+			{
+				// 批量判定：过线即记账（按 perfect），不逐个走 goodNoteHit / opponentNoteHit
+				daNote.wasGoodHit = true;
+				if (!daNote.isSustainNote)
+				{
+					if (daNote.mustPress) spBulkK++;
+					else spBulkKo++;
+				}
+				bulkKill = true;
+			}
 
 			amountOfRenderedNotes += daNote.noteDensity;
 			if (maxRenderedNotes < amountOfRenderedNotes) maxRenderedNotes = amountOfRenderedNotes;
@@ -5194,9 +5261,15 @@ class PlayState extends MusicBeatState
 				if (strum != null && strum.sustainReduce) daNote.clipToStrumNote(strum);
 			}
 
+			if (bulkKill)
+			{
+				invalidateNote(daNote);
+				return;
+			}
+
 			if (Conductor.songPosition > noteKillOffset + daNote.strumTime)
 			{
-				if (daNote.mustPress && (!(cpuControlled || usingBotEnergy && strumsHeld[daNote.noteData]) || cpuControlled) && !daNote.ignoreNote && !endingSong && !daNote.wasGoodHit) {
+				if (!bulkJudge && daNote.mustPress && (!(cpuControlled || usingBotEnergy && strumsHeld[daNote.noteData]) || cpuControlled) && !daNote.ignoreNote && !endingSong && !daNote.wasGoodHit) {
 					noteMiss(daNote);
 				}
 				invalidateNote(daNote);
