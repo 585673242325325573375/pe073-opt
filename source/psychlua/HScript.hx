@@ -116,7 +116,11 @@ class HScript
 				if(libPackage.length > 0)
 					str = libPackage + '.';
 
-				interp.variables.set(libName, Type.resolveClass(str + libName));
+				// [修复] 0.7.3 模组会写 addHaxeLibrary('PlayState') 这种不带包名的形式，
+				// S3 搬家后根包只有 typedef，Type.resolveClass 返回 null，脚本一用就崩。
+				var resolved:Class<Dynamic> = Type.resolveClass(str + libName);
+				if (resolved == null) resolved = FunkinLua.resolvePsychClass(libName);
+				interp.variables.set(libName, resolved);
 			}
 			catch (e:Dynamic) {
 				FunkinLua.lastCalledScript = parent;
@@ -235,7 +239,10 @@ class HScript
 				if(libPackage.length > 0)
 					str = libPackage + '.';
 
-				funk.hscript.variables.set(libName, Type.resolveClass(str + libName));
+				// [修复] 同上：不带包名的类名要走 S3 反查兜底
+				var resolved2:Class<Dynamic> = Type.resolveClass(str + libName);
+				if (resolved2 == null) resolved2 = FunkinLua.resolvePsychClass(libName);
+				funk.hscript.variables.set(libName, resolved2);
 			}
 			catch (e:Dynamic) {
 				LuaUtils.luaTrace(funk.lua, funk.scriptName + ":" + funk.lastCalledFunction + " - " + e, false, false, FlxColor.RED);

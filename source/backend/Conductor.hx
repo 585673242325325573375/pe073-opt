@@ -155,6 +155,15 @@ class Conductor
 
 	public static function changeBPM(newBpm:Float)
 	{
+		// [修复] 谱面 bpm 缺失/解析失败时会传进 0 或 NaN，crochet 会变成 Infinity。
+		// 后果：箭头 alpha 的 tween 时长无限长（永远 alpha=0，表现就是"没有箭头"），
+		// 音符时间也全算成 NaN（表现就是"没有任何数据"）。这里统一回落并留日志。
+		if (newBpm == null || Math.isNaN(newBpm) || !Math.isFinite(newBpm) || newBpm <= 0)
+		{
+			Diag.log('changeBPM 收到非法 BPM: ' + newBpm + '，回落到 100');
+			newBpm = 100;
+		}
+
 		bpm = newBpm;
 
 		crochet = calculateCrochet(bpm);

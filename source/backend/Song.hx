@@ -26,12 +26,20 @@ class Song
 
 	private static function onLoadJson(songJson:Dynamic) // Convert old charts to newest format
 	{
+		// [修复] notes 为空时直接返回，避免在这里 NPE 把整个加载流程打断
+		if (songJson == null || songJson.notes == null)
+		{
+			Diag.log('onLoadJson: 谱面 notes 为 null，跳过转换');
+			return;
+		}
+
 		if(songJson.events == null)
 		{
 			songJson.events = [];
 			for (secNum in 0...songJson.notes.length)
 			{
 				var sec:SwagSection = songJson.notes[secNum];
+				if (sec == null || sec.sectionNotes == null) continue;
 
 				var i:Int = 0;
 				var notes:Array<Dynamic> = sec.sectionNotes;
@@ -130,20 +138,46 @@ class Song
 		}
 
 		var songJson:Dynamic = parseJSON(rawJson);
+		// [修复] 统一展开：无论哪条解析路径，最终拿到的对象顶层必须有 notes，
+		// 否则 generateSong 会读到 notes=null，表现就是"进歌后没有箭头也没有音符"。
+		songJson = unwrapChart(songJson);
 		if(jsonInput != 'events') StageData.loadDirectory(songJson);
 		onLoadJson(songJson);
+
+		Diag.log('loadFromJson: ' + jsonInput + '/' + folder
+			+ ' | notes=' + (songJson != null && Reflect.hasField(songJson, 'notes') && songJson.notes != null ? songJson.notes.length : -1)
+			+ ' | bpm=' + (songJson != null && Reflect.hasField(songJson, 'bpm') ? songJson.bpm : 'null')
+			+ ' | rawLen=' + (rawJson != null ? rawJson.length : -1));
 		return songJson;
 	}
 
-	
+	/**
+	 * 把各种包裹形态的谱面统一展开成顶层结构。
+	 * 兼容：{"song": {...}}、{"format":"psych_v1", "song": {...}}、已展开的 {...}
+	 */
+	public static function unwrapChart(obj:Dynamic):Dynamic {
+		if (obj == null) return null;
+
+		var hasNotes:Bool = Reflect.hasField(obj, 'notes') && Reflect.field(obj, 'notes') != null;
+		if (hasNotes) return obj;
+
+		// 往下钻一层 song（psych v1 / 0.7.3 都是这个包裹）
+		if (Reflect.hasField(obj, 'song')) {
+			var inner:Dynamic = Reflect.field(obj, 'song');
+			if (inner != null && Std.isOfType(inner, String) == false && Reflect.hasField(inner, 'notes'))
+				return inner;
+		}
+		return obj;
+	}
+
 	public static function parseJSON(rawJson:String):Dynamic {
 		var songJson = cast Json.parse(rawJson);
-		psychV1Chart = Reflect.hasField(songJson, 'format');
+		psychV1Chart = songJson != null && Reflect.hasField(songJson, 'format');
 		if (psychV1Chart) {
-			psychV1Chart = true;
 			Reflect.deleteField(songJson, 'format');
-			return songJson;
+			// psych v1 的数据在 song 下，必须展开（原版这里直接返回外层，会导致 notes/bpm 全为 null）
+			return unwrapChart(songJson);
 		}
-		else return songJson.song;
+		return unwrapChart(songJson);
 	}
 }

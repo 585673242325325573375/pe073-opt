@@ -91,7 +91,7 @@ class FunkinLua {
 		'substates.PauseSubState' => 'PauseSubState'
 	];
 
-	static function resolvePsychClass(name:String):Class<Dynamic>
+	public static function resolvePsychClass(name:String):Class<Dynamic>
 	{
 		if(name == null || name.length == 0) return null;
 
@@ -1543,16 +1543,6 @@ class FunkinLua {
 			if(!color.startsWith('0x')) color = '0xff' + color;
 			return Std.parseInt(color);
 		});
-		// [0.7.3 兼容层 - S1] 颜色工具：支持 'red' / '#ff0000' / '0xff0000' 三种写法
-		registerFunction("FlxColor", function(color:String) {
-			return FlxColor.fromString(color);
-		});
-		registerFunction("getColorFromName", function(color:String) {
-			return FlxColor.fromString(color);
-		});
-		registerFunction("getColorFromString", function(color:String) {
-			return FlxColor.fromString(color);
-		});
 
 		registerFunction("keyboardJustPressed", function(name:String)
 		{
@@ -2379,26 +2369,6 @@ class FunkinLua {
 				PlayState.instance.modchartSounds.get(tag).play();
 			}
 		});
-		// [0.7.3 兼容层 - S1] 音高读写
-		registerFunction("getSoundPitch", function(tag:String) {
-			if(tag != null && tag.length > 0 && PlayState.instance.modchartSounds.exists(tag)) {
-				return PlayState.instance.modchartSounds.get(tag).pitch;
-			}
-			return 0;
-		});
-		registerFunction("setSoundPitch", function(tag:String, value:Float, doPause:Bool = false) {
-			if(tag != null && tag.length > 0 && PlayState.instance.modchartSounds.exists(tag)) {
-				var theSound:FlxSound = PlayState.instance.modchartSounds.get(tag);
-				if(theSound != null) {
-					var wasResumed:Bool = theSound.playing;
-					if(doPause) theSound.pause();
-					theSound.pitch = value;
-					if(wasResumed) theSound.play();
-					return;
-				}
-			}
-			LuaUtils.luaTrace(lua, 'setSoundPitch | Sound "$tag" doesn\'t exist!', false, false, FlxColor.RED);
-		});
 		registerFunction("soundFadeIn", function(tag:String, duration:Float, fromValue:Float = 0, toValue:Float = 1) {
 			if(tag == null || tag.length < 1) {
 				FlxG.sound.music.fadeIn(duration / PlayState.instance.playbackRate, fromValue, toValue);
@@ -2482,6 +2452,7 @@ class FunkinLua {
 		#if HSCRIPT_ALLOWED HScript.implement(this); #end
 		CustomSubstate.implement(this);
 		HScriptFunctions.implement(this);
+		ExtraFunctions.implement(this);
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 
 		registerFunction("changePresence", function(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float) {
@@ -2528,27 +2499,6 @@ class FunkinLua {
 				return true;
 			}
 			LuaUtils.luaTrace(lua, "setTextWidth | Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
-			return false;
-		});
-		// [0.7.3 兼容层 - S1] 文本高度 / 自动尺寸
-		registerFunction("setTextHeight", function(tag:String, height:Float) {
-			var obj:FlxText = getTextObject(tag);
-			if(obj != null)
-			{
-				obj.fieldHeight = height;
-				return true;
-			}
-			LuaUtils.luaTrace(lua, "setTextHeight | Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
-			return false;
-		});
-		registerFunction("setTextAutoSize", function(tag:String, value:Bool) {
-			var obj:FlxText = getTextObject(tag);
-			if(obj != null)
-			{
-				obj.autoSize = value;
-				return true;
-			}
-			LuaUtils.luaTrace(lua, "setTextAutoSize | Object " + tag + " doesn't exist!", false, false, FlxColor.RED);
 			return false;
 		});
 		registerFunction("setTextBorder", function(tag:String, size:Int, color:String) {
@@ -2693,15 +2643,6 @@ class FunkinLua {
 				return;
 			}
 			LuaUtils.luaTrace(lua, 'flushSaveData | Save file not initialized: ' + name, false, false, FlxColor.RED);
-		});
-		// [0.7.3 兼容层 - S1] 清除存档
-		registerFunction("eraseSaveData", function(name:String) {
-			if(PlayState.instance.modchartSaves.exists(name))
-			{
-				PlayState.instance.modchartSaves.get(name).erase();
-				return;
-			}
-			LuaUtils.luaTrace(lua, 'eraseSaveData | Save file not initialized: ' + name, false, false, FlxColor.RED);
 		});
 		registerFunction("getDataFromSave", function(name:String, field:String, ?defaultValue:Dynamic = null) {
 			if(PlayState.instance.modchartSaves.exists(name))

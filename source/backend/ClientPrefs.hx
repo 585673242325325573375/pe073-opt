@@ -285,7 +285,6 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 		save.data.customControls = keyBinds;
 		save.flush();
 		FlxG.log.add("Settings saved!");
-		SaveVariables.saveExtras(); // [S2] 0.7.3 本地字段独立存档
 	}
 
 	public static function loadPrefs() { //loads settings if it finds a save file containing the settings
@@ -342,7 +341,6 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 			reloadControls();
 		}
 
-		SaveVariables.loadExtras(); // [S2] 0.7.3 本地字段独立存档
 	}
 
 	inline public static function getGameplaySetting(name:String, defaultValue:Dynamic):Dynamic {

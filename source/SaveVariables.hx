@@ -1,7 +1,6 @@
 package;
 
 import flixel.util.FlxColor;
-import flixel.util.FlxSave;
 
 /**
  * Psych Engine 0.7.3 的 SaveVariables 兼容影子（JS Engine 1.51.1 上）
@@ -15,30 +14,10 @@ import flixel.util.FlxSave;
  */
 class SaveVariables
 {
-	// ===== 0.7.3 有、1.51.1 无同名同义字段的 4 个：能转发的转发，转不了的本地持久化 =====
-
-	/** 抗锯齿：JSE 侧是 ClientPrefs.globalAntialiasing，转发后设置真的生效 */
-	public var antialiasing(get, set):Bool;
-	inline function get_antialiasing():Bool return ClientPrefs.globalAntialiasing;
-	inline function set_antialiasing(v:Bool):Bool
-	{
-		ClientPrefs.globalAntialiasing = v;
-		return v;
-	}
-
-	/** 溅射皮肤：JSE 侧是 ClientPrefs.splashType，转发后真的会换皮肤 */
-	public var splashSkin(get, set):String;
-	inline function get_splashSkin():String return ClientPrefs.splashType;
-	inline function set_splashSkin(v:String):String
-	{
-		ClientPrefs.splashType = v;
-		return v;
-	}
-
-	/** 溅射透明度：JSE 无对应字段，本地保存并通过独立存档持久化 */
+	// ===== 0.7.3 独有、1.51.1 没有的字段：本地兜底 =====
+	public var antialiasing:Bool = true;
+	public var splashSkin:String = 'Psych';
 	public var splashAlpha:Float = 0.6;
-
-	/** 吉他英雄长条：JSE 无对应字段，本地保存并通过独立存档持久化 */
 	public var guitarHeroSustains:Bool = true;
 
 	public function new() {}
@@ -307,53 +286,5 @@ class SaveVariables
 		ClientPrefs.discordRPC = v;
 		return v;
 	}
-
-	// ===== [S2] 本地字段持久化：独立存档，不动 JSE 主存档格式 =====
-
-	/** 独立存档句柄，文件名为 jse073_extras，与 ClientPrefs 主存档互不影响 */
-	public static var extrasSave:FlxSave = null;
-
-	/**
-	 * 从独立存档读回 2 个纯本地字段（splashAlpha / guitarHeroSustains）。
-	 * 另外 2 个（antialiasing / splashSkin）已转发到 ClientPrefs，由主存档负责。
-	 */
-	public static function loadExtras():Void
-	{
-		if (extrasSave == null)
-		{
-			extrasSave = new FlxSave();
-			extrasSave.bind(EXTRAS_SAVE_NAME, CoolUtil.getSavePath());
-		}
-		if (extrasSave.data == null) return;
-
-		var inst:SaveVariables = ClientPrefs.data;
-		if (inst == null) return;
-
-		var alpha:Dynamic = Reflect.field(extrasSave.data, 'splashAlpha');
-		if (alpha != null) inst.splashAlpha = cast alpha;
-
-		var sustains:Dynamic = Reflect.field(extrasSave.data, 'guitarHeroSustains');
-		if (sustains != null) inst.guitarHeroSustains = cast sustains;
-	}
-
-	/** 把 2 个纯本地字段写进独立存档 */
-	public static function saveExtras():Void
-	{
-		if (extrasSave == null)
-		{
-			extrasSave = new FlxSave();
-			extrasSave.bind(EXTRAS_SAVE_NAME, CoolUtil.getSavePath());
-		}
-		if (extrasSave.data == null) return;
-
-		var inst:SaveVariables = ClientPrefs.data;
-		if (inst == null) return;
-
-		Reflect.setField(extrasSave.data, 'splashAlpha', inst.splashAlpha);
-		Reflect.setField(extrasSave.data, 'guitarHeroSustains', inst.guitarHeroSustains);
-		extrasSave.flush();
-	}
-
-	static inline var EXTRAS_SAVE_NAME:String = 'jse073_extras';
 
 }

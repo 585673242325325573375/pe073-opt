@@ -110,8 +110,15 @@ class HScriptFunctions
 		});
 
 		funk.addLocalCallback("callMethodFromClass", function(className:String, funcToRun:String, ?args:Array<Dynamic> = null) {
-			var cls:Dynamic = Type.resolveClass(className);
+			// [修复] 不能直接用 Type.resolveClass：S3 把类搬进 backend./states. 后，
+			// 根包名（PlayState / Conductor / ClientPrefs）会解析成 null，模组传这些名字就崩。
+			var cls:Dynamic = FunkinLua.resolvePsychClass(className);
 			if(cls == null) cls = Type.resolveEnum(className);
+			if(cls == null)
+			{
+				LuaUtils.luaTrace(funk.lua, 'callMethodFromClass | Class "' + className + '" was not found!', false, false, FlxColor.RED);
+				return null;
+			}
 			return callMethodFromObject(cls, funcToRun, parseInstances(args));
 		});
 
@@ -126,7 +133,7 @@ class HScriptFunctions
 			}
 
 			if(args == null) args = [];
-			var myType:Dynamic = Type.resolveClass(className);
+			var myType:Dynamic = FunkinLua.resolvePsychClass(className);
 			if(myType == null)
 			{
 				LuaUtils.luaTrace(funk.lua, 'createInstance | Class "' + className + '" was not found!', false, false, FlxColor.RED);
@@ -183,7 +190,7 @@ class HScriptFunctions
 				var clsName:String = rest.substring(lastIndex + 2);
 				var inst:Dynamic = PlayState.instance.variables.get(objName);
 				if(inst == null) inst = PlayState.instance;
-				var cls:Dynamic = Type.resolveClass(clsName);
+				var cls:Dynamic = FunkinLua.resolvePsychClass(clsName);
 				if(cls != null && Std.isOfType(inst, cls)) args[i] = inst;
 				else args[i] = inst;
 			}

@@ -11,6 +11,7 @@ import backend.Control;
 import backend.Device;
 import backend.Action;
 import backend.Countdown;
+import backend.Diag;
 #if !macro
 import backend.Paths;
 

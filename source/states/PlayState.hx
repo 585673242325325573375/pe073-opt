@@ -531,6 +531,13 @@ class PlayState extends MusicBeatState
 		if (SONG == null)
 			SONG = Song.loadFromJson('test');
 
+		// [诊断] 进歌第一现场：这里能看出谱面到底解出来没有
+		Diag.log('PlayState.create: SONG=' + (SONG != null ? SONG.song : 'null')
+			+ ' | bpm=' + (SONG != null ? SONG.bpm : 0)
+			+ ' | notes=' + (SONG != null && SONG.notes != null ? SONG.notes.length : -1)
+			+ ' | speed=' + (SONG != null ? SONG.speed : 0)
+			+ ' | stage=' + (SONG != null ? SONG.stage : 'null'));
+
 		Conductor.mapBPMChanges(SONG);
 		Conductor.changeBPM(SONG.bpm);
 
@@ -1458,7 +1465,16 @@ class PlayState extends MusicBeatState
 		cacheCountdown();
 		cachePopUpScore();
 
-		startCallback();
+		// [诊断] startCallback 里会跑 startCountdown → 生成箭头和音符。
+		// 如果这里抛异常，表现就是"只有背景和角色、没有箭头没有 HUD"，所以必须留痕。
+		Diag.log('create 即将调用 startCallback');
+		try {
+			startCallback();
+		} catch (e:Dynamic) {
+			Diag.log('startCallback 抛异常: ' + e);
+			throw e;
+		}
+		Diag.log('create: startCallback 正常返回');
 
 		resetRPC();
 		callOnLuas('onCreatePost');
@@ -1974,8 +1990,10 @@ class PlayState extends MusicBeatState
 
 		inCutscene = false;
 		final ret:Dynamic = callOnLuas('onStartCountdown');
+		Diag.log('startCountdown 进入 | ret=' + ret + ' | skipCountdown=' + skipCountdown + ' | startOnTime=' + startOnTime + ' | bpm=' + Conductor.bpm);
 
-		if (SONG.song.toLowerCase() == 'anti-cheat-song')
+		// [修复] SONG.song 如果是空串/null 这里会直接 NPE，把整个倒计时打断
+		if (SONG != null && SONG.song != null && SONG.song.toLowerCase() == 'anti-cheat-song')
 		{
 			final secretsong:FlxSprite = new FlxSprite().loadGraphic(Paths.image('secretSong'));
 			secretsong.antialiasing = ClientPrefs.globalAntialiasing;
@@ -1992,6 +2010,7 @@ class PlayState extends MusicBeatState
 
 			generateStaticArrows(0);
 			generateStaticArrows(1);
+			Diag.log('箭头生成完成 | playerStrums=' + playerStrums.length + ' | opponentStrums=' + opponentStrums.length + ' | strumLineNotes=' + (strumLineNotes != null ? strumLineNotes.length : -1));
 			for (i in 0...opponentStrums.length) {
 				setOnLuas('defaultOpponentStrumX' + i, opponentStrums.members[i].x);
 				setOnLuas('defaultOpponentStrumY' + i, opponentStrums.members[i].y);
@@ -2448,8 +2467,10 @@ class PlayState extends MusicBeatState
 		FlxG.sound.list.add(inst);
 
 		final noteData:Array<backend.SwagSection> = SONG.notes;
+		// [诊断] 谱面段落是否真的进来了
+		Diag.log('generateSong: song=' + SONG.song + ' | sections=' + (noteData != null ? noteData.length : -1) + ' | bpm=' + SONG.bpm + ' | speed=' + SONG.speed);
 
-		final eventsToLoad:String = (SONG.specialEventsName.length > 1 ? SONG.specialEventsName : CoolUtil.difficultyString()).toLowerCase();
+		final eventsToLoad:String = (SONG.specialEventsName != null && SONG.specialEventsName.length > 1 ? SONG.specialEventsName : CoolUtil.difficultyString()).toLowerCase();
 
 		final songName:String = Paths.formatToSongPath(SONG.song);
 		final file:String = Paths.songEvents(songName, eventsToLoad);
@@ -2505,6 +2526,13 @@ class PlayState extends MusicBeatState
 		// TODO: Optimize and clean up this mess, maybe split into functions
 		// this is absolute spaghetti code
 		for (section in noteData) {
+			// [修复] 段落或 sectionNotes 为 null 时跳过，否则 sectionNotes.length 会 NPE
+			if (section == null) continue;
+			if (section.sectionNotes == null) {
+				Diag.log('generateSong: 某段落 sectionNotes 为 null，跳过');
+				continue;
+			}
+
 			if (section.changeBPM) {
 				currentBPMLol = section.bpm;
 				stepCrochet = 15000 / currentBPMLol;
@@ -2711,6 +2739,8 @@ class PlayState extends MusicBeatState
 		eventNotes.sort(sortByTime);
 		generatedMusic = true;
 
+		Diag.log('音符生成完成: unspawnNotes=' + unspawnNotes.length + ' | eventNotes=' + eventNotes.length + ' | totalNotes=' + totalNotes + ' | conductorBpm=' + Conductor.bpm);
+
 		sectionsLoaded = 0;
 
 		final endTime = haxe.Timer.stamp();
@@ -2832,7 +2862,10 @@ class PlayState extends MusicBeatState
 			if (!isStoryMode && !skipArrowStartTween)
 			{
 				babyArrow.alpha = 0;
-				FlxTween.tween(babyArrow, {alpha: targetAlpha}, 1/(Conductor.bpm/240) / playbackRate, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i) / (Conductor.bpm/240) / playbackRate});
+				// [修复] Conductor.bpm 异常时 1/(bpm/240) 会变成 Infinity，tween 永不结束，
+				// 箭头 alpha 会永远停在 0（看起来就是"没有箭头"）。这里钳一个安全值。
+				final safeBpm:Float = (Conductor.bpm > 0 && Math.isFinite(Conductor.bpm)) ? Conductor.bpm : 100;
+				FlxTween.tween(babyArrow, {alpha: targetAlpha}, 1/(safeBpm/240) / playbackRate, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i) / (safeBpm/240) / playbackRate});
 			}
 			else
 			{
