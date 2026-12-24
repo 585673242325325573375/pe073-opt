@@ -24,7 +24,9 @@ import states.TitleState;
 	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
 	public var spBetterSwallow:Bool = true;    // v212：更好的箭头吞食（超性不做抽样，箭头到线才被吞；关 = 最省）
 	public var spTeDraw:Bool = false;          // v261：TE 式绘制层跳过（实验，固定池 + 像素间距，仅超性 + 整表）
-	public var jumpSplit:Bool = true;          // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
+	public var chunkCache:Bool = false;          // 分块谱面缓存（v6）
+	public var chunkCarry:Bool = true;           // 分块间携带长条尾段
+	public var jumpSplit:Bool = true;            // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
 	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
 	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
 	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）

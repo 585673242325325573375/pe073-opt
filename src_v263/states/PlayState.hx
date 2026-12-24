@@ -2845,7 +2845,7 @@ class PlayState extends MusicBeatState
 	/** 当前已实例化的音符总数：显示中的 + 长条 + 已建待出队的。
 	 *  口径对齐 JSE 的 limitNC，让「最大渲染音符数」真正卡住渲染对象数量。 */
 	inline function spAliveNotes():Int
-		return notes.countLiving() + sustainNotes.countLiving();
+		return notes.countLiving();
 
 	private function spawnCacheNotes(limit:Float):Void
 	{
@@ -3806,7 +3806,7 @@ class PlayState extends MusicBeatState
 			// 生成侧卡住了、转移侧照样能把 notes 冲破 —— 这是 PE073 两段式（队列→显示）独有的漏洞，
 			// JSE 是生成即入组，不存在这条路径。
 			var capShow:Int = Std.int(ClientPrefs.data.noteLimit);
-			var aliveShow:Int = capShow > 0 ? (notes.countLiving() + sustainNotes.countLiving()) : 0;
+			var aliveShow:Int = capShow > 0 ? notes.countLiving() : 0;
 			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
 			{
 				if (capShow > 0 && aliveShow >= capShow) break;
