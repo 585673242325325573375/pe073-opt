@@ -509,11 +509,12 @@ class Note extends FlxSprite
 				{
 					y -= PlayState.daPixelZoom * 9.5;
 				}
-				// v259：合并长条按「单格高度」定位。scale.y 已经拉满整条，
-				// 直接拿它做 y 修正会让整条往上窜出去，所以先除回单格。
-				var spSegScaleY:Float = scale.y;
-				if (spMergedSus > 1) spSegScaleY = scale.y / spMergedSus;
-				y -= (frameHeight * spSegScaleY) - (Note.swagWidth / 2);
+				// v266：合并长条（一张贴图拉满整条）的 y 必须按**整条**高度定位。
+				// v259 按单格高度减，整条会整体下沉 (floorSus-1) 格 —— 判定线那边
+				// clipToStrumNote 算出的 (center - y) 是错位值，长条只能整块冒出来 / 整块没，
+				// 观感就是「一节一节」。按整条定位后 clipRect 随时间连续变化，
+				// 判定线像吃东西一样一点点把长条吃掉（普通非长条箭头不受影响，它们走原路径）。
+				y -= (frameHeight * scale.y) - (Note.swagWidth / 2);
 			}
 		}
 	}

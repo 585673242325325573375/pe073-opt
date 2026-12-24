@@ -2928,15 +2928,35 @@ class PlayState extends MusicBeatState
 			// 这是「建了又删」churn 的真正来源（二十几帧的卡顿就是它）。只推游标，不建对象。
 			if (ClientPrefs.data.superPerf && ChartCache.times[ChartCache.cursor] < Conductor.songPosition)
 			{
+				// v266：渲染跳过 —— 这颗已经过线了，建出来下一帧就被裁，等于从没出现在屏幕上。
+				// 计入「跳过」，和跳读抽样的跳过同一口径：
+				//   跳过 = 本该画出来的颗数 − 实际画出来的颗数
+				// 高 NPS + 同屏上限偏小时，这条 continue 会吃掉大量箭头，以前一颗不记，面板永远是 0。
+				v243SkipFrame++;
 				ChartCache.cursor++;
 				continue;
 			}
 
-			// 严格上限（对齐 JSE 的 while (limitNC < noteLimit)）：到数就停，不再为和弦放行。
-			// 代价：卡在边界时和弦会被切成半个，下一帧才补上；这是 JSE 原本就有的行为。
-			if (cap > 0 && alive >= cap) break;
-
 			var thisTime:Float = ChartCache.times[ChartCache.cursor];
+
+			// 严格上限 + 整组准入（v264）：
+			// 上限只卡在「整组和弦」的边界上，绝不建半个和弦。
+			// 之前是「到 cap 就 break」，cursor 停在半组中间 —— 下一帧又从这半组的下一颗开始，
+			// 而同一 strumTime 里 lane 号小的排在前面，于是永远是 0/1 键先建、2/3 键被饿死，
+			// 高 NPS 段的观感就是「所有箭头都往一个键上跑」，不是平铺四个键。
+			// 现在新组开始时先数这组有几颗，装不下就整组等下一帧，组内绝不中断。
+			if (cap > 0)
+			{
+				var newGroup:Bool = (chordTime < 0 || Math.abs(thisTime - chordTime) >= SP_CLUSTER_MS);
+				if (newGroup)
+				{
+					var groupLeft:Int = 1;
+					var gj:Int = ChartCache.cursor;
+					while (gj + 1 < ChartCache.total
+						&& Math.abs(ChartCache.times[gj + 1] - thisTime) < SP_CLUSTER_MS) { gj++; groupLeft++; }
+					if (alive + groupLeft > cap) break;
+				}
+			}
 			buildCacheNote(ChartCache.cursor); if (cap > 0) alive++;
 			ChartCache.cursor++;
 			builtCnt++;
@@ -2947,7 +2967,6 @@ class PlayState extends MusicBeatState
 			if (builtCnt >= budget)
 			{
 				while (ChartCache.cursor < ChartCache.total
-					&& (cap <= 0 || alive < cap)
 					&& Math.abs(ChartCache.times[ChartCache.cursor] - thisTime) < SP_CLUSTER_MS
 					&& ChartCache.times[ChartCache.cursor] - Conductor.songPosition < limit)
 				{
@@ -3809,7 +3828,18 @@ class PlayState extends MusicBeatState
 			var aliveShow:Int = capShow > 0 ? notes.countLiving() : 0;
 			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
 			{
-				if (capShow > 0 && aliveShow >= capShow) break;
+				// 整组准入：队列里同一 strumTime 的一组要么全搬进 notes，要么全留在队列。
+				// 只搬一半的话，先搬的那颗先到线、后面的还在队列里排队 —— 高 NPS 时
+				// 表现出来的就是「渲染全挤在一个键上」。
+				if (capShow > 0)
+				{
+					var headT2:Float = unspawnNotes[0].strumTime;
+					var need2:Int = 1;
+					var gi2:Int = 1;
+					while (gi2 < unspawnNotes.length && need2 < 16
+						&& Math.abs(unspawnNotes[gi2].strumTime - headT2) < 1.0) { need2++; gi2++; }
+					if (aliveShow + need2 > capShow) break;
+				}
 				var dunceNote:Note = unspawnNotes[0];
 				notes.insert(0, dunceNote);
 				dunceNote.spawned = true;
