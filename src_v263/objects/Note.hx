@@ -524,7 +524,7 @@ class Note extends FlxSprite
 		var center:Float = myStrum.y + offsetY + Note.swagWidth / 2;
 		// v238：超级性能模式 + 更好的箭头吞食时，被判定线吞掉的长条也要走这条裁剪 ——
 		// 以前它被排除在外，只能整段整段消失，观感就是一节一节的。
-		var spCare:Bool = isSustainNote && ignoreNote && ClientPrefs.data.superPerf && ClientPrefs.data.spBetterSwallow;
+		var spCare:Bool = isSustainNote && ignoreNote && ClientPrefs.data.superPerf;
 		if(isSustainNote && (mustPress || !ignoreNote || spCare) &&
 			(!mustPress || spCare || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit))))
 		{
@@ -536,7 +536,9 @@ class Note extends FlxSprite
 				if(y - offset.y * scale.y + height >= center)
 				{
 					swagRect.width = frameWidth;
-					swagRect.height = (center - y) / scale.y;
+					// v269：高度必须夹在 0 以上。长条整体越过判定线后 (center - y) 变负，
+					// 负高度会让渲染端把整条又画出来一帧（闪一下），观感就是「一节一节地跳」。
+					swagRect.height = Math.max(0, (center - y) / scale.y);
 					swagRect.y = frameHeight - swagRect.height;
 				}
 			}
@@ -544,7 +546,7 @@ class Note extends FlxSprite
 			{
 				swagRect.y = (center - y) / scale.y;
 				swagRect.width = width / scale.x;
-				swagRect.height = (height / scale.y) - swagRect.y;
+				swagRect.height = Math.max(0, (height / scale.y) - swagRect.y);
 			}
 			clipRect = swagRect;
 		}

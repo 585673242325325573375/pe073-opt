@@ -882,10 +882,6 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「最大渲染音符数」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
-			case 'opt_sp_swallow':       en ? 'Better arrow swallow' : '更好的箭头吞食';
-			case 'opt_sp_swallow_desc':
-				en ? 'ON (default): in Super Performance mode every arrow is built, so it reaches the receptor and gets swallowed like in normal mode - looks clean but costs more. OFF: sampled arrows are skipped entirely, cheapest possible.'
-				   : '开（默认）：超级性能模式下箭头不再被抽样省掉，会正常到达判定线再被吞，观感和普通模式一样，代价是密集段更吃 CPU。关：跳读抽样照旧，箭头会缺，但性能最省。';
 			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
 			case 'opt_jump_split_desc':
 				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'

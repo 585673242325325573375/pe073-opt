@@ -22,7 +22,6 @@ import states.TitleState;
 	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
 	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）
 	public var jumpBudget:Float = 120.0;       // 跳读每帧预算（0 = 跟随同屏物量上限）
-	public var spBetterSwallow:Bool = true;    // v212：更好的箭头吞食（超性不做抽样，箭头到线才被吞；关 = 最省）
 	public var spTeDraw:Bool = false;          // v261：TE 式绘制层跳过（实验，固定池 + 像素间距，仅超性 + 整表）
 	public var chunkCache:Bool = false;          // 分块谱面缓存（v6）
 	public var chunkCarry:Bool = true;           // 分块间携带长条尾段

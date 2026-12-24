@@ -3062,28 +3062,6 @@ class PlayState extends MusicBeatState
 
 		var builtCnt:Int = 0;
 
-		// ===== v212：更好的箭头吞食（性能设置里可关）=====
-		// 抽样会把窗口内的音符整批省掉 —— 表现就是「箭头凭空不来 / 半截消失」，很丑。
-		// 开启时这里不抽样：窗口内逐颗建，箭头照常到判定线再被吞，观感与普通模式一致。
-		// 代价是密集段每帧建得更多（所以要给用户一个关掉的最省档）。
-		if (ClientPrefs.data.spBetterSwallow)
-		{
-			var i2:Int = start;
-			while (i2 < end)
-			{
-				if (cap > 0 && alive >= cap) break;
-				buildCacheNote(i2); if (cap > 0) alive++;
-				builtCnt++;
-				i2++;
-			}
-			// 被同屏上限挡住时游标停在原地，下一帧接着补，绝不吞颗
-			ChartCache.cursor = (i2 < end) ? i2 : end;
-			if (builtCnt > 0 && ClientPrefs.data.sortSpawnNotes && unspawnNotes.length > 1)
-				unspawnNotes.sort(sortByTime);
-			spNoteSpan(span, builtCnt);
-			return;
-		}
-
 		if (span <= budget)
 		{
 			// 稀疏段：逐颗建，和弦完整，行为与旧路径完全一致（正常谱面永远走这条）
@@ -3331,7 +3309,7 @@ class PlayState extends MusicBeatState
 			// 原来是 floorSus+1 个对象，现在固定 2 个（一段 hold 贴图拉满 + 一段 holdend 收尾），
 			// 对象数/内存/绘制从 O(长度) 变成 O(1)。
 			// 这条路径的 Note 本来就 ignoreNote（不判、不 miss），判定全靠 packs 表，合并不影响成绩。
-			var spMergeSus:Bool = ClientPrefs.data.superPerf && ClientPrefs.data.spBetterSwallow && !PlayState.isPixelStage;
+			var spMergeSus:Bool = ClientPrefs.data.superPerf && !PlayState.isPixelStage;
 			if (spMergeSus) {
 				var spSpeed:Float = (songSpeed > 0) ? songSpeed : 1;
 
@@ -3924,13 +3902,16 @@ class PlayState extends MusicBeatState
 								// v238：更好的箭头吞食开着时长条不再「到点整段消失」（一节一节的观感），
 								// 而是让它在过线的这一格时间里保持可见，交给下面的 clipToStrumNote
 								// 按判定线一点点吃掉；这一格走完才真正收回。
-								var spSlowSustain:Bool = daNote.isSustainNote && ClientPrefs.data.spBetterSwallow;
+								var spSlowSustain:Bool = daNote.isSustainNote;
 								var spHideAt:Float = daNote.strumTime;
 								if (spSlowSustain) {
 									var spSegH:Float = (daNote.spStepMs > 0 ? daNote.spStepMs : Conductor.stepCrochet);
 									// v259：合并段代表整条长条，收回时间按整条算，不然过一格就整条消失
 									if (daNote.spMergedSus > 1) spSegH *= daNote.spMergedSus;
-									spHideAt += spSegH;
+									// v269：多留半格。刚好在「吃完那一帧」收的话，浮点误差会让它提前几帧
+									// 就整块消失（最后一小截没被吃掉）。留半格余量，真正的回收交给下方
+									// 「吃完即收」——clip 高度归零那一帧立刻清掉，不会残留。
+									spHideAt += spSegH * 1.5;
 								}
 								if (Conductor.songPosition >= spHideAt)
 								{
@@ -3945,8 +3926,7 @@ class PlayState extends MusicBeatState
 
 							// v240/v241：把普通模式「长按一直按着按钮」的表现搬到超级性能模式。
 							// 有整表时按住截止时间由 superPerfTick 按 packs 的 susLen 直接算好（见 spScanSettleLanes），
-							// 这里只给「没有整表」（v7 分块 / 普通谱面）的路径留现场累积 —— 且不再区分是否开
-							// strumFx / spBetterSwallow：抽样丢音符时也有按住标记。
+							// 这里只给「没有整表」（v7 分块 / 普通谱面）的路径留现场累积。
 							if (ClientPrefs.data.superPerf && !fxByTick && daNote.isSustainNote && daNote.ignoreNote
 								&& Conductor.songPosition >= daNote.strumTime)
 							{
@@ -3986,6 +3966,17 @@ class PlayState extends MusicBeatState
 								opponentNoteHit(daNote);
 
 							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
+
+							// v269：长条被判定线吃干净（裁剪高度归零）就当场回收。
+							// 以前只靠上面的 spHideAt 按时间硬收，收早了会「吃掉一半突然没了」，
+							// 收晚了又占着对象；现在按可视高度判定，一帧不差。
+							if (ClientPrefs.data.superPerf && daNote.ignoreNote && daNote.isSustainNote
+								&& daNote.clipRect != null && daNote.clipRect.height <= 0.5)
+							{
+								daNote.active = daNote.visible = false;
+								invalidateNote(daNote);
+								return;
+							}
 
 							// Kill extremely late notes and cause misses
 							if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
