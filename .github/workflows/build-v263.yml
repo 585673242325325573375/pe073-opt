@@ -1,0 +1,142 @@
+# v263.1 + 严格渲染上限 —— 首次完整云编译
+# 用「官方 0.7.3 提供 assets + v263.1 全量 source 覆盖」的方式出包，
+# 不跑 v209 那条线的 patch / 后处理步骤（v263.1 里已原生包含）。
+
+name: build-v263
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, 'build/**']
+    paths: ['.github/workflows/build-v263.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone Psych Engine 0.7.3
+        run: git clone --depth 1 --branch 0.7.3 https://github.com/ShadowMario/FNF-PsychEngine.git engine
+        shell: cmd
+
+      - name: Overlay v263 source + assets
+        run: |
+          rmdir /S /Q engine\source
+          xcopy /E /I /Y src_v263 engine\source > nul
+          copy /Y proj_v263\Project.xml engine\Project.xml > nul
+          copy /Y res_v263\fonts\vcr.ttf engine\assets\fonts\vcr.ttf > nul
+          xcopy /E /I /Y res_v263\mobile engine\assets\mobile > nul
+          if not exist engine\assets\mobile echo MOBILE_MISSING
+        shell: cmd
+
+      - name: Sanity check overlay
+        run: |
+          $n = (Get-ChildItem engine/source -Recurse -Filter *.hx).Count
+          Write-Host "source files: $n"
+          if ($n -lt 140) { Write-Host "OVERLAY_FAILED"; exit 1 }
+          $p = Get-Content engine/source/states/PlayState.hx -Raw
+          if ($p -notmatch 'capShow') { Write-Host "STRICT_PATCH_MISSING"; exit 1 }
+          if ($p -match 'cap \+ 8') { Write-Host "STALE_PATCH_FOUND"; exit 1 }
+          Write-Host "strict patch ok"
+        shell: pwsh
+
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: C:/haxelib
+          key: haxelib-073-v263
+          restore-keys: |
+            haxelib-073-
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.2
+
+      - name: Install pinned libraries (0.7.3 era)
+        run: |
+          haxelib setup C:/haxelib
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel 5.6.1 --quiet
+          haxelib install flixel-addons 3.2.2 --quiet
+          haxelib install flixel-ui 2.6.0 --quiet
+          haxelib install flixel-tools 1.5.1 --quiet
+          haxelib install tjson 1.4.0 --quiet
+          haxelib install hxCodec 2.6.0 --quiet
+          haxelib install SScript 23.0.0 --quiet
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib install hxcpp-debug-server 1.2.4 --quiet
+          haxelib git flxanimate https://github.com/ShadowMario/flxanimate dev
+          haxelib git linc_luajit https://github.com/superpowers04/linc_luajit master
+          haxelib install hxdiscord_rpc 1.2.4 --quiet
+        shell: cmd
+
+      - name: Skip SScript setup mode
+        run: echo 'oy9:showMacroty8:loopCosti25y10:includeAllfg' >> %USERPROFILE%/settings.cocoa
+        shell: cmd
+
+      - name: Cache hxcpp objects
+        uses: actions/cache@v4
+        with:
+          path: C:/hxcppcache
+          key: hxcppcache-v263-${{ hashFiles('src_v263/**') }}
+          restore-keys: |
+            hxcppcache-
+
+      - name: Inject build defines
+        run: |
+          $xml = Get-Content engine/Project.xml -Raw
+          $xml = $xml -replace '</project>', '<define name="HXCPP_COMPILE_CACHE" value="C:/hxcppcache" /></project>'
+          $xml = $xml -replace '</project>', '<define name="PE_MOBILE" /></project>'
+          $xml = $xml -replace '</project>', '<define name="HXCPP_GC_BIG_BLOCKS" /></project>'
+          Set-Content engine/Project.xml $xml
+        shell: pwsh
+
+      - name: Compile
+        run: |
+          cd engine
+          haxelib run lime build windows --app-version="0.7.3-opt" *> ..\build.log
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\build.log -Tail 150; exit 1 }
+        shell: pwsh
+
+      - name: Publish fail log
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v263-fail-${{ github.run_number }}
+          name: v263 fail ${{ github.run_number }}
+          body: "v263.1 build failure"
+          files: build.log
+
+      - name: Publish build log
+        if: always()
+        continue-on-error: true
+        run: |
+          if (Test-Path build.log) {
+            Write-Host "=== paste.rs ==="
+            curl.exe -s --data-binary "@build.log" https://paste.rs
+          }
+        shell: pwsh
+
+      - name: Package bin
+        run: |
+          cd engine
+          7z a -tzip ..\Psych073_v263_bin.zip export\release\windows\bin\*
+          dir ..\Psych073_v263_bin.zip
+        shell: cmd
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Psych073_v263_bin
+          path: Psych073_v263_bin.zip
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v263-${{ github.run_number }}
+          name: PE073 v263 build ${{ github.run_number }}
+          body: "v263.1 + 严格渲染上限（填 250 就是 250）"
+          files: Psych073_v263_bin.zip
