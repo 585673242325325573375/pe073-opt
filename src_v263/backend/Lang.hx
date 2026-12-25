@@ -882,6 +882,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「最大渲染音符数」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
+			case 'opt_sp_better_hold':   en ? 'Better hold swallow' : '更好的长条吞噬';
+			case 'opt_sp_better_hold_desc':
+				en ? 'ON (default): a hold is drawn as ONE stretched piece and the receptor eats it continuously - it gets shorter and shorter instead of vanishing chunk by chunk. OFF: old behaviour, each piece is dropped when its own time is up.'
+				   : '开（默认）：长条合并成一张贴图拉满整条，判定线像吃东西一样一点点把它啃短，而不是一格一格地突然消失。关：回到旧行为，每一格到点就整块收掉。仅超级性能模式下有意义。';
 			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
 			case 'opt_jump_split_desc':
 				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'

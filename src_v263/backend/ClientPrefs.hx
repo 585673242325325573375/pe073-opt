@@ -26,6 +26,7 @@ import states.TitleState;
 	public var chunkCache:Bool = false;          // 分块谱面缓存（v6）
 	public var chunkCarry:Bool = true;           // 分块间携带长条尾段
 	public var jumpSplit:Bool = true;            // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
+	public var spBetterHold:Bool = true;         // v270：更好的长条吞噬（开 = 判定线连续把长条吃掉；关 = 回到按格硬收）
 	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
 	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
 	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）

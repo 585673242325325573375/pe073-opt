@@ -3899,19 +3899,26 @@ class PlayState extends MusicBeatState
 							// 超级性能模式：这些箭头只是视觉，碰到判定线就当场收掉，不再像原版那样多飘 350ms
 							if (ClientPrefs.data.superPerf && daNote.ignoreNote)
 							{
-								// v238：更好的箭头吞食开着时长条不再「到点整段消失」（一节一节的观感），
-								// 而是让它在过线的这一格时间里保持可见，交给下面的 clipToStrumNote
-								// 按判定线一点点吃掉；这一格走完才真正收回。
+								// v238：长条不再「到点整段消失」，而是让它在过线后继续保持可见，
+								// 交给下面的 clipToStrumNote 按判定线一点点吃掉。
+								// v270：保留时间由「更好的长条吞噬」决定（开 = 多留半格等吃完；关 = 一格走完就收）。
 								var spSlowSustain:Bool = daNote.isSustainNote;
 								var spHideAt:Float = daNote.strumTime;
 								if (spSlowSustain) {
 									var spSegH:Float = (daNote.spStepMs > 0 ? daNote.spStepMs : Conductor.stepCrochet);
 									// v259：合并段代表整条长条，收回时间按整条算，不然过一格就整条消失
 									if (daNote.spMergedSus > 1) spSegH *= daNote.spMergedSus;
-									// v269：多留半格。刚好在「吃完那一帧」收的话，浮点误差会让它提前几帧
-									// 就整块消失（最后一小截没被吃掉）。留半格余量，真正的回收交给下方
-									// 「吃完即收」——clip 高度归零那一帧立刻清掉，不会残留。
-									spHideAt += spSegH * 1.5;
+									if (ClientPrefs.data.spBetterHold)
+									{
+										// v270：更好的长条吞噬 —— 多留半格，真正回收交给下面「吃完即收」。
+										// 刚好卡在吃完那一帧收的话，浮点误差会让它提前几帧整块消失。
+										spHideAt += spSegH * 1.5;
+									}
+									else
+									{
+										// 旧行为：这一格走完就收，一格一格地掉
+										spHideAt += spSegH;
+									}
 								}
 								if (Conductor.songPosition >= spHideAt)
 								{
@@ -3967,10 +3974,10 @@ class PlayState extends MusicBeatState
 
 							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
 
-							// v269：长条被判定线吃干净（裁剪高度归零）就当场回收。
+							// v270：长条被判定线吃干净（裁剪高度归零）就当场回收 —— 只在「更好的长条吞噬」开启时。
 							// 以前只靠上面的 spHideAt 按时间硬收，收早了会「吃掉一半突然没了」，
 							// 收晚了又占着对象；现在按可视高度判定，一帧不差。
-							if (ClientPrefs.data.superPerf && daNote.ignoreNote && daNote.isSustainNote
+							if (ClientPrefs.data.spBetterHold && ClientPrefs.data.superPerf && daNote.ignoreNote && daNote.isSustainNote
 								&& daNote.clipRect != null && daNote.clipRect.height <= 0.5)
 							{
 								daNote.active = daNote.visible = false;
@@ -3979,7 +3986,13 @@ class PlayState extends MusicBeatState
 							}
 
 							// Kill extremely late notes and cause misses
-							if (Conductor.songPosition - daNote.strumTime > noteKillOffset)
+							// v271：合并长条的 strumTime 是**整条的起点**，它得活到整条走完。
+							// 以前一律拿 strumTime + noteKillOffset（约 350ms）当死线，长条一长，
+							// 吃到一半就被整根收掉 —— 观感就是「吃了一会儿突然没掉一大截」。
+							var spLateBase:Float = daNote.strumTime;
+							if (daNote.spMergedSus > 1)
+								spLateBase += (daNote.spStepMs > 0 ? daNote.spStepMs : Conductor.stepCrochet) * daNote.spMergedSus;
+							if (Conductor.songPosition - spLateBase > noteKillOffset)
 							{
 								if (daNote.mustPress && !cpuControlled && !daNote.ignoreNote && !endingSong && (daNote.tooLate || !daNote.wasGoodHit))
 									noteMiss(daNote);
