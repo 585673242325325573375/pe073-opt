@@ -3311,7 +3311,8 @@ class PlayState extends MusicBeatState
 			// 这条路径的 Note 本来就 ignoreNote（不判、不 miss），判定全靠 packs 表，合并不影响成绩。
 			// v272：合并本身就是「更好的长条吞噬」的核心 —— 一张贴图拉满整条才有得连续吞。
 			// 开关关掉时必须退回去逐格建对象，否则长条还是合并版，观感和开着没区别。
-			var spMergeSus:Bool = ClientPrefs.data.spBetterHold && ClientPrefs.data.superPerf && !PlayState.isPixelStage;
+			// v273：开关已删除，「更好的长条吞噬」直接固化 —— 合并长条恒开。
+			var spMergeSus:Bool = ClientPrefs.data.superPerf && !PlayState.isPixelStage;
 			if (spMergeSus) {
 				var spSpeed:Float = (songSpeed > 0) ? songSpeed : 1;
 
@@ -3806,8 +3807,46 @@ class PlayState extends MusicBeatState
 			// JSE 是生成即入组，不存在这条路径。
 			var capShow:Int = Std.int(ClientPrefs.data.noteLimit);
 			var aliveShow:Int = capShow > 0 ? notes.countLiving() : 0;
+			// v273：两个吞箭头开关各管一档 —— 视觉菜单那个只管普通模式，优化菜单那个只管超级性能模式
+			var overSwallowOn:Bool = ClientPrefs.data.superPerf
+				? ClientPrefs.data.spBetterSwallowSp
+				: ClientPrefs.data.spBetterSwallow;
 			while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
 			{
+				// v273：更好的吞噬箭头 —— JSE 式吞法。
+				// JSE 的 spawnNotes 里，「已经过了判定线、还堵在队列里没轮到生成」的音符根本不建对象：
+				// 直接 goodNoteHit(null, noteAlt) / opponentNoteHit(null, noteAlt) 把分数、血条、combo、动画
+				// 一次性记掉，然后 notesAddedCount++ 往后跳。
+				// PE073 的音符是提前 new 好的，「不建」做不到，就等价成「不摆」：
+				// 从队列摘出来 → 摆到判定线位置 → 当场结算 → 立刻销毁。只走一遍记账，零渲染、零存活。
+				// 关掉「更好的吞噬箭头」时这一整段不执行，行为和以前一模一样（照常摆出来、照常可能 miss）。
+				if (overSwallowOn
+					&& unspawnNotes[0].strumTime <= Conductor.songPosition - ClientPrefs.noteOffset)
+				{
+					var overNote:Note = unspawnNotes.shift();
+					overNote.spawned = true;
+
+					// 超级性能模式下被物化出来的稀疏段箭头是纯视觉的（ignoreNote 为 true），
+					// 判定早就由 superPerfTick 按整表批量记过账了 —— 这里只能丢对象，
+					// 绝不能再 goodNoteHit 一次，否则分数、血量、combo 全部翻倍。
+					if (overNote.ignoreNote)
+					{
+						invalidateNote(overNote);
+						continue;
+					}
+
+					notes.insert(0, overNote);
+					var overOpp:Bool = isOppLane(overNote) || (!overNote.mustPress && !isSelfLane(overNote));
+					var overGrp:FlxTypedGroup<StrumNote> = overOpp ? opponentStrums : playerStrums;
+					var overStrum:StrumNote = (overNote.noteData >= 0 && overNote.noteData < overGrp.length) ? overGrp.members[overNote.noteData] : null;
+					if (overStrum != null) overNote.followStrumNote(overStrum, (60 / SONG.bpm) * 1000, songSpeed / playbackRate);
+					overNote.active = overNote.visible = false;
+					if (overNote.mustPress) goodNoteHit(overNote);
+					else opponentNoteHit(overNote);
+					if (overNote.exists) invalidateNote(overNote);
+					continue;
+				}
+
 				// 整组准入：队列里同一 strumTime 的一组要么全搬进 notes，要么全留在队列。
 				// 只搬一半的话，先搬的那颗先到线、后面的还在队列里排队 —— 高 NPS 时
 				// 表现出来的就是「渲染全挤在一个键上」。
@@ -3903,24 +3942,15 @@ class PlayState extends MusicBeatState
 							{
 								// v238：长条不再「到点整段消失」，而是让它在过线后继续保持可见，
 								// 交给下面的 clipToStrumNote 按判定线一点点吃掉。
-								// v270：保留时间由「更好的长条吞噬」决定（开 = 多留半格等吃完；关 = 一格走完就收）。
+								// v273：开关删除，多留半格固化（真正回收交给下面「吃完即收」；
+								// 刚好卡在吃完那一帧收的话，浮点误差会让它提前几帧整块消失）。
 								var spSlowSustain:Bool = daNote.isSustainNote;
 								var spHideAt:Float = daNote.strumTime;
 								if (spSlowSustain) {
 									var spSegH:Float = (daNote.spStepMs > 0 ? daNote.spStepMs : Conductor.stepCrochet);
 									// v259：合并段代表整条长条，收回时间按整条算，不然过一格就整条消失
 									if (daNote.spMergedSus > 1) spSegH *= daNote.spMergedSus;
-									if (ClientPrefs.data.spBetterHold)
-									{
-										// v270：更好的长条吞噬 —— 多留半格，真正回收交给下面「吃完即收」。
-										// 刚好卡在吃完那一帧收的话，浮点误差会让它提前几帧整块消失。
-										spHideAt += spSegH * 1.5;
-									}
-									else
-									{
-										// 旧行为：这一格走完就收，一格一格地掉
-										spHideAt += spSegH;
-									}
+									spHideAt += spSegH * 1.5;
 								}
 								if (Conductor.songPosition >= spHideAt)
 								{
@@ -3976,10 +4006,11 @@ class PlayState extends MusicBeatState
 
 							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
 
-							// v270：长条被判定线吃干净（裁剪高度归零）就当场回收 —— 只在「更好的长条吞噬」开启时。
+							// v270：长条被判定线吃干净（裁剪高度归零）就当场回收。
 							// 以前只靠上面的 spHideAt 按时间硬收，收早了会「吃掉一半突然没了」，
 							// 收晚了又占着对象；现在按可视高度判定，一帧不差。
-							if (ClientPrefs.data.spBetterHold && ClientPrefs.data.superPerf && daNote.ignoreNote && daNote.isSustainNote
+							// v273：开关删除，这条行为固化。
+							if (ClientPrefs.data.superPerf && daNote.ignoreNote && daNote.isSustainNote
 								&& daNote.clipRect != null && daNote.clipRect.height <= 0.5)
 							{
 								daNote.active = daNote.visible = false;

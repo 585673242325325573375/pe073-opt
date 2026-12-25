@@ -49,7 +49,7 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		option.decimals = 0;
 		addOption(option);
 
-		var option:Option = new Option(Lang.t('opt_sp_better_hold'), Lang.t('opt_sp_better_hold_desc'), 'spBetterHold', 'bool');
+		var option:Option = new Option(Lang.t('opt_sp_better_swallow_sp'), Lang.t('opt_sp_better_swallow_sp_desc'), 'spBetterSwallowSp', 'bool');
 		addOption(option);
 
 		var option:Option = new Option(Lang.t('opt_jump_split'), Lang.t('opt_jump_split_desc'), 'jumpSplit', 'bool');

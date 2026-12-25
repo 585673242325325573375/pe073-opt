@@ -80,6 +80,10 @@ class VisualsUISubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_solid_sustain'), Lang.t('opt_solid_sustain_desc'), 'solidSustain', 'bool');
 		addOption(option);
 
+		// v273：更好的吞噬箭头（JSE 式）—— 从「优化」挪到这里，跟箭头视觉放一起
+		var option:Option = new Option(Lang.t('opt_sp_better_swallow'), Lang.t('opt_sp_better_swallow_desc'), 'spBetterSwallow', 'bool');
+		addOption(option);
+
 		// v243：血条正上方统计面板（两个独立开关，默认关）
 		var option:Option = new Option(Lang.t('opt_nps_panel'), Lang.t('opt_nps_panel_desc'), 'showNpsPanel', 'bool');
 		addOption(option);

@@ -882,10 +882,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_jump_budget_desc':
 				en ? 'Max notes built per frame in dense sections. 0 = follow the on-screen note limit. Higher = denser picture, lower = cheaper. Press ENTER to type a value.'
 				   : '密集段每帧最多建多少颗。0 = 跟随「最大渲染音符数」。调大画面更密，调小更省 CPU；跳读开关关掉时此项无效。左右键调节，按回车可直接输入数字。';
-			case 'opt_sp_better_hold':   en ? 'Better hold swallow' : '更好的长条吞噬';
-			case 'opt_sp_better_hold_desc':
-				en ? 'ON (default): a hold is drawn as ONE stretched piece and the receptor eats it continuously - it gets shorter and shorter instead of vanishing chunk by chunk. OFF: old behaviour, each piece is dropped when its own time is up.'
-				   : '开（默认）：长条合并成一张贴图拉满整条，判定线像吃东西一样一点点把它啃短，而不是一格一格地突然消失。关：回到旧行为，每一格到点就整块收掉。仅超级性能模式下有意义。';
+			case 'opt_sp_better_swallow': en ? 'Better arrow swallow (Normal mode only)' : '更好的吞噬箭头（仅限普通模式）';
+			case 'opt_sp_better_swallow_sp': en ? 'Better arrow swallow (Super Perf only)' : '更好的吞噬箭头（仅限超级性能模式）';
+			case 'opt_sp_better_swallow_sp_desc':
+				en ? 'Only takes effect in Super Performance Mode. Notes that are already past the strum line while still waiting in the spawn queue are dropped immediately instead of being put on screen - this is how JSE swallows notes. Their score was already banked by the batch settle, so nothing is lost and nothing is double-counted. OFF: they are drawn normally.'
+				   : '只在超级性能模式下有效。物化出来、已经过了判定线却还堆在队列里的箭头，直接丢掉不再摆出来 —— JSE 就是这么吞的。它们的分数早由批量结算记过账了，不会漏也不会重复计分。关：照常摆出来。普通模式不受这个开关影响。';
+			case 'opt_sp_better_swallow_desc':
+				en ? 'NORMAL MODE ONLY (ignored when Super Performance Mode is on). ON (default): a note already past the strum line but still stuck in the spawn queue (high NPS / stutter / note limit) is never put on screen - it is settled and scored on the spot, so nothing is lost. This is how JSE swallows notes. OFF: old behaviour, spawned normally and may be missed.'
+				   : '仅普通模式生效（开了超级性能模式就不看这个开关）。开（默认）：箭头已经过了判定线、却还堵在生成队列里（高 NPS / 掉帧 / 同屏上限卡住）时，干脆不摆出来了 —— 直接当场结算加分数，一颗都不会漏。这就是 JSE 的吞箭头方式。关：回到旧行为，照常摆出来、照常可能 miss。';
 			case 'opt_jump_split':       en ? 'Jump-read quota: per side' : '跳读配额：分侧计算';
 			case 'opt_jump_split_desc':
 				en ? 'ON: the budget above applies to each side separately (400 wan = 400 wan for you and 400 wan for the opponent). A busy opponent cannot eat your quota - recommended for duet charts. OFF: one shared budget for both sides, split by actual chart density. Default ON.'
