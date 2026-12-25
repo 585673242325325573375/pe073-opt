@@ -3821,7 +3821,7 @@ class PlayState extends MusicBeatState
 				// 从队列摘出来 → 摆到判定线位置 → 当场结算 → 立刻销毁。只走一遍记账，零渲染、零存活。
 				// 关掉「更好的吞噬箭头」时这一整段不执行，行为和以前一模一样（照常摆出来、照常可能 miss）。
 				if (overSwallowOn
-					&& unspawnNotes[0].strumTime <= Conductor.songPosition - ClientPrefs.noteOffset)
+					&& unspawnNotes[0].strumTime <= Conductor.songPosition - ClientPrefs.data.noteOffset)
 				{
 					var overNote:Note = unspawnNotes.shift();
 					overNote.spawned = true;

@@ -1,4 +1,4 @@
-# v273 build — 更好的吞噬箭头（普通模式/超性各一档，JSE 式到点直接记账）+ 长条吞噬开关固化
+# v273 build re-run — 修正 noteOffset 访问（ClientPrefs.data.noteOffset）
 # 用「官方 0.7.3 提供 assets + v263.1 全量 source 覆盖」的方式出包，
 # 不跑 v209 那条线的 patch / 后处理步骤（v263.1 里已原生包含）。
 
