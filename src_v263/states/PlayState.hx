@@ -3309,7 +3309,9 @@ class PlayState extends MusicBeatState
 			// 原来是 floorSus+1 个对象，现在固定 2 个（一段 hold 贴图拉满 + 一段 holdend 收尾），
 			// 对象数/内存/绘制从 O(长度) 变成 O(1)。
 			// 这条路径的 Note 本来就 ignoreNote（不判、不 miss），判定全靠 packs 表，合并不影响成绩。
-			var spMergeSus:Bool = ClientPrefs.data.superPerf && !PlayState.isPixelStage;
+			// v272：合并本身就是「更好的长条吞噬」的核心 —— 一张贴图拉满整条才有得连续吞。
+			// 开关关掉时必须退回去逐格建对象，否则长条还是合并版，观感和开着没区别。
+			var spMergeSus:Bool = ClientPrefs.data.spBetterHold && ClientPrefs.data.superPerf && !PlayState.isPixelStage;
 			if (spMergeSus) {
 				var spSpeed:Float = (songSpeed > 0) ? songSpeed : 1;
 
