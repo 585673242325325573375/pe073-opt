@@ -343,6 +343,12 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 			checkbox.daValue = (optionsArray[checkbox.ID].getValue() == true);
 		}
 	}
+
+	override function destroy()
+	{
+		Alphabet.zhFontAll = false;   // v292：别把这个模式带出本页
+		super.destroy();
+	}
 }
 
 class GameplayOption
@@ -468,12 +474,6 @@ class GameplayOption
 		}
 		type = newValue;
 		return type;
-	}
-
-	override function destroy()
-	{
-		Alphabet.zhFontAll = false;   // v292：别把这个模式带出本页
-		super.destroy();
 	}
 
 }
