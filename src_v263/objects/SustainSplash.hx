@@ -49,6 +49,9 @@ class SustainSplash extends FlxSprite
 	 *  挂上之后长按喷溅会跟随箭头颜色，也能被 noteNoShader / 颜色设置统一管。 */
 	public var rgbShader:NoteSplash.PixelSplashShaderRef;
 
+	/** v285：纵向微调（px）。正数 = 往下。实测横坐标已对齐，纵向差 40。 */
+	static inline var SPLASH_Y_NUDGE:Float = 40;
+
 	var hasAtlas:Bool = false;
 	var ending:Bool = false;
 	/** 图集缺失时只报一次，别每帧刷屏 */
@@ -141,7 +144,7 @@ class SustainSplash extends FlxSprite
 
 		// 位置 / 显隐 / 透明度全程跟着箭头
 		// v283：每帧跟随也用同一定位公式，否则 update 会把 setup 里对齐好的位置拽回箭头左上角
-		setPosition(strumNote.x - Note.swagWidth * 0.95, strumNote.y - Note.swagWidth);
+		setPosition(strumNote.x - Note.swagWidth * 0.95, strumNote.y - Note.swagWidth + SPLASH_Y_NUDGE);
 		visible = strumNote.visible;
 		alpha = strumNote.alpha;
 
@@ -209,7 +212,7 @@ class SustainSplash extends FlxSprite
 
 		// v283：对齐箭头 —— 直接用原版 NoteSplash.setupNoteSplash 的定位公式，
 		// 不再自己叠 sqrt2 偏移（上一版那样整块会飘到箭头左上外面去）。
-		setPosition(strum.x - Note.swagWidth * 0.95, strum.y - Note.swagWidth);
+		setPosition(strum.x - Note.swagWidth * 0.95, strum.y - Note.swagWidth + SPLASH_Y_NUDGE);
 
 		// v283：颜色跟着该列箭头的全局配色走（Note.globalRgbShaders 就是箭头自己的 RGBPalette）。
 		// 取不到时 copyValues(null) 把 mult 置 0，回到图集原色，不会再被染白。

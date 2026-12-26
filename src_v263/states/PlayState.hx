@@ -3362,8 +3362,8 @@ class PlayState extends MusicBeatState
 				midNote.scale.y *= Note.SUSTAIN_SIZE / midNote.frameHeight;
 				midNote.scale.y /= playbackRate;
 				midNote.spMergedSus = floorSus;
-				// v282：尾段高度砍一半，这半格由中段贴图补齐（总长度仍是 floorSus + 1 格）
-				midNote.scale.y *= (floorSus + 0.5);
+				// v286：长条生成整体回 v273 原版（用户要求移植 v273 的生成逻辑）
+				midNote.scale.y *= floorSus;
 				midNote.updateHitbox();
 				midNote.correctionOffset = ClientPrefs.data.downScroll ? 0 : swagNote.height / 2;
 				if (gottaHitNote) midNote.x += FlxG.width / 2;
@@ -3386,19 +3386,8 @@ class PlayState extends MusicBeatState
 				endNote.ignoreNote = true;
 				endNote.scrollFactor.set();
 				endNote.parent = swagNote;
+				// v286：v281/v282 的尾段缩放补丁全部撤回 —— 长条生成回到 v273 原始逻辑
 				endNote.correctionOffset = ClientPrefs.data.downScroll ? 0 : swagNote.height / 2;
-				// v281：尾段必须缩成「一格高」。
-				// Note 构造里只有「下一个 sustain 生成时」才会给前一个乘单格系数，
-				// 于是整条长条最后一个 note 永远停在 scale.y = 1（一整个帧高，远大于一格）。
-				// followStrumNote 的 downScroll 分支是 y -= (frameHeight * scale.y) - swagWidth/2，
-				// 尾段按整帧高上移，就被抬到长条中段、和拉满的 midNote 叠在一起；
-				// 原版逐格生成时每格都是单格高，所以不显；合并后只剩两段，这个差额就暴露了。
-				endNote.scale.y *= (Conductor.stepCrochet / 100 * 1.05 * spSpeed);
-				endNote.scale.y *= Note.SUSTAIN_SIZE / endNote.frameHeight;
-				endNote.scale.y /= playbackRate;
-				// v282：尾段只占半格（用户要求：尾巴太长，砍一半，另一半交给中段贴图）
-				endNote.scale.y *= 0.5;
-				endNote.updateHitbox();
 				if (gottaHitNote) endNote.x += FlxG.width / 2;
 				else if(ClientPrefs.data.middleScroll)
 				{
@@ -5868,8 +5857,12 @@ class PlayState extends MusicBeatState
 			SustainSplash.dbg('tick now=' + Std.int(now) + ' spHoldEnd=' + [for (e in spHoldEnd) Std.int(e)].join(','));
 		for (i in 0...8)
 		{
-			var endT:Float = spHoldEnd[i];
 			var s:SustainSplash = spHoldSplashLane[i];
+			// v286：普通模式没有 spHoldEnd 这条扫描时间轴（它是超性专属），
+			// 之前这里一律读 spHoldEnd[i]，普通模式恒为 0 → endT > now 不成立 →
+			// 走 else 分支当场 s.finish()，事件刚起的喷溅活不过一帧，所以「普通模式永远看不到」。
+			// 普通模式改成读对象自己的 holdEndT（setup 时按 songPosition + sustainLength 写入）。
+			var endT:Float = ClientPrefs.data.superPerf ? spHoldEnd[i] : (s != null ? s.holdEndT : 0.0);
 
 			if (endT > now && (i < 4 ? playerStrums : opponentStrums) != null)
 			{
