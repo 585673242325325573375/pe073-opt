@@ -94,6 +94,10 @@ class VisualsUISubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_splash_fx'), Lang.t('opt_splash_fx_desc'), 'splashFx', 'bool');
 		addOption(option);
 
+		// v277：更好的长条特效（JSE 式长按持续喷溅，普通 / 超级性能两档通用）
+		var option:Option = new Option(Lang.t('opt_sp_better_hold_splash'), Lang.t('opt_sp_better_hold_splash_desc'), 'spBetterHoldSplash', 'bool');
+		addOption(option);
+
 		var option:Option = new Option('Hide HUD',
 			'If checked, hides most HUD elements.',
 			'hideHud',

@@ -1,4 +1,4 @@
-# v275 build — 拆掉 8MB 墙（所有谱面走定长表）+ 对方 botplay 式结算
+# v277 build — 更好的长条特效（JSE 式长按持续喷溅，两档通用）+ hcc 两档可用 + 全量建树
 # 用「官方 0.7.3 提供 assets + v263.1 全量 source 覆盖」的方式出包，
 # 不跑 v209 那条线的 patch / 后处理步骤（v263.1 里已原生包含）。
 
@@ -31,6 +31,9 @@ jobs:
           copy /Y res_v263\fonts\vcr.ttf engine\assets\fonts\vcr.ttf > nul
           xcopy /E /I /Y res_v263\mobile engine\assets\mobile > nul
           if not exist engine\assets\mobile echo MOBILE_MISSING
+          rem v277：长条特效图集（holdSplash）—— 必须进包，否则开关看得见、效果看不见
+          xcopy /E /I /Y res_v263\images\noteSplashes engine\assets\shared\images\noteSplashes > nul
+          if not exist engine\assets\shared\images\noteSplashes\holdSplashes\holdSplash.png echo HOLDSPLASH_MISSING
         shell: cmd
 
       - name: Sanity check overlay
@@ -138,5 +141,5 @@ jobs:
         with:
           tag_name: v263-${{ github.run_number }}
           name: PE073 v263 build ${{ github.run_number }}
-          body: "v263.1 + 严格渲染上限（填 250 就是 250）"
+          body: "v277: 更好的长条特效 + hcc 两档可用 + 全量建树"
           files: Psych073_v263_bin.zip

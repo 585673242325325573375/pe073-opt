@@ -51,6 +51,7 @@ import states.TitleState;
 	public var splashAlpha:Float = 0.6;
 	public var splashFx:Bool = true;             // v199：普通模式喷溅特效总开关（关=自己/对手都不出）
 	public var spSplashFx:Bool = true;           // v199：超级性能模式喷溅特效开关（双方都出，按 105 BPM）
+	public var spBetterHoldSplash:Bool = true;   // v277：更好的长条特效（JSE 式长按持续喷溅，两档通用；关 = 回到只有箭头命中弹一次的老样子）
 	public var noteNoShader:Bool = false;        // v236：无着色器渲染（箭头/打击特效/喷溅三层一起不走 RGB 染色 shader）
 	public var solidSustain:Bool = false;       // v253：长条箭头不透明（长条段不吃 0.6 半透明）
 	public var lowQuality:Bool = false;

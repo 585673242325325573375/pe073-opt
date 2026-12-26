@@ -183,6 +183,10 @@ class PlayState extends MusicBeatState
 	public var playerStrums:FlxTypedGroup<StrumNote>;
 	public var grpNoteSplashes:FlxTypedGroup<NoteSplash>;
 
+	// v277：更好的长条特效 —— JSE 式长按持续喷溅（8 条：0-3 我方，4-7 对方）
+	public var grpHoldSplashes:FlxTypedGroup<SustainSplash>;
+	var spHoldSplashLane:Array<SustainSplash> = [null, null, null, null, null, null, null, null];
+
 	public var camZooming:Bool = false;
 	var spOrphanZoom:Float = 0;   // v262：镜头卡在放大状态的累计时间
 	public var camZoomingMult:Float = 1;
@@ -405,6 +409,9 @@ class PlayState extends MusicBeatState
 		FlxG.cameras.add(camHUD, false);
 		FlxG.cameras.add(camOther, false);
 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
+		// v277：长按持续喷溅组（池化复用，最多 8 条同时在）
+		grpHoldSplashes = new FlxTypedGroup<SustainSplash>();
+		for (i in 0...8) spHoldSplashLane[i] = null;
 
 		persistentUpdate = true;
 		persistentDraw = true;
@@ -643,6 +650,12 @@ class PlayState extends MusicBeatState
 		grpNoteSplashes.add(splash);
 		splash.alpha = 0.000001; //cant make it invisible or it won't allow precaching
 
+		// v277：长条喷溅预建一条，把图集提前读进内存，避免第一次长按卡一下
+		var holdPre:SustainSplash = new SustainSplash();
+		grpHoldSplashes.add(holdPre);
+		holdPre.alpha = 0.000001;
+		holdPre.kill();
+
 		opponentStrums = new FlxTypedGroup<StrumNote>();
 		playerStrums = new FlxTypedGroup<StrumNote>();
 
@@ -663,6 +676,7 @@ class PlayState extends MusicBeatState
 		}
 
 		noteGroup.add(grpNoteSplashes);
+		noteGroup.add(grpHoldSplashes);
 
 		camFollow = new FlxObject(0, 0, 1, 1);
 		camFollow.setPosition(camPos.x, camPos.y);
@@ -2124,6 +2138,7 @@ class PlayState extends MusicBeatState
 		if (t < spHoldLastT)
 		{
 			for (i in 0...8) spHoldEnd[i] = 0;
+			clearHoldSplashes();   // v277：长按喷溅跟着时间轴一起清
 		}
 		spHoldLastT = t;
 
@@ -2163,6 +2178,8 @@ class PlayState extends MusicBeatState
 		// 这样跳读抽样把音符省掉时，按钮特效和人物动作也不会缺拍（喷溅 v199 起就是这个机制）。
 		var fxOnTick:Bool = ClientPrefs.data.superPerf && (ClientPrefs.data.strumFx || ClientPrefs.data.charAnim);
 		var needSplash:Bool = ClientPrefs.data.spSplashFx;
+		// v277：长条持续喷溅也要靠这次扫描刷新 spHoldEnd（每侧每轨的长按截止时间）
+		if (ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx) needSplash = true;
 		if (spSettlePtr > settleFrom && (fxOnTick || needSplash))
 		{
 			spScanSettleLanes(settleFrom, spSettlePtr);
@@ -2171,8 +2188,11 @@ class PlayState extends MusicBeatState
 				spFxMaskP |= spScanP;
 				spFxMaskO |= spScanO;
 			}
-			if (needSplash) spSplashEmit();
+			if (ClientPrefs.data.spSplashFx) spSplashEmit();
 		}
+
+		// v277：长按喷溅每帧推进（放在扫描外面，长按期间即使没有新音符命中也要保持喷溅跟随）
+		if (ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx) spHoldSplashTick();
 
 		// 判定图 / 连击字：默认照弹。艺术字限速开关开 = 最多 60 次/秒；关 = 不限速（每帧都弹）
 		// 玩家侧有命中：按原版口径弹评级+连击；
@@ -2423,6 +2443,7 @@ class PlayState extends MusicBeatState
 
 		// 5) 长按状态：旧时间轴上的按住截止时间全部作废
 		for (i in 0...8) spHoldEnd[i] = 0;
+		clearHoldSplashes();   // v277：长按喷溅跟着时间轴一起清
 		spHoldLastT = t;
 		spLastArt = t;
 		endingSong = false;
@@ -2436,6 +2457,7 @@ class PlayState extends MusicBeatState
 	private function resetHoldInputs():Void
 	{
 		for (i in 0...8) spHoldEnd[i] = 0;
+		clearHoldSplashes();   // v277：长按喷溅跟着时间轴一起清
 		spHoldLastT = Conductor.songPosition;
 		if (playerStrums != null)
 			for (s in playerStrums.members)
@@ -5567,6 +5589,16 @@ class PlayState extends MusicBeatState
 		if (!note.isSustainNote && cpuControlled && ClientPrefs.data.comboWithOpponent && ClientPrefs.data.showComboText)
 			popUpScore(note, true, true, combo + oppHits);
 
+		// v277：更好的长条特效 —— 对手侧长条同理（跟随该音符所属的那一组箭头）
+		if (!note.isSustainNote && ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx
+			&& note.sustainLength > 0 && !note.noteSplashData.disabled)
+		{
+			var hLaneO:Int = Std.int(Math.abs(note.noteData)) & 3;
+			var hStrumO:StrumNote = (!selfAutoN ? opponentStrums : playerStrums).members[hLaneO];
+			if (hStrumO != null)
+				startHoldSplash(hStrumO, (!selfAutoN ? 4 : 0) + hLaneO, Conductor.songPosition + note.sustainLength);
+		}
+
 		if (!note.isSustainNote) invalidateNote(note);
 	}
 
@@ -5655,6 +5687,15 @@ class PlayState extends MusicBeatState
 				v250HitExpire.push(Conductor.songPosition + 1000.0);
 			// v247：同上（cpuControlled 走 goodNoteHit 的兜底路径也统一总和口径）
 			popUpScore(note, false, false, (cpuControlled && ClientPrefs.data.comboWithOpponent) ? (combo + oppHits) : null);
+
+			// v277：更好的长条特效 —— 长条头部命中时起一条持续喷溅，跟着箭头一直到尾巴
+			if (ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx && note.sustainLength > 0)
+			{
+				var hLane:Int = Std.int(Math.abs(note.noteData)) & 3;
+				var hStrum:StrumNote = (oppLane ? opponentStrums : playerStrums).members[hLane];
+				if (hStrum != null)
+					startHoldSplash(hStrum, (oppLane ? 4 : 0) + hLane, Conductor.songPosition + note.sustainLength);
+			}
 		}
 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
 		if (guitarHeroSustains && note.isSustainNote) gainHealth = false;
@@ -5738,6 +5779,93 @@ class PlayState extends MusicBeatState
 			splashAnim.frameRate = splashAnim.numFrames / splashDur;
 		}
 		grpNoteSplashes.add(splash);
+	}
+
+	// ===================== v277：更好的长条特效（JSE 式长按持续喷溅） =====================
+	/**
+	 * 起一条长按喷溅。
+	 * @param strum  跟随的箭头
+	 * @param lane   0-3 我方 / 4-7 对方
+	 * @param endT   长按结束的绝对时间（ms）
+	 */
+	public function startHoldSplash(strum:StrumNote, lane:Int, endT:Float):Void
+	{
+		if (!ClientPrefs.data.spBetterHoldSplash) return;
+		if (strum == null || grpHoldSplashes == null) return;
+		if (lane < 0 || lane >= 8) return;
+
+		var s:SustainSplash = spHoldSplashLane[lane];
+		if (s == null || !s.alive)
+		{
+			s = grpHoldSplashes.recycle(SustainSplash);
+			if (s == null) return;
+			grpHoldSplashes.add(s);
+			spHoldSplashLane[lane] = s;
+		}
+		s.byTimeOnly = false;   // 普通模式有真实命中，strum 会持续 confirm，松手就能收
+		s.setupHoldSplash(strum, lane, endT);
+	}
+
+	/**
+	 * 超级性能模式下每帧驱动长按喷溅。
+	 * 超性没有逐颗 Note 可挂，靠时间轴上算好的 spHoldEnd（每侧每轨长按截止时间）撑住：
+	 * 截止时间还在前面就保持喷溅，过了就收尾。普通模式不走这里（走真实 note 命中）。
+	 */
+	private function spHoldSplashTick():Void
+	{
+		if (grpHoldSplashes == null) return;
+
+		if (!ClientPrefs.data.spBetterHoldSplash)
+		{
+			clearHoldSplashes();
+			return;
+		}
+
+		var now:Float = Conductor.songPosition;
+		for (i in 0...8)
+		{
+			var endT:Float = spHoldEnd[i];
+			var s:SustainSplash = spHoldSplashLane[i];
+
+			if (endT > now && (i < 4 ? playerStrums : opponentStrums) != null)
+			{
+				var strum:StrumNote = (i < 4 ? playerStrums : opponentStrums).members[i & 3];
+				if (strum == null) continue;
+
+				if (s == null || !s.alive || !s.started)
+				{
+					s = grpHoldSplashes.recycle(SustainSplash);
+					if (s == null) continue;
+					grpHoldSplashes.add(s);
+					spHoldSplashLane[i] = s;
+					s.byTimeOnly = true;   // 超性没有逐颗命中，strum 不会持续 confirm，只能靠时间收尾
+					s.setupHoldSplash(strum, i, endT);
+				}
+				else
+				{
+					// 长条还在走，只更新截止时间（不重置动画）
+					s.holdEndT = endT;
+				}
+			}
+			else if (s != null && s.alive)
+			{
+				s.finish();
+				spHoldSplashLane[i] = null;
+			}
+		}
+	}
+
+	private function clearHoldSplashes():Void
+	{
+		for (i in 0...8)
+		{
+			var s:SustainSplash = spHoldSplashLane[i];
+			if (s != null)
+			{
+				s.disposeNow();
+				spHoldSplashLane[i] = null;
+			}
+		}
 	}
 
 	override function destroy() {
