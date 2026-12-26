@@ -1,4 +1,4 @@
-# v273 build re-run — 修正 noteOffset 访问（ClientPrefs.data.noteOffset）
+# v275 build — 拆掉 8MB 墙（所有谱面走定长表）+ 对方 botplay 式结算
 # 用「官方 0.7.3 提供 assets + v263.1 全量 source 覆盖」的方式出包，
 # 不跑 v209 那条线的 patch / 后处理步骤（v263.1 里已原生包含）。
 

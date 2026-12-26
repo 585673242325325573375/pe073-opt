@@ -194,21 +194,21 @@ class Song
 			}
 			if (bigPath != null)
 			{
+				// v275：8MB 墙已拆 —— 不再按体积分流，任何谱面都走「文本直转定长表」。
+				// 小谱走这条路的代价只是一次线性扫描（几十 KB，微秒级），换来的是进歌后
+				// 只有一套行为：不建 anon 树、不预先 new 出一整条 unspawnNotes、按时间窗口懒生成。
 				var fsz:Float = 0;
 				try fsz = FileSystem.stat(bigPath).size catch (e:Dynamic) {}
-				if (fsz > 8388608)
+				var bigRaw:String = File.getContent(bigPath);
+				var streamed:Dynamic = ChartCache.loadFromJsonString(cacheKey, bigRaw);
+				bigRaw = null;
+				if (streamed != null)
 				{
-					var bigRaw:String = File.getContent(bigPath);
-					var streamed:Dynamic = ChartCache.loadFromJsonString(cacheKey, bigRaw);
-					bigRaw = null;
-					if (streamed != null)
-					{
-						if (ClientPrefs.data.stageFromJson) applyStage(streamed, folder, jsonInput);
-						ChartCache.stubJson = jsonInput;
-						ChartCache.stubFolder = (folder == null) ? '' : folder;
-						trace('[Song] big json (' + Std.int(fsz / 1048576) + 'MB) -> table');
-						return cast streamed;
-					}
+					if (ClientPrefs.data.stageFromJson) applyStage(streamed, folder, jsonInput);
+					ChartCache.stubJson = jsonInput;
+					ChartCache.stubFolder = (folder == null) ? '' : folder;
+					trace('[Song] json -> table (' + Std.int(fsz / 1024) + 'KB)');
+					return cast streamed;
 				}
 			}
 		}

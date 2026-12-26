@@ -2110,6 +2110,9 @@ class PlayState extends MusicBeatState
 
 	// v212：对手侧动画节流（每 lane 每帧一次），对齐我方 botplay
 	private var animFrameNo:Int = 0;
+	// v274：对方箭头的「我方 botplay 式」结算 —— 帧内 lane 去重位掩码
+	private var oppLiteLanes:Int = 0;
+	private var oppLiteFrameSeen:Int = -1;
 	private var animFrameSeen:Int = -1;
 	private var animLanesBusy:Int = 0;
 
@@ -4002,7 +4005,12 @@ class PlayState extends MusicBeatState
 							}
 
 							if(!daNote.mustPress && daNote.wasGoodHit && !daNote.hitByOpponent && !daNote.ignoreNote)
-								opponentNoteHit(daNote);
+							{
+								// v274：普通模式下对方箭头改用「我方 botplay」的结算方式（省掉 lua/hscript 回调
+								// 和 notes.members.indexOf 的 O(n) 扫描），超性路径保持原样。
+								if (!ClientPrefs.data.superPerf) oppLiteHitNote(daNote);
+								else opponentNoteHit(daNote);
+							}
 
 							if(daNote.isSustainNote && strum.sustainReduce) daNote.clipToStrumNote(strum);
 
@@ -5253,6 +5261,86 @@ class PlayState extends MusicBeatState
 			sprO.playAnim('confirm', true);
 			sprO.resetAnim = holdTime;
 		}
+	}
+
+	/**
+	 * v274：对方箭头的「我方 botplay」结算方式（仅普通模式，超性路径不走这里）。
+	 *
+	 * 对着 botLiteHit 抄的同一套思路，只是这次伺候的是 `!mustPress` 那一侧：
+	 *  1) 角色动作每 lane 每帧最多播一次，长条只续 holdTimer 不重播 —— 高 NPS 下不再每颗打断一次动作；
+	 *  2) 判定线点亮照做，但不再每颗都去 notes.members.indexOf(note)（那是 O(n)，万级物量下是平方级开销）；
+	 *  3) 不调 lua / hscript 的 opponentNoteHitPre / opponentNoteHit，省掉每颗两次脚本派发；
+	 *  4) 喷溅、物量统计、连击数字、hitByOpponent 标记全部按原口径保留。
+	 */
+	public function oppLiteHitNote(note:Note):Void
+	{
+		if (note == null) return;
+
+		if (!note.isSustainNote) oppHits++;
+
+		if (songName != 'tutorial')
+			camZooming = true;
+
+		var selfAutoN:Bool = isSelfLane(note);
+		var autoChar:Character = selfAutoN ? boyfriend : dad;
+
+		if (note.noteType == 'Hey!' && autoChar != null && autoChar.animOffsets.exists('hey'))
+		{
+			autoChar.playAnim('hey', true);
+			autoChar.specialAnim = true;
+			autoChar.heyTimer = 0.6;
+		}
+		else if (!note.noAnimation && autoChar != null)
+		{
+			var lane:Int = Std.int(Math.abs(Math.min(3, note.noteData)));
+			var laneBit:Int = 1 << lane;
+			if (oppLiteFrameSeen != animFrameNo) { oppLiteFrameSeen = animFrameNo; oppLiteLanes = 0; }
+
+			if (note.isSustainNote)
+			{
+				// 长条段：只续住动作，不重播 sing
+				if ((oppLiteLanes & laneBit) == 0)
+				{
+					oppLiteLanes |= laneBit;
+					autoChar.holdTimer = 0;
+				}
+			}
+			else if ((oppLiteLanes & laneBit) == 0)
+			{
+				// 每 lane 每帧只播一次，JSE / botLiteHit 的同款去重
+				oppLiteLanes |= laneBit;
+				var altAnim:String = note.animSuffix;
+				if (SONG.notes[curSection] != null)
+					if (SONG.notes[curSection].altAnim && !SONG.notes[curSection].gfSection)
+						altAnim = '-alt';
+
+				var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length - 1, note.noteData)))] + altAnim;
+				if (note.gfNote && gf != null)
+				{
+					gf.playAnim(animToPlay, true);
+					gf.holdTimer = 0;
+				}
+				else
+				{
+					autoChar.playAnim(animToPlay, true);
+					autoChar.holdTimer = 0;
+				}
+			}
+		}
+
+		if (opponentVocals.length <= 0 && vocals != null) vocals.volume = 1;
+		strumPlayAnim(!selfAutoN, Std.int(Math.abs(note.noteData)), ART_CONFIRM_SEC / playbackRate);
+		note.hitByOpponent = true;
+
+		// 喷溅按原口径保留（受「打击特效」开关控制，长条不出）
+		if (ClientPrefs.data.splashFx && !note.isSustainNote && note.noteSplashData != null && !note.noteSplashData.disabled)
+			spawnNoteSplashOnNote(note, !selfAutoN);
+
+		// v244 口径不变：普通模式 botplay + 「连击含对手物量」时才弹数字
+		if (!note.isSustainNote && cpuControlled && ClientPrefs.data.comboWithOpponent && ClientPrefs.data.showComboText)
+			popUpScore(note, true, true, combo + oppHits);
+
+		if (!note.isSustainNote) invalidateNote(note);
 	}
 
 	// Hold notes
