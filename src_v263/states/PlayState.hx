@@ -185,6 +185,8 @@ class PlayState extends MusicBeatState
 
 	// v277：更好的长条特效 —— JSE 式长按持续喷溅（8 条：0-3 我方，4-7 对方）
 	public var grpHoldSplashes:FlxTypedGroup<SustainSplash>;
+	var spHoldHitDbg:Int = 0;   // v280 诊断计数
+	var spHoldTickDbg:Int = 0;  // v280 诊断计数
 	var spHoldSplashLane:Array<SustainSplash> = [null, null, null, null, null, null, null, null];
 
 	public var camZooming:Bool = false;
@@ -3384,6 +3386,16 @@ class PlayState extends MusicBeatState
 				endNote.scrollFactor.set();
 				endNote.parent = swagNote;
 				endNote.correctionOffset = ClientPrefs.data.downScroll ? 0 : swagNote.height / 2;
+				// v281：尾段必须缩成「一格高」。
+				// Note 构造里只有「下一个 sustain 生成时」才会给前一个乘单格系数，
+				// 于是整条长条最后一个 note 永远停在 scale.y = 1（一整个帧高，远大于一格）。
+				// followStrumNote 的 downScroll 分支是 y -= (frameHeight * scale.y) - swagWidth/2，
+				// 尾段按整帧高上移，就被抬到长条中段、和拉满的 midNote 叠在一起；
+				// 原版逐格生成时每格都是单格高，所以不显；合并后只剩两段，这个差额就暴露了。
+				endNote.scale.y *= (Conductor.stepCrochet / 100 * 1.05 * spSpeed);
+				endNote.scale.y *= Note.SUSTAIN_SIZE / endNote.frameHeight;
+				endNote.scale.y /= playbackRate;
+				endNote.updateHitbox();
 				if (gottaHitNote) endNote.x += FlxG.width / 2;
 				else if(ClientPrefs.data.middleScroll)
 				{
@@ -5691,6 +5703,11 @@ class PlayState extends MusicBeatState
 			// v247：同上（cpuControlled 走 goodNoteHit 的兜底路径也统一总和口径）
 			popUpScore(note, false, false, (cpuControlled && ClientPrefs.data.comboWithOpponent) ? (combo + oppHits) : null);
 
+			// v280 诊断：长条头命中时把判定条件落到日志（每 8 次记一条）
+			if (spHoldHitDbg++ % 8 == 0)
+				SustainSplash.dbg('命中长条头 susLen=' + Std.int(note.sustainLength)
+					+ ' opt=' + ClientPrefs.data.spBetterHoldSplash
+					+ ' noteData=' + note.noteData + ' oppLane=' + oppLane);
 			// v277：更好的长条特效 —— 长条头部命中时起一条持续喷溅，跟着箭头一直到尾巴
 			if (ClientPrefs.data.spBetterHoldSplash && note.sustainLength > 0)
 			{
@@ -5793,9 +5810,11 @@ class PlayState extends MusicBeatState
 	 */
 	public function startHoldSplash(strum:StrumNote, lane:Int, endT:Float):Void
 	{
-		if (!ClientPrefs.data.spBetterHoldSplash) return;
-		if (strum == null || grpHoldSplashes == null) return;
-		if (lane < 0 || lane >= 8) return;
+		// v280 诊断
+		if (!ClientPrefs.data.spBetterHoldSplash) { SustainSplash.dbg('startHoldSplash 早退：开关关着'); return; }
+		if (strum == null || grpHoldSplashes == null) { SustainSplash.dbg('startHoldSplash 早退：strum=' + (strum == null) + ' grp=' + (grpHoldSplashes == null)); return; }
+		if (lane < 0 || lane >= 8) { SustainSplash.dbg('startHoldSplash 早退：lane=' + lane); return; }
+		SustainSplash.dbg('startHoldSplash 进入 lane=' + lane + ' endT=' + Std.int(endT) + ' now=' + Std.int(Conductor.songPosition));
 
 		var s:SustainSplash = spHoldSplashLane[lane];
 		if (s == null || !s.alive)
@@ -5826,6 +5845,9 @@ class PlayState extends MusicBeatState
 		}
 
 		var now:Float = Conductor.songPosition;
+		// v280 诊断：每 180 帧记一次 spHoldEnd（超性路径全靠它）
+		if (spHoldTickDbg++ % 180 == 0)
+			SustainSplash.dbg('tick now=' + Std.int(now) + ' spHoldEnd=' + [for (e in spHoldEnd) Std.int(e)].join(','));
 		for (i in 0...8)
 		{
 			var endT:Float = spHoldEnd[i];

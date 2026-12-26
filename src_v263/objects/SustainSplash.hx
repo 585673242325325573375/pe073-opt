@@ -48,6 +48,24 @@ class SustainSplash extends FlxSprite
 	/** 图集缺失时只报一次，别每帧刷屏 */
 	static var warnedMissing:Bool = false;
 
+	// ===== v280 诊断：把状态落到 exe 同目录的 holdSplash_debug.txt =====
+	// Windows release 版 trace 看不到（无控制台），所以直接写文件。限 600 行，避免拖慢。
+	static var dbgLines:Int = 0;
+	public static function dbg(msg:String):Void
+	{
+		#if sys
+		if (dbgLines > 600) return;
+		dbgLines++;
+		try
+		{
+			var f:sys.io.FileOutput = sys.io.File.append('holdSplash_debug.txt', false);
+			f.writeString('[t=' + Std.int(Conductor.songPosition) + '] ' + msg + '\n');
+			f.close();
+		}
+		catch (e:Dynamic) {}
+		#end
+	}
+
 	/** 松手判定宽限（ms）：起喷溅后这段时间内不因 strum 回 static 收尾 */
 	static inline var RELEASE_GRACE_MS:Float = 300;
 
@@ -67,8 +85,8 @@ class SustainSplash extends FlxSprite
 		if (!warnedMissing)
 		{
 			warnedMissing = true;
-			if (!atlasReady) trace('[HoldSplash] 图集缺失，长按喷溅将不可见。查过: ' + p1 + ' | ' + p2 + ' | ' + p3);
-			else trace('[HoldSplash] 图集就绪: ' + (FileSystem.exists(p2) ? p2 : (FileSystem.exists(p3) ? p3 : p1)));
+			if (!atlasReady) dbg('图集缺失 p1=' + p1 + ' | p2=' + p2 + ' | p3=' + p3 + ' => 长按喷溅不可能显示');
+			else dbg('图集命中 ' + (FileSystem.exists(p2) ? p2 : (FileSystem.exists(p3) ? p3 : p1)));
 		}
 		#else
 		atlasReady = true;
@@ -87,7 +105,9 @@ class SustainSplash extends FlxSprite
 			// v279：不要加 offset —— Sparrow 帧已含 frameX/frameY，JSE 原版此处为空
 			offset.set(0, 0);
 			antialiasing = ClientPrefs.data.antialiasing;
-			trace('[HoldSplash] 图集帧数=' + frames.numFrames);
+			dbg('hasAtlas=true 帧数=' + frames.numFrames + ' animHold=' + (animation.getByName('hold') != null)
+				+ ' animEnd=' + (animation.getByName('end') != null)
+				+ ' frameW=' + frameWidth + ' frameH=' + frameHeight);
 		}
 		else
 		{
@@ -125,13 +145,18 @@ class SustainSplash extends FlxSprite
 				&& strumNote.animation.curAnim.name == 'static');
 			if (isStatic && (Conductor.songPosition - splashStartT) > RELEASE_GRACE_MS)
 			{
+				dbg('finish 原因=松手 static lane=' + laneIdx + ' 存活=' + Std.int(Conductor.songPosition - splashStartT) + 'ms');
 				finish();
 				return;
 			}
 		}
 
 		// 到点：长按结束
-		if (holdEndT > 0 && Conductor.songPosition >= holdEndT) finish();
+		if (holdEndT > 0 && Conductor.songPosition >= holdEndT)
+		{
+			dbg('finish 原因=到点 lane=' + laneIdx + ' holdEndT=' + Std.int(holdEndT));
+			finish();
+		}
 	}
 
 	/**
@@ -165,6 +190,10 @@ class SustainSplash extends FlxSprite
 		}
 
 		setPosition(strum.x, strum.y);
+		dbg('setup lane=' + lane + ' endT=' + Std.int(endT) + ' now=' + Std.int(Conductor.songPosition)
+			+ ' hasAtlas=' + hasAtlas + ' alive=' + alive + ' exists=' + exists
+			+ ' x=' + Std.int(x) + ' y=' + Std.int(y) + ' a=' + alpha + ' vis=' + visible
+			+ ' curAnim=' + (animation.curAnim == null ? 'null' : animation.curAnim.name));
 	}
 
 	/** 收尾：播一次 end 再销毁 */
