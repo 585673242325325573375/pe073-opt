@@ -59,7 +59,7 @@ class ChartingState extends MusicBeatState
 	 * 原来这里的 FlxText 都不设字体，走 flixel 默认字体（无中文字形），
 	 * 直接塞中文会显示成方块，所以汉化必须一起换字体。
 	 */
-	function cjText(x:Float, y:Float, w:Float, txt:String, size:Int = 12):FlxText
+	function cjText(x:Float, y:Float, w:Float, txt:String = "", size:Int = 12):FlxText
 	{
 		var t:FlxText = new FlxText(x, y, w, txt, size);
 		t.setFormat(Paths.font('vcr.ttf'), size, FlxColor.WHITE, LEFT);
