@@ -3362,7 +3362,8 @@ class PlayState extends MusicBeatState
 				midNote.scale.y *= Note.SUSTAIN_SIZE / midNote.frameHeight;
 				midNote.scale.y /= playbackRate;
 				midNote.spMergedSus = floorSus;
-				midNote.scale.y *= floorSus;
+				// v282：尾段高度砍一半，这半格由中段贴图补齐（总长度仍是 floorSus + 1 格）
+				midNote.scale.y *= (floorSus + 0.5);
 				midNote.updateHitbox();
 				midNote.correctionOffset = ClientPrefs.data.downScroll ? 0 : swagNote.height / 2;
 				if (gottaHitNote) midNote.x += FlxG.width / 2;
@@ -3395,6 +3396,8 @@ class PlayState extends MusicBeatState
 				endNote.scale.y *= (Conductor.stepCrochet / 100 * 1.05 * spSpeed);
 				endNote.scale.y *= Note.SUSTAIN_SIZE / endNote.frameHeight;
 				endNote.scale.y /= playbackRate;
+				// v282：尾段只占半格（用户要求：尾巴太长，砍一半，另一半交给中段贴图）
+				endNote.scale.y *= 0.5;
 				endNote.updateHitbox();
 				if (gottaHitNote) endNote.x += FlxG.width / 2;
 				else if(ClientPrefs.data.middleScroll)
@@ -5825,7 +5828,10 @@ class PlayState extends MusicBeatState
 			if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
 			spHoldSplashLane[lane] = s;
 		}
-		s.byTimeOnly = false;   // 普通模式有真实命中，strum 会持续 confirm，松手就能收
+		// v282：普通模式也走「按时间收尾」。
+		// guitarHeroSustains 默认开启，长条按一下就整条算完，strum 会立刻回 static，
+		// 靠「松手」判断会把喷溅当场收掉 —— 这就是普通模式一直看不到长按喷溅的原因。
+		s.byTimeOnly = true;
 		s.setupHoldSplash(strum, lane, endT);
 	}
 

@@ -43,6 +43,10 @@ class SustainSplash extends FlxSprite
 	/** 只按时间收尾、不看 strum 是否回 static（超级性能模式用：那档没有逐颗命中，strum 不会持续 confirm） */
 	public var byTimeOnly:Bool = false;
 
+	/** v282：喷溅着色器 —— 与 NoteSplash 同一套 PixelSplashShader，
+	 *  挂上之后长按喷溅会跟随箭头颜色，也能被 noteNoShader / 颜色设置统一管。 */
+	public var rgbShader:NoteSplash.PixelSplashShaderRef;
+
 	var hasAtlas:Bool = false;
 	var ending:Bool = false;
 	/** 图集缺失时只报一次，别每帧刷屏 */
@@ -98,12 +102,30 @@ class SustainSplash extends FlxSprite
 			hasAtlas = (frames != null);
 		}
 
+		// v282：着色器 —— 先建引用，挂不挂由 noteNoShader 决定（与 NoteSplash 同口径）
+		rgbShader = new NoteSplash.PixelSplashShaderRef();
+		shader = ClientPrefs.data.noteNoShader ? null : rgbShader.shader;
+		// 默认全白（不染色），保持图集原色；要跟随箭头颜色由 setShaderColor 另行写入
+		if (rgbShader != null && rgbShader.shader != null)
+		{
+			// 逐元素写，不整体重新赋值数组（uniform 数组换引用在某些平台会失效）
+			var n:Int = rgbShader.shader.r.value.length;
+			for (i in 0...n)
+			{
+				rgbShader.shader.r.value[i] = 1;
+				rgbShader.shader.g.value[i] = 1;
+				rgbShader.shader.b.value[i] = 1;
+			}
+			rgbShader.shader.mult.value[0] = 1;
+		}
+
 		if (hasAtlas)
 		{
 			animation.addByPrefix('hold', 'hold', 24, true);
 			animation.addByPrefix('end', 'end', 24, false);
-			// v279：不要加 offset —— Sparrow 帧已含 frameX/frameY，JSE 原版此处为空
-			offset.set(0, 0);
+			// v282：整块往左上挪 √2 个箭头宽度（FlxSprite 的 offset 正值 = 图往左上移）
+			var d:Float = Math.sqrt(2) * Note.swagWidth;
+			offset.set(d, d);
 			antialiasing = ClientPrefs.data.antialiasing;
 			dbg('hasAtlas=true 帧数=' + frames.numFrames + ' animHold=' + (animation.getByName('hold') != null)
 				+ ' animEnd=' + (animation.getByName('end') != null)
@@ -138,7 +160,10 @@ class SustainSplash extends FlxSprite
 		// 松手：strum 回到静止帧，收尾。
 		// 带 RELEASE_GRACE_MS 宽限：自动演奏的 resetAnim 会让 strum 0.18 秒后自己回 static，
 		// 不加宽限的话刚起就被收掉（这就是「开了看不见」的第二个原因）。
-		if (!byTimeOnly)
+		// v282：松手判定只在「真需要按住」的情况下用。
+		// guitarHeroSustains 开着（默认就是开）时长条按一下就整条算完，strum 立刻回 static，
+		// 按这个判断会当场把喷溅收掉 —— 那正是「普通模式完全没有长按喷溅」的原因。
+		if (!byTimeOnly && !ClientPrefs.data.guitarHeroSustains)
 		{
 			var isStatic:Bool = (strumNote.animation != null
 				&& strumNote.animation.curAnim != null
