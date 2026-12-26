@@ -1,4 +1,6 @@
-# v277 build — 更好的长条特效（JSE 式长按持续喷溅，两档通用）+ hcc 两档可用 + 全量建树
+# v278 build — v273 底座 + v274 对方 botplay 结算 + v277 更好的长条特效
+# 明确不含 v275（拆 8MB 墙）与 v276（转表限定超性）：Song.hx 保持 v273 原样，
+# 即 <8MB 正常 Json.parse 建树、>8MB 自动转定长表。
 # 用「官方 0.7.3 提供 assets + v263.1 全量 source 覆盖」的方式出包，
 # 不跑 v209 那条线的 patch / 后处理步骤（v263.1 里已原生包含）。
 
@@ -31,7 +33,7 @@ jobs:
           copy /Y res_v263\fonts\vcr.ttf engine\assets\fonts\vcr.ttf > nul
           xcopy /E /I /Y res_v263\mobile engine\assets\mobile > nul
           if not exist engine\assets\mobile echo MOBILE_MISSING
-          rem v277：长条特效图集（holdSplash）—— 必须进包，否则开关看得见、效果看不见
+          rem v278：长条特效图集（holdSplash）—— 必须进包，否则开关看得见、效果看不见
           xcopy /E /I /Y res_v263\images\noteSplashes engine\assets\shared\images\noteSplashes > nul
           if not exist engine\assets\shared\images\noteSplashes\holdSplashes\holdSplash.png echo HOLDSPLASH_MISSING
         shell: cmd
@@ -141,5 +143,5 @@ jobs:
         with:
           tag_name: v263-${{ github.run_number }}
           name: PE073 v263 build ${{ github.run_number }}
-          body: "v277: 更好的长条特效 + hcc 两档可用 + 全量建树"
+          body: "v278: v273 底座 + 对方结算 + 更好的长条特效（不含拆墙/转表收窄）"
           files: Psych073_v263_bin.zip

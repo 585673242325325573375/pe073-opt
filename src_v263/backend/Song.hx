@@ -145,13 +145,7 @@ class Song
 		#end
 
 		var cacheLabel:String = '';
-		// v276：.hcc 缓存两档都能用。它不是「省内存的替代品」，而是把谱面换成定长表 + 按窗口
-		// 现场建 Note（spawnCacheNotes，见 PlayState 3806），判定、手打、按键全都照常走，
-		// 普通模式开它一样能玩，只是 SONG.notes[i].sectionNotes 会是空的（吃谱面数据的模组看不到）。
 		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts) cacheLabel = ChartCache.resolveLabel(cacheKey);
-		// 没走缓存的话，把上一首残留的静态状态清掉，别让 active 挂着把这一首也带成表模式。
-		// 注意必须放在 cacheLabel 判定之后：boot 成功后 active 本来就是 true，早清会把刚读的表清没。
-		if (cacheLabel.length == 0 && ChartCache.active) ChartCache.clear();
 		if (cacheLabel.length > 0)
 		{
 			var cachedChart:SwagSong = cast ChartCache.boot(cacheKey, cacheLabel);
@@ -181,14 +175,12 @@ class Song
 			}
 		}
 
-		// ===== 文本直转定长表：v276 起只给超级性能模式用 =====
-		// 走表 → generateSong 不建 sectionNotes、不 new Note → 引擎变成纯视觉 + 批量记账。
-		// 那正是超级性能模式要的形态，但普通模式靠它就没法玩了：判定、手打、依赖谱面数据的
-		// 更要紧的是它没有磁盘缓存、也没经过 .hcc 那套校验，自动把任何谱都转表太冒险。
-		// 所以只留给超级性能模式，普通模式一律往下走完整的 Json.parse，
-		// 老老实实建 anon 树、老老实实把每一颗 Note 都 new 出来。
+		// ===== 大谱面：不建全谱 anon 树 =====
+		// Json.parse 会给每颗 note 建一个 anon object（150~200B），5000 万颗光树就 8GB+，
+		// 再加上整段文本，16G 机器直接 OOM —— 这就是「没有 hcc 就打不开高物量谱面」的真因。
+		// 这里直接把文本按分节切片、逐节转成 12B/颗 的定长表（等价于内存里的 hcc），再走懒实例化。
 		#if sys
-		if (ClientPrefs.data.superPerf && !editorLoad && jsonInput != 'events')
+		if (!editorLoad && jsonInput != 'events')
 		{
 			var bigPath:String = null;
 			#if MODS_ALLOWED
@@ -204,16 +196,19 @@ class Song
 			{
 				var fsz:Float = 0;
 				try fsz = FileSystem.stat(bigPath).size catch (e:Dynamic) {}
-				var bigRaw:String = File.getContent(bigPath);
-				var streamed:Dynamic = ChartCache.loadFromJsonString(cacheKey, bigRaw);
-				bigRaw = null;
-				if (streamed != null)
+				if (fsz > 8388608)
 				{
-					if (ClientPrefs.data.stageFromJson) applyStage(streamed, folder, jsonInput);
-					ChartCache.stubJson = jsonInput;
-					ChartCache.stubFolder = (folder == null) ? '' : folder;
-					trace('[Song] superPerf json -> table (' + Std.int(fsz / 1024) + 'KB)');
-					return cast streamed;
+					var bigRaw:String = File.getContent(bigPath);
+					var streamed:Dynamic = ChartCache.loadFromJsonString(cacheKey, bigRaw);
+					bigRaw = null;
+					if (streamed != null)
+					{
+						if (ClientPrefs.data.stageFromJson) applyStage(streamed, folder, jsonInput);
+						ChartCache.stubJson = jsonInput;
+						ChartCache.stubFolder = (folder == null) ? '' : folder;
+						trace('[Song] big json (' + Std.int(fsz / 1048576) + 'MB) -> table');
+						return cast streamed;
+					}
 				}
 			}
 		}
