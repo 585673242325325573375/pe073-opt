@@ -2179,7 +2179,8 @@ class PlayState extends MusicBeatState
 		var fxOnTick:Bool = ClientPrefs.data.superPerf && (ClientPrefs.data.strumFx || ClientPrefs.data.charAnim);
 		var needSplash:Bool = ClientPrefs.data.spSplashFx;
 		// v277：长条持续喷溅也要靠这次扫描刷新 spHoldEnd（每侧每轨的长按截止时间）
-		if (ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx) needSplash = true;
+		// v279：长条喷溅需要这次扫描刷新 spHoldEnd（超性路径全靠它），不能受 splashFx 约束
+		if (ClientPrefs.data.spBetterHoldSplash) needSplash = true;
 		if (spSettlePtr > settleFrom && (fxOnTick || needSplash))
 		{
 			spScanSettleLanes(settleFrom, spSettlePtr);
@@ -2192,7 +2193,9 @@ class PlayState extends MusicBeatState
 		}
 
 		// v277：长按喷溅每帧推进（放在扫描外面，长按期间即使没有新音符命中也要保持喷溅跟随）
-		if (ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx) spHoldSplashTick();
+		// v279：长按喷溅是独立开关，不再依赖短喷溅总开关 splashFx
+		//（原来卡 splashFx，关了短喷溅整套长条特效就不工作，表现就是「开了没反应」）
+		if (ClientPrefs.data.spBetterHoldSplash) spHoldSplashTick();
 
 		// 判定图 / 连击字：默认照弹。艺术字限速开关开 = 最多 60 次/秒；关 = 不限速（每帧都弹）
 		// 玩家侧有命中：按原版口径弹评级+连击；
@@ -5590,7 +5593,7 @@ class PlayState extends MusicBeatState
 			popUpScore(note, true, true, combo + oppHits);
 
 		// v277：更好的长条特效 —— 对手侧长条同理（跟随该音符所属的那一组箭头）
-		if (!note.isSustainNote && ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx
+		if (!note.isSustainNote && ClientPrefs.data.spBetterHoldSplash
 			&& note.sustainLength > 0 && !note.noteSplashData.disabled)
 		{
 			var hLaneO:Int = Std.int(Math.abs(note.noteData)) & 3;
@@ -5689,7 +5692,7 @@ class PlayState extends MusicBeatState
 			popUpScore(note, false, false, (cpuControlled && ClientPrefs.data.comboWithOpponent) ? (combo + oppHits) : null);
 
 			// v277：更好的长条特效 —— 长条头部命中时起一条持续喷溅，跟着箭头一直到尾巴
-			if (ClientPrefs.data.spBetterHoldSplash && ClientPrefs.data.splashFx && note.sustainLength > 0)
+			if (ClientPrefs.data.spBetterHoldSplash && note.sustainLength > 0)
 			{
 				var hLane:Int = Std.int(Math.abs(note.noteData)) & 3;
 				var hStrum:StrumNote = (oppLane ? opponentStrums : playerStrums).members[hLane];
@@ -5799,7 +5802,8 @@ class PlayState extends MusicBeatState
 		{
 			s = grpHoldSplashes.recycle(SustainSplash);
 			if (s == null) return;
-			grpHoldSplashes.add(s);
+			s.reset(0, 0);   // v279：recycle 不会自动 reset，kill 过的对象 alive 仍是 false，不 reset 就永远不画
+			if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
 			spHoldSplashLane[lane] = s;
 		}
 		s.byTimeOnly = false;   // 普通模式有真实命中，strum 会持续 confirm，松手就能收
@@ -5836,7 +5840,8 @@ class PlayState extends MusicBeatState
 				{
 					s = grpHoldSplashes.recycle(SustainSplash);
 					if (s == null) continue;
-					grpHoldSplashes.add(s);
+					s.reset(0, 0);   // v279：recycle 不会自动 reset，kill 过的对象 alive 仍是 false，不 reset 就永远不画
+					if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
 					spHoldSplashLane[i] = s;
 					s.byTimeOnly = true;   // 超性没有逐颗命中，strum 不会持续 confirm，只能靠时间收尾
 					s.setupHoldSplash(strum, i, endT);

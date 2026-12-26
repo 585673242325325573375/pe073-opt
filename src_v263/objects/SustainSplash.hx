@@ -1,7 +1,7 @@
 package objects;
 
 /**
- * 更好的长条特效（v277）：JSE 式「长按持续喷溅」。
+ * 更好的长条特效（v279）：JSE 式「长按持续喷溅」。
  *
  * 移植自 JSE 1.51.1 的 play/objects/SustainSplash.hx
  * （那份代码本身来自 Psych Online，credit: NotMagniill / Snirozu）。
@@ -12,7 +12,19 @@ package objects;
  *      普通模式 = 命中瞬间的 songPosition + 长条剩余时长
  *      超级性能模式 = spHoldEnd[lane]（时间轴上算好的长按截止时间）
  *    这样两种模式共用同一套收尾逻辑，超性下每帧调用不会重置动画。
- *  - 松手判定沿用 JSE：strum 回到 static 就立刻收
+ *  - 松手判定沿用 JSE（strum 回到 static 就收），但带 300ms 宽限：
+ *      自动演奏/botplay 走 strumPlayAnim 会把 resetAnim 设成 0.18 秒，
+ *      strum 0.18 秒后自己弹回 static，按 JSE 原始口径会当场把喷溅收掉，
+ *      表现就是「开了也看不见」。所以起喷溅后 300ms 内一律不因 static 收尾，
+ *      之后仍按 JSE 口径（松手即收）。时间到 holdEndT 同样收。
+ *
+ * v279 修的两个真问题（这两条是「开了完全看不见」的主因）：
+ *  1) 原移植里多加了 offset.set(106.25, 100)。Sparrow 图集的 frameX/frameY 已经由
+ *     FlxAtlasFrames 写进每帧的 offset，再叠一层 106/100 会把整张溅射图挪到箭头左上方，
+ *     实际画在离箭头很远的地方（甚至跑出可视区）。JSE 原版根本没有这一行，已删。
+ *  2) 原移植里多加了 scrollFactor.set()（置 0,0）。JSE 原版没设，走默认 (1,1)。
+ *     noteGroup 虽然挂在 camHUD 下，但 camHUD.zoom 会随 Add Camera Zoom 事件变化，
+ *     scrollFactor 0 的对象不跟着缩放定位，镜头一 zoom 就偏。已删，回默认。
  */
 class SustainSplash extends FlxSprite
 {
@@ -24,6 +36,8 @@ class SustainSplash extends FlxSprite
 	public var laneIdx:Int = -1;
 	/** 长按结束的绝对时间（ms，Conductor.songPosition 口径） */
 	public var holdEndT:Float = 0;
+	/** 起喷溅时的 songPosition，用于松手判定的宽限窗口 */
+	public var splashStartT:Float = 0;
 	/** 是否已经 setup 过（超性 tick 用它判断要不要重新起一条） */
 	public var started:Bool = false;
 	/** 只按时间收尾、不看 strum 是否回 static（超级性能模式用：那档没有逐颗命中，strum 不会持续 confirm） */
@@ -31,6 +45,11 @@ class SustainSplash extends FlxSprite
 
 	var hasAtlas:Bool = false;
 	var ending:Bool = false;
+	/** 图集缺失时只报一次，别每帧刷屏 */
+	static var warnedMissing:Bool = false;
+
+	/** 松手判定宽限（ms）：起喷溅后这段时间内不因 strum 回 static 收尾 */
+	static inline var RELEASE_GRACE_MS:Float = 300;
 
 	public function new()
 	{
@@ -44,6 +63,13 @@ class SustainSplash extends FlxSprite
 		var p2:String = 'assets/shared/images/' + defaultNoteHoldSplash + '.png';
 		var p3:String = 'assets/images/' + defaultNoteHoldSplash + '.png';
 		atlasReady = FileSystem.exists(p1) || FileSystem.exists(p2) || FileSystem.exists(p3);
+
+		if (!warnedMissing)
+		{
+			warnedMissing = true;
+			if (!atlasReady) trace('[HoldSplash] 图集缺失，长按喷溅将不可见。查过: ' + p1 + ' | ' + p2 + ' | ' + p3);
+			else trace('[HoldSplash] 图集就绪: ' + (FileSystem.exists(p2) ? p2 : (FileSystem.exists(p3) ? p3 : p1)));
+		}
 		#else
 		atlasReady = true;
 		#end
@@ -58,8 +84,10 @@ class SustainSplash extends FlxSprite
 		{
 			animation.addByPrefix('hold', 'hold', 24, true);
 			animation.addByPrefix('end', 'end', 24, false);
-			offset.set(106.25, 100);
+			// v279：不要加 offset —— Sparrow 帧已含 frameX/frameY，JSE 原版此处为空
+			offset.set(0, 0);
 			antialiasing = ClientPrefs.data.antialiasing;
+			trace('[HoldSplash] 图集帧数=' + frames.numFrames);
 		}
 		else
 		{
@@ -68,7 +96,7 @@ class SustainSplash extends FlxSprite
 			offset.set(0, 0);
 		}
 
-		scrollFactor.set();
+		// v279：不要设 scrollFactor（JSE 原版没有这一行，走默认 1,1）
 	}
 
 	override function update(elapsed:Float):Void
@@ -84,19 +112,26 @@ class SustainSplash extends FlxSprite
 
 		if (!hasAtlas) return;
 
-		// 松手：strum 回到静止帧，立刻收尾（超性那档只看时间，不做这个判断）
-		if (!byTimeOnly && !ending && animation.curAnim != null && animation.curAnim.name == 'hold'
-			&& strumNote.animation != null && strumNote.animation.curAnim != null
-			&& strumNote.animation.curAnim.name == 'static')
+		var holdAnim:Bool = (animation.curAnim != null && animation.curAnim.name == 'hold');
+		if (!holdAnim || ending) return;
+
+		// 松手：strum 回到静止帧，收尾。
+		// 带 RELEASE_GRACE_MS 宽限：自动演奏的 resetAnim 会让 strum 0.18 秒后自己回 static，
+		// 不加宽限的话刚起就被收掉（这就是「开了看不见」的第二个原因）。
+		if (!byTimeOnly)
 		{
-			finish();
-			return;
+			var isStatic:Bool = (strumNote.animation != null
+				&& strumNote.animation.curAnim != null
+				&& strumNote.animation.curAnim.name == 'static');
+			if (isStatic && (Conductor.songPosition - splashStartT) > RELEASE_GRACE_MS)
+			{
+				finish();
+				return;
+			}
 		}
 
 		// 到点：长按结束
-		if (!ending && animation.curAnim != null && animation.curAnim.name == 'hold'
-			&& holdEndT > 0 && Conductor.songPosition >= holdEndT)
-			finish();
+		if (holdEndT > 0 && Conductor.songPosition >= holdEndT) finish();
 	}
 
 	/**
@@ -110,6 +145,7 @@ class SustainSplash extends FlxSprite
 		strumNote = strum;
 		laneIdx = lane;
 		holdEndT = endT;
+		splashStartT = Conductor.songPosition;
 		ending = false;
 		started = true;
 		alpha = 1;
