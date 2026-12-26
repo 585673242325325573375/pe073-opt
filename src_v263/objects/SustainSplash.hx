@@ -50,7 +50,7 @@ class SustainSplash extends FlxSprite
 	public var rgbShader:NoteSplash.PixelSplashShaderRef;
 
 	/** v285：纵向微调（px）。正数 = 往下。实测横坐标已对齐，纵向差 40。 */
-	static inline var SPLASH_Y_NUDGE:Float = 40;
+	static inline var SPLASH_Y_NUDGE:Float = 20;
 
 	var hasAtlas:Bool = false;
 	var ending:Bool = false;

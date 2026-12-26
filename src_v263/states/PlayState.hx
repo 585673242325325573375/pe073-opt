@@ -3386,8 +3386,17 @@ class PlayState extends MusicBeatState
 				endNote.ignoreNote = true;
 				endNote.scrollFactor.set();
 				endNote.parent = swagNote;
-				// v286：v281/v282 的尾段缩放补丁全部撤回 —— 长条生成回到 v273 原始逻辑
 				endNote.correctionOffset = ClientPrefs.data.downScroll ? 0 : swagNote.height / 2;
+				// v288：尾段必须单独归一成「一格高」。
+				// Note 构造里只有「生成下一个 sustain 时」才会给前一个乘单格系数，
+				// 所以整条长条的最后一个 note（就是这段 endNote）scale.y 永远停在 1 = 一整个帧高（400px），
+				// 而 followStrumNote 的 downScroll 分支是 y -= (frameHeight*scale.y) - swagWidth/2，
+				// 尾段按整帧高上移 → 被抬进中段，和中段贴图叠在一起，中间就出现那块偏亮的方块接缝。
+				// v273 逐格生成时每格都是单格高，所以这个差额不显；合并成两段后必须自己补。
+				endNote.scale.y *= (Conductor.stepCrochet / 100 * 1.05 * spSpeed);
+				endNote.scale.y *= Note.SUSTAIN_SIZE / endNote.frameHeight;
+				endNote.scale.y /= playbackRate;
+				endNote.updateHitbox();
 				if (gottaHitNote) endNote.x += FlxG.width / 2;
 				else if(ClientPrefs.data.middleScroll)
 				{
