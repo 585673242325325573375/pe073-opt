@@ -1,5 +1,7 @@
 package objects;
 
+import shaders.RGBPalette;
+
 /**
  * 更好的长条特效（v279）：JSE 式「长按持续喷溅」。
  *
@@ -102,30 +104,20 @@ class SustainSplash extends FlxSprite
 			hasAtlas = (frames != null);
 		}
 
-		// v282：着色器 —— 先建引用，挂不挂由 noteNoShader 决定（与 NoteSplash 同口径）
+		// v283：着色器 —— 与 NoteSplash 同一套 PixelSplashShader。
+		// 注意 PixelSplashShaderRef 的语义：mult 是「染色强度」，
+		// copyValues(null) 会把 mult 置 0（= 不着色，走图集原色）；
+		// 上一版把 rgb 写 1 且 mult 写 1，等于全强度白色覆盖 —— 这就是喷溅变白的原因。
 		rgbShader = new NoteSplash.PixelSplashShaderRef();
+		rgbShader.copyValues(null);
 		shader = ClientPrefs.data.noteNoShader ? null : rgbShader.shader;
-		// 默认全白（不染色），保持图集原色；要跟随箭头颜色由 setShaderColor 另行写入
-		if (rgbShader != null && rgbShader.shader != null)
-		{
-			// 逐元素写，不整体重新赋值数组（uniform 数组换引用在某些平台会失效）
-			var n:Int = rgbShader.shader.r.value.length;
-			for (i in 0...n)
-			{
-				rgbShader.shader.r.value[i] = 1;
-				rgbShader.shader.g.value[i] = 1;
-				rgbShader.shader.b.value[i] = 1;
-			}
-			rgbShader.shader.mult.value[0] = 1;
-		}
 
 		if (hasAtlas)
 		{
 			animation.addByPrefix('hold', 'hold', 24, true);
 			animation.addByPrefix('end', 'end', 24, false);
-			// v282：整块往左上挪 √2 个箭头宽度（FlxSprite 的 offset 正值 = 图往左上移）
-			var d:Float = Math.sqrt(2) * Note.swagWidth;
-			offset.set(d, d);
+			// v283：offset 归零 —— 位置在 setupHoldSplash 里按原版 NoteSplash 的公式对齐箭头
+			offset.set(0, 0);
 			antialiasing = ClientPrefs.data.antialiasing;
 			dbg('hasAtlas=true 帧数=' + frames.numFrames + ' animHold=' + (animation.getByName('hold') != null)
 				+ ' animEnd=' + (animation.getByName('end') != null)
@@ -148,7 +140,8 @@ class SustainSplash extends FlxSprite
 		if (strumNote == null) return;
 
 		// 位置 / 显隐 / 透明度全程跟着箭头
-		setPosition(strumNote.x, strumNote.y);
+		// v283：每帧跟随也用同一定位公式，否则 update 会把 setup 里对齐好的位置拽回箭头左上角
+		setPosition(strumNote.x - Note.swagWidth * 0.95, strumNote.y - Note.swagWidth);
 		visible = strumNote.visible;
 		alpha = strumNote.alpha;
 
@@ -214,7 +207,19 @@ class SustainSplash extends FlxSprite
 			}
 		}
 
-		setPosition(strum.x, strum.y);
+		// v283：对齐箭头 —— 直接用原版 NoteSplash.setupNoteSplash 的定位公式，
+		// 不再自己叠 sqrt2 偏移（上一版那样整块会飘到箭头左上外面去）。
+		setPosition(strum.x - Note.swagWidth * 0.95, strum.y - Note.swagWidth);
+
+		// v283：颜色跟着该列箭头的全局配色走（Note.globalRgbShaders 就是箭头自己的 RGBPalette）。
+		// 取不到时 copyValues(null) 把 mult 置 0，回到图集原色，不会再被染白。
+		if (shader != null && rgbShader != null)
+		{
+			var dir:Int = lane & 3;
+			var pal:RGBPalette = null;
+			if (dir >= 0 && dir < Note.globalRgbShaders.length) pal = Note.globalRgbShaders[dir];
+			rgbShader.copyValues(pal);
+		}
 		dbg('setup lane=' + lane + ' endT=' + Std.int(endT) + ' now=' + Std.int(Conductor.songPosition)
 			+ ' hasAtlas=' + hasAtlas + ' alive=' + alive + ' exists=' + exists
 			+ ' x=' + Std.int(x) + ' y=' + Std.int(y) + ' a=' + alpha + ' vis=' + visible

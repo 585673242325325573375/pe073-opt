@@ -5823,9 +5823,21 @@ class PlayState extends MusicBeatState
 		if (s == null || !s.alive)
 		{
 			s = grpHoldSplashes.recycle(SustainSplash);
-			if (s == null) return;
-			s.reset(0, 0);   // v279：recycle 不会自动 reset，kill 过的对象 alive 仍是 false，不 reset 就永远不画
-			if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
+			if (s != null)
+			{
+				s.reset(0, 0);   // v279：recycle 不会自动 reset，kill 过的对象 alive 仍是 false，不 reset 就永远不画
+				if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
+			}
+			else
+			{
+				// v284：池里只有一个预热对象，被第一条长条占走后 recycle 一直返回 null，
+				// 之前这里直接 return —— 于是「只有第一条长条有喷溅，其余全没有」，
+				// 普通模式连续手打时表现就是「完全没有长按喷溅」。没有就新建。
+				s = new SustainSplash();
+				grpHoldSplashes.add(s);
+			}
+			// v284：新建/复用的对象都显式绑 HUD 相机，避免被主相机也画一遍导致错位
+			s.cameras = [camHUD];
 			spHoldSplashLane[lane] = s;
 		}
 		// v282：普通模式也走「按时间收尾」。
@@ -5867,9 +5879,18 @@ class PlayState extends MusicBeatState
 				if (s == null || !s.alive || !s.started)
 				{
 					s = grpHoldSplashes.recycle(SustainSplash);
-					if (s == null) continue;
-					s.reset(0, 0);   // v279：recycle 不会自动 reset，kill 过的对象 alive 仍是 false，不 reset 就永远不画
-					if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
+					if (s != null)
+					{
+						s.reset(0, 0);   // v279：recycle 不会自动 reset，kill 过的对象 alive 仍是 false，不 reset 就永远不画
+						if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
+					}
+					else
+					{
+						// v284：池空就新建（同普通模式，池里只有 1 个预热对象）
+						s = new SustainSplash();
+						grpHoldSplashes.add(s);
+					}
+					s.cameras = [camHUD];
 					spHoldSplashLane[i] = s;
 					s.byTimeOnly = true;   // 超性没有逐颗命中，strum 不会持续 confirm，只能靠时间收尾
 					s.setupHoldSplash(strum, i, endT);
