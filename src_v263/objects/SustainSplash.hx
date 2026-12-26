@@ -49,8 +49,9 @@ class SustainSplash extends FlxSprite
 	 *  挂上之后长按喷溅会跟随箭头颜色，也能被 noteNoShader / 颜色设置统一管。 */
 	public var rgbShader:NoteSplash.PixelSplashShaderRef;
 
-	/** v285：纵向微调（px）。正数 = 往下。实测横坐标已对齐，纵向差 40。 */
-	static inline var SPLASH_Y_NUDGE:Float = 10;
+	/** v285：纵向微调（px）。正数 = 往下。实测横坐标已对齐，纵向差 40。
+	 *  v293：由 10 改为 15（在上一版基础上再下移 5px）。 */
+	static inline var SPLASH_Y_NUDGE:Float = 15;
 
 	var hasAtlas:Bool = false;
 	var ending:Bool = false;

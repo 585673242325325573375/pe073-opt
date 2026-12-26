@@ -5252,6 +5252,17 @@ class PlayState extends MusicBeatState
 				}
 			}
 
+			// v293：更好的长条特效 —— botplay 走的是本函数（JSE 式轻量结算），
+			// 完全不经过 goodNoteHit，所以长条头命中时没人点火，表现就是「开 botplay 没有长条特效」。
+			// 这里补一处：长条头到点就起一条持续喷溅，跟着箭头一直撑到尾巴。
+			if (ClientPrefs.data.spBetterHoldSplash && n.sustainLength > 0 && lane >= 0
+				&& (n.noteSplashData == null || !n.noteSplashData.disabled))
+			{
+				var hsAuto:StrumNote = (oppB ? opponentStrums : playerStrums).members[lane];
+				if (hsAuto != null)
+					startHoldSplash(hsAuto, (oppB ? 4 : 0) + lane, Conductor.songPosition + n.sustainLength);
+			}
+
 			// 判定艺术字 + 连击艺术字（bot 固定 Perfect）
 			combo++;
 			if (combo > maxComboSeen) maxComboSeen = combo;
@@ -5364,6 +5375,17 @@ class PlayState extends MusicBeatState
 		// 喷溅按原口径保留（受「打击特效」开关控制，长条不出）
 		if (ClientPrefs.data.splashFx && !note.isSustainNote && note.noteSplashData != null && !note.noteSplashData.disabled)
 			spawnNoteSplashOnNote(note, !selfAutoN);
+
+		// v293：更好的长条特效 —— 普通模式下对手音符走的是本函数（v274 的轻量结算），
+		// 不会进 opponentNoteHit，所以对手长条一直没有喷溅。这里按同样的口径补上。
+		if (!note.isSustainNote && ClientPrefs.data.spBetterHoldSplash && note.sustainLength > 0
+			&& (note.noteSplashData == null || !note.noteSplashData.disabled))
+		{
+			var hLaneO:Int = Std.int(Math.abs(note.noteData)) & 3;
+			var hStrumO:StrumNote = (!selfAutoN ? opponentStrums : playerStrums).members[hLaneO];
+			if (hStrumO != null)
+				startHoldSplash(hStrumO, (!selfAutoN ? 4 : 0) + hLaneO, Conductor.songPosition + note.sustainLength);
+		}
 
 		// v244 口径不变：普通模式 botplay + 「连击含对手物量」时才弹数字
 		if (!note.isSustainNote && cpuControlled && ClientPrefs.data.comboWithOpponent && ClientPrefs.data.showComboText)
