@@ -48,6 +48,23 @@ import flash.media.Sound;
 
 class ChartingState extends MusicBeatState
 {
+
+
+	/** v292：中文界面下取中文，英文界面下取英文 */
+	inline function L(en:String, zh:String):String
+		return backend.Lang.isEn() ? en : zh;
+
+	/**
+	 * v292：编辑器文本统一走 vcr.ttf（自带 CJK 字形）。
+	 * 原来这里的 FlxText 都不设字体，走 flixel 默认字体（无中文字形），
+	 * 直接塞中文会显示成方块，所以汉化必须一起换字体。
+	 */
+	function cjText(x:Float, y:Float, w:Float, txt:String, size:Int = 12):FlxText
+	{
+		var t:FlxText = new FlxText(x, y, w, txt, size);
+		t.setFormat(Paths.font('vcr.ttf'), size, FlxColor.WHITE, LEFT);
+		return t;
+	}
 	public static var noteTypeList:Array<String> = //Used for backwards compatibility with 0.1 - 0.3.2 charts, though, you should add your hardcoded custom note types here too.
 	[
 		'',
@@ -278,7 +295,7 @@ class ChartingState extends MusicBeatState
 		Conductor.mapBPMChanges(_song);
 		if(curSec >= _song.notes.length) curSec = _song.notes.length - 1;
 
-		bpmTxt = new FlxText(1000, 50, 0, "", 16);
+		bpmTxt = cjText(1000, 50, 0, "", 16);
 		bpmTxt.scrollFactor.set();
 		add(bpmTxt);
 
@@ -327,7 +344,8 @@ class ChartingState extends MusicBeatState
 		UI_box.y = 25;
 		UI_box.scrollFactor.set();
 
-		text =
+		// v292：操作提示汉化（中文界面走下面那份）
+		text = backend.Lang.isEn() ? (
 		"W/S or Mouse Wheel - Change Conductor's strum time
 		\nA/D - Go to the previous/next section
 		\nLeft/Right - Change Snap
@@ -343,11 +361,27 @@ class ChartingState extends MusicBeatState
 		\nEsc - Test your chart inside Chart Editor
 		\nEnter - Play your chart
 		\nQ/E - Decrease/Increase Note Sustain Length
-		\nSpace - Stop/Resume song";
+		\nSpace - Stop/Resume song") : (
+		"W/S 或 鼠标滚轮 - 调整判定线时间
+		\nA/D - 上一个小节 / 下一个小节
+		\n左/右 - 改变吸附精度
+		\n上/下 - 按吸附精度微调判定线时间" +
+		#if FLX_PITCH
+		"\n[ / ] - 调整歌曲播放速度（按住 SHIFT 更快）
+		\nALT + [ / ] - 重置播放速度" +
+		#end
+		"\n按住 Shift - 移动速度 x4
+		\n按住 Control 点击箭头 - 选中它
+		\nZ/X - 缩小 / 放大
+		\n
+		\nEsc - 在编辑器里试玩当前谱面
+		\nEnter - 直接开始游玩
+		\nQ/E - 缩短 / 加长长条长度
+		\n空格 - 暂停 / 继续歌曲");
 
 		var tipTextArray:Array<String> = text.split('\n');
 		for (i in 0...tipTextArray.length) {
-			var tipText:FlxText = new FlxText(UI_box.x, UI_box.y + UI_box.height + 8, 0, tipTextArray[i], 16);
+			var tipText:FlxText = cjText(UI_box.x, UI_box.y + UI_box.height + 8, 0, tipTextArray[i], 16);
 			tipText.y += i * 12;
 			tipText.setFormat(Paths.font("vcr.ttf"), 14, FlxColor.WHITE, LEFT/*, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK*/);
 			//tipText.borderSize = 2;
@@ -377,7 +411,7 @@ class ChartingState extends MusicBeatState
 		}
 		lastSong = currentSongName;
 
-		zoomTxt = new FlxText(10, 10, 0, "Zoom: 1 / 1", 16);
+		zoomTxt = cjText(10, 10, 0, "Zoom: 1 / 1", 16);
 		zoomTxt.scrollFactor.set();
 		add(zoomTxt);
 
@@ -609,13 +643,13 @@ class ChartingState extends MusicBeatState
 		tab_group_song.add(loadEventJson);
 		tab_group_song.add(stepperBPM);
 		tab_group_song.add(stepperSpeed);
-		tab_group_song.add(new FlxText(stepperBPM.x, stepperBPM.y - 15, 0, 'Song BPM:'));
-		tab_group_song.add(new FlxText(stepperBPM.x + 100, stepperBPM.y - 15, 0, 'Song Offset:'));
-		tab_group_song.add(new FlxText(stepperSpeed.x, stepperSpeed.y - 15, 0, 'Song Speed:'));
-		tab_group_song.add(new FlxText(player2DropDown.x, player2DropDown.y - 15, 0, 'Opponent:'));
-		tab_group_song.add(new FlxText(gfVersionDropDown.x, gfVersionDropDown.y - 15, 0, 'Girlfriend:'));
-		tab_group_song.add(new FlxText(player1DropDown.x, player1DropDown.y - 15, 0, 'Boyfriend:'));
-		tab_group_song.add(new FlxText(stageDropDown.x, stageDropDown.y - 15, 0, 'Stage:'));
+		tab_group_song.add(cjText(stepperBPM.x, stepperBPM.y - 15, 0, L('Song BPM:', '歌曲BPM：')));
+		tab_group_song.add(cjText(stepperBPM.x + 100, stepperBPM.y - 15, 0, L('Song Offset:', '歌曲偏移：')));
+		tab_group_song.add(cjText(stepperSpeed.x, stepperSpeed.y - 15, 0, L('Song Speed:', '歌曲速度：')));
+		tab_group_song.add(cjText(player2DropDown.x, player2DropDown.y - 15, 0, L('Opponent:', '对手角色：')));
+		tab_group_song.add(cjText(gfVersionDropDown.x, gfVersionDropDown.y - 15, 0, L('Girlfriend:', '女友角色：')));
+		tab_group_song.add(cjText(player1DropDown.x, player1DropDown.y - 15, 0, L('Boyfriend:', '玩家角色：')));
+		tab_group_song.add(cjText(stageDropDown.x, stageDropDown.y - 15, 0, L('Stage:', '舞台：')));
 		tab_group_song.add(player2DropDown);
 		tab_group_song.add(gfVersionDropDown);
 		tab_group_song.add(player1DropDown);
@@ -874,7 +908,7 @@ class ChartingState extends MusicBeatState
 			updateGrid();
 		});
 
-		tab_group_section.add(new FlxText(stepperBeats.x, stepperBeats.y - 15, 0, 'Beats per Section:'));
+		tab_group_section.add(cjText(stepperBeats.x, stepperBeats.y - 15, 0, L('Beats per Section:', '每小节拍数：')));
 		tab_group_section.add(stepperBeats);
 		tab_group_section.add(stepperSectionBPM);
 		tab_group_section.add(check_mustHitSection);
@@ -957,9 +991,9 @@ class ChartingState extends MusicBeatState
 		});
 		blockPressWhileScrolling.push(noteTypeDropDown);
 
-		tab_group_note.add(new FlxText(10, 10, 0, 'Sustain length:'));
-		tab_group_note.add(new FlxText(10, 50, 0, 'Strum time (in miliseconds):'));
-		tab_group_note.add(new FlxText(10, 90, 0, 'Note type:'));
+		tab_group_note.add(cjText(10, 10, 0, L('Sustain length:', '长条长度：')));
+		tab_group_note.add(cjText(10, 50, 0, L('Strum time (in miliseconds):', '击打时间（毫秒）：')));
+		tab_group_note.add(cjText(10, 90, 0, L('Note type:', '音符类型：')));
 		tab_group_note.add(stepperSusLength);
 		tab_group_note.add(strumTimeInputText);
 		tab_group_note.add(noteTypeDropDown);
@@ -1005,14 +1039,14 @@ class ChartingState extends MusicBeatState
 		eventPushedMap = null;
 		#end
 
-		descText = new FlxText(20, 200, 0, eventStuff[0][0]);
+		descText = cjText(20, 200, 0, eventStuff[0][0]);
 
 		var leEvents:Array<String> = [];
 		for (i in 0...eventStuff.length) {
 			leEvents.push(eventStuff[i][0]);
 		}
 
-		var text:FlxText = new FlxText(20, 30, 0, "Event:");
+		var text:FlxText = cjText(20, 30, 0, L("Event:", "事件："));
 		tab_group_event.add(text);
 		eventDropDown = new FlxUIDropDownMenu(20, 50, FlxUIDropDownMenu.makeStrIdLabelArray(leEvents, true), function(pressed:String) {
 			var selectedEvent:Int = Std.parseInt(pressed);
@@ -1027,12 +1061,12 @@ class ChartingState extends MusicBeatState
 		});
 		blockPressWhileScrolling.push(eventDropDown);
 
-		var text:FlxText = new FlxText(20, 90, 0, "Value 1:");
+		var text:FlxText = cjText(20, 90, 0, L("Value 1:", "数值 1："));
 		tab_group_event.add(text);
 		value1InputText = new FlxUIInputText(20, 110, 100, "");
 		blockPressWhileTypingOn.push(value1InputText);
 
-		var text:FlxText = new FlxText(20, 130, 0, "Value 2:");
+		var text:FlxText = cjText(20, 130, 0, L("Value 2:", "数值 2："));
 		tab_group_event.add(text);
 		value2InputText = new FlxUIInputText(20, 150, 100, "");
 		blockPressWhileTypingOn.push(value2InputText);
@@ -1108,7 +1142,7 @@ class ChartingState extends MusicBeatState
 		setAllLabelsOffset(moveRightButton, -30, 0);
 		tab_group_event.add(moveRightButton);
 
-		selectedEventText = new FlxText(addButton.x - 100, addButton.y + addButton.height + 6, (moveRightButton.x - addButton.x) + 186, 'Selected Event: None');
+		selectedEventText = cjText(addButton.x - 100, addButton.y + addButton.height + 6, (moveRightButton.x - addButton.x) + 186, L('Selected Event: None', '已选事件：无'));
 		selectedEventText.alignment = CENTER;
 		tab_group_event.add(selectedEventText);
 
@@ -1127,12 +1161,12 @@ class ChartingState extends MusicBeatState
 			curEventSelected += change;
 			if(curEventSelected < 0) curEventSelected = Std.int(curSelectedNote[1].length) - 1;
 			else if(curEventSelected >= curSelectedNote[1].length) curEventSelected = 0;
-			selectedEventText.text = 'Selected Event: ' + (curEventSelected + 1) + ' / ' + curSelectedNote[1].length;
+			selectedEventText.text = L('Selected Event: ', '已选事件：') + (curEventSelected + 1) + ' / ' + curSelectedNote[1].length;
 		}
 		else
 		{
 			curEventSelected = 0;
-			selectedEventText.text = 'Selected Event: None';
+			selectedEventText.text = L('Selected Event: None', '已选事件：无');
 		}
 		updateNoteUI();
 	}
@@ -1323,11 +1357,11 @@ class ChartingState extends MusicBeatState
 		tab_group_chart.add(sliderRate);
 		#end
 
-		tab_group_chart.add(new FlxText(metronomeStepper.x, metronomeStepper.y - 15, 0, 'BPM:'));
-		tab_group_chart.add(new FlxText(metronomeOffsetStepper.x, metronomeOffsetStepper.y - 15, 0, 'Offset (ms):'));
-		tab_group_chart.add(new FlxText(instVolume.x, instVolume.y - 15, 0, 'Inst Volume'));
-		tab_group_chart.add(new FlxText(voicesVolume.x, voicesVolume.y - 15, 0, 'Main Vocals'));
-		tab_group_chart.add(new FlxText(voicesOppVolume.x, voicesOppVolume.y - 15, 0, 'Opp. Vocals'));
+		tab_group_chart.add(cjText(metronomeStepper.x, metronomeStepper.y - 15, 0, L('BPM:', 'BPM：')));
+		tab_group_chart.add(cjText(metronomeOffsetStepper.x, metronomeOffsetStepper.y - 15, 0, L('Offset (ms):', '偏移（ms）：')));
+		tab_group_chart.add(cjText(instVolume.x, instVolume.y - 15, 0, L('Inst Volume', '伴奏音量')));
+		tab_group_chart.add(cjText(voicesVolume.x, voicesVolume.y - 15, 0, L('Main Vocals', '主人声')));
+		tab_group_chart.add(cjText(voicesOppVolume.x, voicesOppVolume.y - 15, 0, L('Opp. Vocals', '对手人声')));
 		tab_group_chart.add(metronome);
 		tab_group_chart.add(disableAutoScrolling);
 		tab_group_chart.add(metronomeStepper);
@@ -1409,13 +1443,13 @@ class ChartingState extends MusicBeatState
 		tab_group_data.add(noteSkinInputText);
 		tab_group_data.add(noteSplashesInputText);
 
-		tab_group_data.add(new FlxText(gameOverCharacterInputText.x, gameOverCharacterInputText.y - 15, 0, 'Game Over Character Name:'));
-		tab_group_data.add(new FlxText(gameOverSoundInputText.x, gameOverSoundInputText.y - 15, 0, 'Game Over Death Sound (sounds/):'));
-		tab_group_data.add(new FlxText(gameOverLoopInputText.x, gameOverLoopInputText.y - 15, 0, 'Game Over Loop Music (music/):'));
-		tab_group_data.add(new FlxText(gameOverEndInputText.x, gameOverEndInputText.y - 15, 0, 'Game Over Retry Music (music/):'));
+		tab_group_data.add(cjText(gameOverCharacterInputText.x, gameOverCharacterInputText.y - 15, 0, L('Game Over Character Name:', '失败角色名：')));
+		tab_group_data.add(cjText(gameOverSoundInputText.x, gameOverSoundInputText.y - 15, 0, L('Game Over Death Sound (sounds/):', '失败音效（sounds/）：')));
+		tab_group_data.add(cjText(gameOverLoopInputText.x, gameOverLoopInputText.y - 15, 0, L('Game Over Loop Music (music/):', '失败循环音乐（music/）：')));
+		tab_group_data.add(cjText(gameOverEndInputText.x, gameOverEndInputText.y - 15, 0, L('Game Over Retry Music (music/):', '失败重试音乐（music/）：')));
 
-		tab_group_data.add(new FlxText(noteSkinInputText.x, noteSkinInputText.y - 15, 0, 'Note Texture:'));
-		tab_group_data.add(new FlxText(noteSplashesInputText.x, noteSplashesInputText.y - 15, 0, 'Note Splashes Texture:'));
+		tab_group_data.add(cjText(noteSkinInputText.x, noteSkinInputText.y - 15, 0, L('Note Texture:', '音符贴图：')));
+		tab_group_data.add(cjText(noteSplashesInputText.x, noteSplashesInputText.y - 15, 0, L('Note Splashes Texture:', '音符喷溅贴图：')));
 		UI_box.addGroup(tab_group_data);
 	}
 
@@ -1544,7 +1578,7 @@ class ChartingState extends MusicBeatState
 		}
 
 		// general shit
-		var title:FlxText = new FlxText(UI_box.x + 20, UI_box.y + 20, 0);
+		var title:FlxText = cjText(UI_box.x + 20, UI_box.y + 20, 0);
 		bullshitUI.add(title);
 	}
 
@@ -3151,7 +3185,7 @@ class ChartingState extends MusicBeatState
 			
 			if(missingText == null)
 			{
-				missingText = new FlxText(50, 0, FlxG.width - 100, '', 24);
+				missingText = cjText(50, 0, FlxG.width - 100, '', 24);
 				missingText.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 				missingText.scrollFactor.set();
 				add(missingText);

@@ -856,6 +856,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_record_audio_desc':
 				en ? 'ON: after the song ends, the Inst/Voices of this song are muxed into the recording (video stream is copied, not re-encoded). Songs without Voices use Inst only. Render mode never gets audio.'
 				   : '开：打完把这首歌的 Inst/Voices 合成进录像（画面直接复制、不重编码）。没有人声的歌只用 Inst。渲染模式永远不加声音。';
+			case 'opt_render_audio':     en ? 'Add audio after render' : '渲染后加音频';
+			case 'opt_render_audio_desc':
+				en ? 'OFF by default. Rendering itself stays completely silent — no music is played while frames are being rendered. When this is ON, after the video is fully written the game calls ffmpeg once to mux this song\'s Inst/Voices into it (video stream copied, not re-encoded). Songs without Inst stay silent.'
+				   : '默认关闭。渲染过程本身依旧全程静音，不会放音乐。开启后，视频完全写完之后游戏调用一次 ffmpeg，把这首歌的 Inst/Voices 合成进成片（画面直接复制、不重编码）。没有 Inst 的歌保持无声。';
 			case 'opt_record_bitrate':   en ? 'Video bitrate:' : '视频码率：';
 			case 'opt_record_bitrate_desc':
 				en ? 'Bitrate of the output video. Higher = sharper but larger file.' : '输出视频的码率，越大越清晰、文件越大。';

@@ -28,6 +28,8 @@ class RenderRecorder
 	public static var frame:Int = 0;
 	public static var fps:Float = 60;
 	public static var outFile:String = '';
+	/** v291：本首歌曲名，成片写完后找 Inst/Voices 用 */
+	public static var songRef:String = '';
 	public static var lastError:String = '';
 	public static var finished:Bool = false;
 	public static var droppedFrames:Int = 0;
@@ -91,6 +93,7 @@ class RenderRecorder
 		// 不会再出现「一开渲染模式就卡在未响应、谱面进不去」。
 		pending = true;
 		active = false;
+		songRef = songName;
 		frame = 0;
 		gcAccum = 0;
 		finished = false;
@@ -438,6 +441,12 @@ class RenderRecorder
 			process = null;
 		}
 		trace('[render] done, frames=' + frame + ' dropped=' + droppedFrames + ' -> ' + outFile);
+
+		// v291：成片已写完，这时候才做「后期加音频」。
+		// 渲染全程不播音乐（本类从不碰音频设备，歌曲时间靠固定步长推进），
+		// 这里是纯离线处理：调一次 ffmpeg 把 Inst/Voices 合进 MP4。
+		if (ClientPrefs.data.renderAudio && songRef.length > 0 && FileSystem.exists(outFile))
+			attachAudio(songRef, outFile);
 		if (startStamp > 0)
 		{
 			var wall:Float = haxe.Timer.stamp() - startStamp;
@@ -446,4 +455,89 @@ class RenderRecorder
 				+ (wall > 0 ? Std.int(frame / wall) : 0) + ' (目标 ' + Std.int(fps) + ')');
 		}
 	}
+
+	/* ================= v291：渲染完成后的离线加音轨 =================
+	 * 只做一件事：视频已经写完了，把这首歌的 Inst/Voices 混进去。
+	 * 帧 i 对应歌曲 i*(1000/fps) 毫秒、视频第 i/fps 秒 —— 两边 1:1，
+	 * 所以音频按原速直接混，不做任何变速。画面 -c:v copy 直通，不重编码。
+	 */
+
+	/** 找这首歌某个音频的真实路径：先 mods，再 assets */
+	static function findSongAudio(song:String, key:String):Null<String>
+	{
+		var s:String = Paths.formatToSongPath(song);
+		#if MODS_ALLOWED
+		var m:String = Paths.modsSounds('songs', s + '/' + key);
+		if (FileSystem.exists(m)) return m;
+		#end
+		var a:String = 'assets/songs/' + s + '/' + key + '.' + Paths.SOUND_EXT;
+		if (FileSystem.exists(a)) return a;
+		return null;
+	}
+
+	/** 把音频合成进成片；失败或无音频时保留原无声文件 */
+	static function attachAudio(song:String, video:String):Void
+	{
+		var inst:String = findSongAudio(song, 'Inst');
+		if (inst == null)
+		{
+			trace('[render] no Inst for "' + song + '", keep silent video');
+			return;
+		}
+
+		var audioIns:Array<String> = [inst];
+		for (k in ['Voices', 'Voices-Player', 'Voices-Opponent'])
+		{
+			var p:String = findSongAudio(song, k);
+			if (p != null) audioIns.push(p);
+		}
+
+		var tmp:String = video + '.mux.mp4';
+		try { if (FileSystem.exists(tmp)) FileSystem.deleteFile(tmp); } catch (e:Dynamic) {};
+
+		var args:Array<String> = ['-hide_banner', '-loglevel', 'error', '-y', '-i', video];
+		for (p in audioIns) { args.push('-i'); args.push(p); }
+
+		if (audioIns.length == 1)
+		{
+			args.push('-map'); args.push('0:v');
+			args.push('-map'); args.push('1:a');
+		}
+		else
+		{
+			var ins:String = '';
+			for (i in 1...(audioIns.length + 1)) ins += '[' + i + ':a]';
+			args.push('-filter_complex');
+			args.push(ins + 'amix=inputs=' + audioIns.length + ':duration=longest[a]');
+			args.push('-map'); args.push('0:v');
+			args.push('-map'); args.push('[a]');
+		}
+		args.push('-c:v'); args.push('copy');
+		args.push('-c:a'); args.push('aac');
+		args.push('-b:a'); args.push('192k');
+		args.push('-shortest'); args.push(tmp);
+
+		try
+		{
+			var proc:Process = new Process('ffmpeg', args);
+			var code:Int = proc.exitCode(true);
+			proc.close();
+			if (code != 0 || !FileSystem.exists(tmp))
+			{
+				try FileSystem.deleteFile(tmp) catch (e:Dynamic) {};
+				lastError = 'ffmpeg audio mux failed code=' + code;
+				trace('[render] ' + lastError);
+				return;
+			}
+			FileSystem.deleteFile(video);
+			FileSystem.rename(tmp, video);
+			trace('[render] audio muxed -> ' + video);
+		}
+		catch (e:Dynamic)
+		{
+			lastError = '音频合成失败：' + Std.string(e);
+			trace('[render] ' + lastError);
+		}
+	}
+
 }

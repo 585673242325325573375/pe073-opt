@@ -23,6 +23,10 @@ class RecordSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_record_audio'), Lang.t('opt_record_audio_desc'), 'recordAudio', 'bool');
 		addOption(option);
 
+		// v291：渲染完成后离线合音轨（渲染过程仍然静音）
+		var option:Option = new Option(Lang.t('opt_render_audio'), Lang.t('opt_render_audio_desc'), 'renderAudio', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_record_bitrate'), Lang.t('opt_record_bitrate_desc'), 'renderBitrate', 'float');
 		option.minValue = 1.0;
 		option.maxValue = 100.0;

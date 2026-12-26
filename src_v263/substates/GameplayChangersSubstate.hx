@@ -80,6 +80,11 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 	{
 		super();
 		
+		// v292：中文界面下英文/数字也用中文 TTF，跟本页的中文标题统一字体。
+		// Alphabet 默认让英文数字走位图字形、中文走 vcr.ttf，混排时数值会明显是另一套字体；
+		// 设置界面和暂停界面早就是这么做的，这个页面之前漏了。
+		if (!backend.Lang.isEn()) Alphabet.zhFontAll = true;
+		
 		var bg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		bg.alpha = 0.6;
 		add(bg);
@@ -464,4 +469,11 @@ class GameplayOption
 		type = newValue;
 		return type;
 	}
+
+	override function destroy()
+	{
+		Alphabet.zhFontAll = false;   // v292：别把这个模式带出本页
+		super.destroy();
+	}
+
 }
