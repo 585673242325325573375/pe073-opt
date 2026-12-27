@@ -677,8 +677,7 @@ class PlayState extends MusicBeatState
 				trace('[NoteMultiplier] ' + NoteMultiplier.describe());
 		}
 
-		noteGroup.add(grpNoteSplashes);
-		noteGroup.add(grpHoldSplashes);
+		// v299：喷溅挪到最后加（见 notes 之后），这里不再加 —— 否则会被 notes 盖住
 
 		camFollow = new FlxObject(0, 0, 1, 1);
 		camFollow.setPosition(camPos.x, camPos.y);
@@ -2606,6 +2605,11 @@ class PlayState extends MusicBeatState
 		notes = new FlxTypedGroup<Note>();
 		noteGroup.add(notes);
 
+		// v299：喷溅放最上层（学习 JSE 的层级）—— notes 之后再加，
+		// 普通喷溅在下、长条喷溅在它上面，两者都盖住音符和长条。
+		noteGroup.add(grpNoteSplashes);
+		noteGroup.add(grpHoldSplashes);
+
 		var noteData:Array<SwagSection>;
 
 		// NEW SHIT
@@ -2909,12 +2913,8 @@ class PlayState extends MusicBeatState
 		var builtCnt:Int = 0;
 		// ===== 同屏物量上限 =====
 		// 超级性能模式不再用内部常量 240，直接吃「同屏物量上限」这个设置：>0 按设置值，0 = 不限制
-		// ===== Turbo：只和超级性能模式联动 =====
-		// Turbo 的意义是「把每帧要新建的对象数钉死」，而不是让时间窗决定生成量。
-		// 没开超级性能模式时它什么都不做（因为批量记账在 superPerfTick 里，Turbo 离了它就是空转）。
-		var turbo:Bool = ClientPrefs.data.superPerf && ClientPrefs.data.turboMode;
 		var cap:Int = Std.int(ClientPrefs.data.noteLimit);
-		// 最大渲染音符数 = 唯一闸门（对齐 JSE 的 maxNotes 语义）：Turbo 不再兜底 3000，0 就是真不限制
+		// 最大渲染音符数 = 唯一闸门（对齐 JSE 的 maxNotes 语义）：0 就是真不限制
 		// 口径同 JSE 的 limitNC：显示中的音符 + 长条 + 已实例化待出队的，一起算
 		var alive:Int = 0;
 		if (cap > 0) alive = spAliveNotes();
@@ -2938,20 +2938,11 @@ class PlayState extends MusicBeatState
 		// ===== 物化分帧预算 =====
 		// 一帧里新生成的音符数设个上限：60fps 下 160 颗，随帧时间等比放大。
 		// 物化量原来由「时间窗」决定，密集段一帧能堆几百上千颗，这就是尖峰的来源。
-		var budget:Int = 0;
-		if (turbo)
-		{
-			// 固定预算，故意不跟帧时间伸缩：按 elapsed 放大是正反馈（越卡这一帧建得越多，越建越卡）
-			budget = 1500;
-		}
-		else
-		{
-			budget = Std.int(160 * (FlxG.elapsed * 60));
-			if (budget < 48) budget = 48;
-			if (budget > 960) budget = 960;
-			// 追赶：游标已经落在可视时间窗内（ahead < 0）说明物化真的落后了，加倍预算
-			if (ahead < 0) budget *= 2;
-		}
+		var budget:Int = Std.int(160 * (FlxG.elapsed * 60));
+		if (budget < 48) budget = 48;
+		if (budget > 960) budget = 960;
+		// 追赶：游标已经落在可视时间窗内（ahead < 0）说明物化真的落后了，加倍预算
+		if (ahead < 0) budget *= 2;
 
 		// 本帧最后建出的那条的时间：用来保证「同一组和弦」要么整组建、要么整组不建
 		var chordTime:Float = -1;

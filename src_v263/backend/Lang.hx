@@ -556,7 +556,6 @@ EXTERNAL_OBB → /Android/obb/<package>
 EXTERNAL_MEDIA → /Android/media/<package>
 
 如果所选路径不可用，游戏会自动回退。",
-		"Turbo Mode" => "Turbo 模式",
 		"Extreme-chart switch: forces botplay and settles dense sections as data,
 so millions of notes stay playable. Off = stock behavior.
 Online disables it automatically." => "极限谱面开关：强制 botplay，密集段走数据级结算，百万级音符也能流畅。关闭 = 原版行为。
@@ -938,10 +937,6 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_hud_batch_desc':
 				en ? 'How many notes the HUD counts per frame when working out the total. Higher = the totals appear sooner, but each frame costs a little more. Range 50,000 - 500,000,000.'
 				   : '左侧 HUD 统计总物量时，每帧扫多少颗。调高能更快出总数，代价是每帧多一点开销。范围 5 万 - 5 亿（颗/帧）。';
-			case 'opt_turbo':            en ? 'TURBO MODE (100M+ charts)' : 'Turbo 模式（亿级谱面）';
-			case 'opt_turbo_desc':
-				en ? 'Fixed per-frame spawn budget plus a hard cap on living notes, so dense sections do not build thousands of sprites per frame. Requires Super Performance Mode.'
-				   : '每帧固定物化预算 + 存活音符硬上限，密集段不再每帧新建上千个箭头。必须和「超级性能模式」一起开。';
 			case 'opt_super':            en ? 'SUPER PERFORMANCE MODE' : '超级性能模式';
 			case 'opt_super_desc':
 				en ? 'No note objects judged: scores settle in bulk from the chart cache, arrows are pure visuals killed on the judgement line and limited by the note cap, spawned with the vanilla time window, characters keep still. Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'

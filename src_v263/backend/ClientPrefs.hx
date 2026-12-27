@@ -36,7 +36,6 @@ import states.TitleState;
 	public var hudCountBatch:Float = 50000;    // 左侧 HUD 统计速度：每帧扫多少颗（5万 - 5亿）
 	public var wrMode:Bool = false;            // WR 模式（默认关）：忽略假物量（Change Note Multiplier），物量只算真实颗数，申报纪录用
 	public var superPerf:Bool = false;         // 超级性能模式：按时间轴批量结算，密集段只画假 Note（仅缓存谱面生效）
-	public var turboMode:Bool = false;         // Turbo：固定物化预算 + 存活上限（亿级谱面用，必须配合超级性能模式）
 	public var artRateLimit:Bool = true;       // 判定艺术字限速（开=最多 60 次/秒；关=不限速，每帧都弹）
 	public var comboWithOpponent:Bool = false;  // 连击含对手物量：开=自动播放时 combo 累计对手音符、对手侧只弹连击；关=原版口径
 	public var diagClusters:Bool = false;        // 和弦完整性诊断：进谱时扫描缓存并写 diag_clusters.txt

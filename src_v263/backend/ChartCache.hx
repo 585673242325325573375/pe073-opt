@@ -602,7 +602,6 @@ class ChartCache
 			plog('settings: cacheCharts=' + ClientPrefs.data.cacheCharts
 				+ ' chunkCache=' + ClientPrefs.data.chunkCache
 				+ ' superPerf=' + ClientPrefs.data.superPerf
-				+ ' turbo=' + ClientPrefs.data.turboMode
 				+ ' noteLimit=' + ClientPrefs.data.noteLimit
 				+ ' sortSpawn=' + ClientPrefs.data.sortSpawnNotes);
 
