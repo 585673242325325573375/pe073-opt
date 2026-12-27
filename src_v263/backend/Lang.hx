@@ -958,6 +958,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_splash_fx_desc':
 				en ? 'ON: note splashes show on hit, on both your side and the opponent side. OFF: no splash at all in normal play.'
 				   : '开：命中时出现喷溅特效，自己侧和对手侧都有。关：普通模式下完全没有喷溅。';
+			case 'opt_splash_opaque':    en ? 'Opaque note splashes' : '不透明的喷溅特效';
+			case 'opt_splash_opaque_desc':
+				en ? 'ON: both the normal note splash and the hold splash are drawn fully opaque (alpha 1). OFF (default): they keep their own transparency, the normal one follows Note Splash Opacity and the hold one follows it too.'
+				   : '开：普通喷溅和长条喷溅都按完全不透明（alpha 1）绘制。关（默认）：各自保持半透明，普通喷溅走上一条的「喷溅透明度」，长条喷溅也跟着它。';
 			case 'opt_sp_better_hold_splash': en ? 'Better hold splash' : '更好的长条特效';
 			case 'opt_sp_better_hold_splash_desc':
 				en ? 'ON (default): while you hold a long note, the splash keeps firing and follows the strum all the way to the tail, then plays its end burst - this is how JSE does it. Works in BOTH normal and Super Performance mode. OFF: back to the current behaviour, a long note only splashes once when its head is hit.'

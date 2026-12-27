@@ -143,11 +143,21 @@ class SustainSplash extends FlxSprite
 
 		if (strumNote == null) return;
 
+		// v294：喷溅总开关关掉时，「更好的长条特效」开着也不该出长条喷溅 —— 已经在场上的当场清掉。
+		// 普通模式看 splashFx，超级性能模式看 spSplashFx（跟各自的短喷溅用同一个开关）。
+		if (!ClientPrefs.data.spBetterHoldSplash
+			|| !(ClientPrefs.data.superPerf ? ClientPrefs.data.spSplashFx : ClientPrefs.data.splashFx))
+		{
+			disposeNow();
+			return;
+		}
+
 		// 位置 / 显隐 / 透明度全程跟着箭头
 		// v283：每帧跟随也用同一定位公式，否则 update 会把 setup 里对齐好的位置拽回箭头左上角
 		setPosition(strumNote.x - Note.swagWidth * 0.95, strumNote.y - Note.swagWidth + SPLASH_Y_NUDGE);
 		visible = strumNote.visible;
-		alpha = strumNote.alpha;
+		// v294：透明度跟着新开关 —— 开=不透明(1)，关=跟普通喷溅同档(splashAlpha)
+		alpha = (ClientPrefs.data.splashOpaque ? 1 : ClientPrefs.data.splashAlpha) * strumNote.alpha;
 
 		if (!hasAtlas) return;
 
@@ -195,7 +205,8 @@ class SustainSplash extends FlxSprite
 		splashStartT = Conductor.songPosition;
 		ending = false;
 		started = true;
-		alpha = 1;
+		// v294：不在这里写死 1，跟随「不透明的喷溅特效」开关（update 每帧也会重算）
+		alpha = ClientPrefs.data.splashOpaque ? 1 : ClientPrefs.data.splashAlpha;
 		visible = true;
 
 		if (!hasAtlas) return;

@@ -98,6 +98,10 @@ class VisualsUISubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_sp_better_hold_splash'), Lang.t('opt_sp_better_hold_splash_desc'), 'spBetterHoldSplash', 'bool');
 		addOption(option);
 
+		// v294：喷溅不透明（开 = 普通喷溅与长条喷溅都 alpha 1；关 = 两者都半透明，长条跟普通喷溅同档）
+		var option:Option = new Option(Lang.t('opt_splash_opaque'), Lang.t('opt_splash_opaque_desc'), 'splashOpaque', 'bool');
+		addOption(option);
+
 		var option:Option = new Option('Hide HUD',
 			'If checked, hides most HUD elements.',
 			'hideHud',

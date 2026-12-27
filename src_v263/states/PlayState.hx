@@ -5826,6 +5826,12 @@ class PlayState extends MusicBeatState
 	{
 		// v280 诊断
 		if (!ClientPrefs.data.spBetterHoldSplash) { SustainSplash.dbg('startHoldSplash 早退：开关关着'); return; }
+		// v294：没开喷溅特效就没有长条喷溅（普通模式看 splashFx，超性看 spSplashFx）
+		if (!(ClientPrefs.data.superPerf ? ClientPrefs.data.spSplashFx : ClientPrefs.data.splashFx))
+		{
+			SustainSplash.dbg('startHoldSplash 早退：喷溅特效关着');
+			return;
+		}
 		if (strum == null || grpHoldSplashes == null) { SustainSplash.dbg('startHoldSplash 早退：strum=' + (strum == null) + ' grp=' + (grpHoldSplashes == null)); return; }
 		if (lane < 0 || lane >= 8) { SustainSplash.dbg('startHoldSplash 早退：lane=' + lane); return; }
 		SustainSplash.dbg('startHoldSplash 进入 lane=' + lane + ' endT=' + Std.int(endT) + ' now=' + Std.int(Conductor.songPosition));
@@ -5868,6 +5874,12 @@ class PlayState extends MusicBeatState
 		if (grpHoldSplashes == null) return;
 
 		if (!ClientPrefs.data.spBetterHoldSplash)
+		{
+			clearHoldSplashes();
+			return;
+		}
+		// v294：超性路径同理，没开「喷溅特效（超级模式）」就不维持长条喷溅
+		if (!ClientPrefs.data.spSplashFx)
 		{
 			clearHoldSplashes();
 			return;
