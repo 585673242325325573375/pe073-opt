@@ -3872,6 +3872,9 @@ class PlayState extends MusicBeatState
 					if (overStrum != null) overNote.followStrumNote(overStrum, (60 / SONG.bpm) * 1000, songSpeed / playbackRate);
 					overNote.active = overNote.visible = false;
 					if (overNote.mustPress) goodNoteHit(overNote);
+					// v301：普通模式对手侧改走轻量结算（与遍历里 oppLiteHitNote 同一套），
+					// 省掉 lua/hscript 回调和 notes.members.indexOf 的 O(n) 扫描 —— 高密度卡顿下吞得更快。
+					else if (!ClientPrefs.data.superPerf) oppLiteHitNote(overNote);
 					else opponentNoteHit(overNote);
 					if (overNote.exists) invalidateNote(overNote);
 					continue;
@@ -4029,6 +4032,16 @@ class PlayState extends MusicBeatState
 									}
 								}
 								else daNote.visible = true;
+							}
+
+							// v301：兜底记账 —— 掉帧时同一帧内过线的对手箭头很多，wasGoodHit 可能还没置位，
+							// 下面的「过晚」收尾就会直接把它杀掉，oppHits 少记一颗，对手命中率就不是 100%。
+							// 只要已经过线、且从没结算过，就先补一次（hitByOpponent 保证不会重复记）。
+							if (!daNote.mustPress && !daNote.hitByOpponent && !daNote.ignoreNote
+								&& Conductor.songPosition >= daNote.strumTime)
+							{
+								if (!ClientPrefs.data.superPerf) oppLiteHitNote(daNote);
+								else opponentNoteHit(daNote);
 							}
 
 							if(!daNote.mustPress && daNote.wasGoodHit && !daNote.hitByOpponent && !daNote.ignoreNote)

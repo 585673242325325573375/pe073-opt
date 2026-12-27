@@ -1,3 +1,4 @@
+# v302 build — HSlice 式长条喷溅（start→hold→end 三段 + clipRect + end 随机帧率）
 # v300 build — 删除 Turbo 模式（超性生成预算回到按帧伸缩）
 # v298 build — 「长条透明度」移到「打击特效透明度」正下方
 # v297 build — 删「不透明的喷溅特效」与「长条箭头不透明」，改长条透明度百分比

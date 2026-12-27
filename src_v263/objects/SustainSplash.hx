@@ -55,6 +55,18 @@ class SustainSplash extends FlxSprite
 
 	var hasAtlas:Bool = false;
 	var ending:Bool = false;
+
+	// ===== v302：HSlice 式三段（start → hold → end）=====
+	// HSlice 的 holdCover 是 start/hold/end 三段动画，起手有独立起手帧、收尾有独立收尾帧。
+	// 本图集里其实一直带着 start0000（旧版只注册了 hold/end，等于把 start 白扔了），v302 起用上。
+	static inline var PHASE_NONE = 0;
+	static inline var PHASE_START = 1;
+	static inline var PHASE_HOLD = 2;
+	static inline var PHASE_END = 3;
+	var phase:Int = PHASE_NONE;
+	/** start 帧停留时长（ms）：图集只有 1 帧 start，停这么久再进循环，才有 HSlice 那种「顿一下再起」的起手感 */
+	static inline var START_HOLD_MS:Float = 70;
+	var startPhaseT:Float = 0;
 	/** 图集缺失时只报一次，别每帧刷屏 */
 	static var warnedMissing:Bool = false;
 
@@ -118,6 +130,8 @@ class SustainSplash extends FlxSprite
 
 		if (hasAtlas)
 		{
+			// v302：三段（HSlice 口径）
+			animation.addByPrefix('start', 'start', 24, false);
 			animation.addByPrefix('hold', 'hold', 24, true);
 			animation.addByPrefix('end', 'end', 24, false);
 			// v283：offset 归零 —— 位置在 setupHoldSplash 里按原版 NoteSplash 的公式对齐箭头
@@ -125,6 +139,7 @@ class SustainSplash extends FlxSprite
 			antialiasing = ClientPrefs.data.antialiasing;
 			dbg('hasAtlas=true 帧数=' + frames.numFrames + ' animHold=' + (animation.getByName('hold') != null)
 				+ ' animEnd=' + (animation.getByName('end') != null)
+				+ ' animStart=' + (animation.getByName('start') != null)
 				+ ' frameW=' + frameWidth + ' frameH=' + frameHeight);
 		}
 		else
@@ -161,8 +176,11 @@ class SustainSplash extends FlxSprite
 
 		if (!hasAtlas) return;
 
-		var holdAnim:Bool = (animation.curAnim != null && animation.curAnim.name == 'hold');
-		if (!holdAnim || ending) return;
+		// v302：start 帧停够时长就进 hold 循环（HSlice 的 start→hold 切换）
+		if (phase == PHASE_START && Conductor.songPosition - startPhaseT >= START_HOLD_MS) playHold();
+
+		// v302：收尾中直接返回（end 段只负责播完）
+		if (ending || phase == PHASE_END) return;
 
 		// 松手：strum 回到静止帧，收尾。
 		// 带 RELEASE_GRACE_MS 宽限：自动演奏的 resetAnim 会让 strum 0.18 秒后自己回 static，
@@ -202,7 +220,9 @@ class SustainSplash extends FlxSprite
 		strumNote = strum;
 		laneIdx = lane;
 		holdEndT = endT;
-		splashStartT = Conductor.songPosition;
+		// v302：超性 tick 每帧都会调 setup，不能每帧刷新起始时间戳（否则松手宽限永远不过期）
+		var wasStarted:Bool = started;
+		if (!wasStarted) splashStartT = Conductor.songPosition;
 		ending = false;
 		started = true;
 		// v297：起手就用「打击特效透明度」，update 每帧也会重算
@@ -212,15 +232,8 @@ class SustainSplash extends FlxSprite
 		if (!hasAtlas) return;
 
 		// 只在「新起一条」时才重置动画，避免超性下每帧调用把动画拽回第 0 帧
-		if (animation.curAnim == null || animation.curAnim.name != 'hold')
-		{
-			animation.play('hold', true, false, 0);
-			if (animation.curAnim != null)
-			{
-				animation.curAnim.looped = true;
-				animation.curAnim.frameRate = 24;
-			}
-		}
+		// v302：上一轮已经收尾（PHASE_END）时也要重起，否则复用同一个实例会停在 end 帧
+		if (!wasStarted || phase == PHASE_END || phase == PHASE_NONE || animation.curAnim == null) playStart();
 
 		// v283：对齐箭头 —— 直接用原版 NoteSplash.setupNoteSplash 的定位公式，
 		// 不再自己叠 sqrt2 偏移（上一版那样整块会飘到箭头左上外面去）。
@@ -241,12 +254,53 @@ class SustainSplash extends FlxSprite
 			+ ' curAnim=' + (animation.curAnim == null ? 'null' : animation.curAnim.name));
 	}
 
+	// ===== v302：三段切换（HSlice 口径）=====
+
+	/** 起手段：图集有 start 就播 start 并停 START_HOLD_MS，否则直接进 hold */
+	function playStart():Void
+	{
+		if (animation.getByName('start') != null)
+		{
+			phase = PHASE_START;
+			startPhaseT = Conductor.songPosition;
+			animation.play('start', true, false, 0);
+			if (animation.curAnim != null)
+			{
+				animation.curAnim.looped = false;
+				animation.curAnim.frameRate = 24;
+			}
+			setClip();
+			return;
+		}
+		playHold();
+	}
+
+	/** 循环段 */
+	function playHold():Void
+	{
+		phase = PHASE_HOLD;
+		animation.play('hold', true, false, 0);
+		if (animation.curAnim != null)
+		{
+			animation.curAnim.looped = true;
+			animation.curAnim.frameRate = 24;
+		}
+		setClip();
+	}
+
+	/** HSlice 的裁剪口径：显示期裁到一帧大小（像素关卡再上移 210 对准长条区），end 段放开 */
+	function setClip():Void
+	{
+		clipRect = new flixel.math.FlxRect(0, !PlayState.isPixelStage ? 0 : -210, frameWidth, frameHeight);
+	}
+
 	/** 收尾：播一次 end 再销毁 */
 	public function finish():Void
 	{
 		if (ending) return;
 		ending = true;
 		started = false;
+		phase = PHASE_END;
 
 		if (!hasAtlas)
 		{
@@ -254,11 +308,14 @@ class SustainSplash extends FlxSprite
 			return;
 		}
 
+		// v302：end 段放开裁剪（HSlice 同款：end 会溢出到整张图外圈）
+		clipRect = null;
 		animation.play('end', true, false, 0);
 		if (animation.curAnim != null)
 		{
 			animation.curAnim.looped = false;
-			animation.curAnim.frameRate = 24;
+			// v302：收尾帧率 22~25 随机（HSlice 是 rnd.int(22,26)），避免同轨多条同时收尾完全同拍
+			animation.curAnim.frameRate = 22 + Std.random(4);
 		}
 		animation.finishCallback = function(_) kill();
 	}
@@ -268,6 +325,8 @@ class SustainSplash extends FlxSprite
 	{
 		ending = true;
 		started = false;
+		phase = PHASE_NONE;
+		clipRect = null;
 		strumNote = null;
 		kill();
 	}
