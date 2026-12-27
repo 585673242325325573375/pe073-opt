@@ -1411,6 +1411,13 @@ class PlayState extends MusicBeatState
 		var lhN:Int = 32;
 		var lhS:Int = 32;
 		var top:Float = healthBar.y - 30 - (lhN * 3 + lhS); // v245：整块上移 20px（离血条间隙 10 → 30）
+		// v296：开着下落式时血条贴屏幕顶部（0.11H），整块排到它上方就出屏了（top 是负数）。
+		// 下滚把这块挂到分数统计行（scoreTxt）下面，四行照着往下排；上滚保持原位不动。
+		if (ClientPrefs.data.downScroll)
+		{
+			if (scoreTxt != null) top = scoreTxt.y + 30; // scoreTxt 20 号字，行高约 24，留 6px 间隙
+			else top = healthBar.y + 40;
+		}
 		var ys:Array<Float> = [top, top + lhN, top + lhN * 2, top + lhN * 3];
 		var fsz:Array<Int> = [fN, fN, fN, fS];
 		for (i in 0...4)
