@@ -267,10 +267,10 @@ class Note extends FlxSprite
 
 		if (isSustainNote && prevNote != null)
 		{
-			// v253：长条箭头不透明 —— 开关开启时长条段不吃 0.6 的半透明
-			var solidSus:Bool = ClientPrefs.data.solidSustain;
-			alpha = solidSus ? 1 : 0.6;
-			multAlpha = solidSus ? 1 : 0.6;
+			// v297：长条透明度走百分比设置（默认 0.6，和原版一致；100% 就是实心长条）
+			var susA:Float = ClientPrefs.data.sustainAlpha;
+			alpha = susA;
+			multAlpha = susA;
 			hitsoundDisabled = true;
 			if(ClientPrefs.data.downScroll) flipY = true;
 

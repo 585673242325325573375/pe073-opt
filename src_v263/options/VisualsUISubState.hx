@@ -76,8 +76,13 @@ class VisualsUISubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_note_no_shader'), Lang.t('opt_note_no_shader_desc'), 'noteNoShader', 'bool');
 		addOption(option);
 
-		// v253：长条箭头不透明（默认关，开启后长条段不再半透明）
-		var option:Option = new Option(Lang.t('opt_solid_sustain'), Lang.t('opt_solid_sustain_desc'), 'solidSustain', 'bool');
+		// v297：长条箭头不透明开关改成「长条透明度」百分比滑块，形式与上面「打击特效透明度」一致
+		var option:Option = new Option(Lang.t('opt_sustain_alpha'), Lang.t('opt_sustain_alpha_desc'), 'sustainAlpha', 'percent');
+		option.scrollSpeed = 1.6;
+		option.minValue = 0.0;
+		option.maxValue = 1;
+		option.changeValue = 0.1;
+		option.decimals = 1;
 		addOption(option);
 
 		// v273：更好的吞噬箭头（JSE 式）—— 从「优化」挪到这里，跟箭头视觉放一起
@@ -96,10 +101,6 @@ class VisualsUISubState extends BaseOptionsMenu
 
 		// v277：更好的长条特效（JSE 式长按持续喷溅，普通 / 超级性能两档通用）
 		var option:Option = new Option(Lang.t('opt_sp_better_hold_splash'), Lang.t('opt_sp_better_hold_splash_desc'), 'spBetterHoldSplash', 'bool');
-		addOption(option);
-
-		// v294：喷溅不透明（开 = 普通喷溅与长条喷溅都 alpha 1；关 = 两者都半透明，长条跟普通喷溅同档）
-		var option:Option = new Option(Lang.t('opt_splash_opaque'), Lang.t('opt_splash_opaque_desc'), 'splashOpaque', 'bool');
 		addOption(option);
 
 		var option:Option = new Option('Hide HUD',

@@ -87,7 +87,6 @@ class NoteSplash extends FlxSprite
 
 		alpha = ClientPrefs.data.splashAlpha;
 		if(note != null) alpha = note.noteSplashData.a;
-		if (ClientPrefs.data.splashOpaque) alpha = 1;   // v294：不透明的喷溅特效
 		rgbShader.copyValues(tempShader);
 		// v236：喷溅是池化复用的，shader 只在构造时设一次的话，
 		// 开关改动后池里的老实例还会带着染色 shader —— 每次复用都重新判定。

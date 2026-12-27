@@ -958,18 +958,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_splash_fx_desc':
 				en ? 'ON: note splashes show on hit, on both your side and the opponent side. OFF: no splash at all in normal play.'
 				   : '开：命中时出现喷溅特效，自己侧和对手侧都有。关：普通模式下完全没有喷溅。';
-			case 'opt_splash_opaque':    en ? 'Opaque note splashes' : '不透明的喷溅特效';
-			case 'opt_splash_opaque_desc':
-				en ? 'ON: both the normal note splash and the hold splash are drawn fully opaque (alpha 1). OFF (default): they keep their own transparency, the normal one follows Note Splash Opacity and the hold one follows it too.'
-				   : '开：普通喷溅和长条喷溅都按完全不透明（alpha 1）绘制。关（默认）：各自保持半透明，普通喷溅走上一条的「喷溅透明度」，长条喷溅也跟着它。';
 			case 'opt_sp_better_hold_splash': en ? 'Better hold splash' : '更好的长条特效';
 			case 'opt_sp_better_hold_splash_desc':
 				en ? 'ON (default): while you hold a long note, the splash keeps firing and follows the strum all the way to the tail, then plays its end burst - this is how JSE does it. Works in BOTH normal and Super Performance mode. OFF: back to the current behaviour, a long note only splashes once when its head is hit.'
 				   : '开（默认）：按住长条期间喷溅会持续喷射、跟着箭头一路到最后，松手时再放一次收尾爆点 —— JSE 就是这个表现。普通模式和超级性能模式都通用。关：回到现在的样子，长条只在开头命中时喷一次。';
-			case 'opt_solid_sustain':    en ? 'Solid sustain arrows (no transparency)' : '长条箭头不透明';
-			case 'opt_solid_sustain_desc':
-				en ? 'ON: sustain (hold) arrows are drawn fully opaque instead of the default 60% transparency, so long notes read as one solid bar. OFF (default): vanilla 60% transparency.'
-				   : '开：长条（hold）箭头按完全不透明绘制，不再用默认的 60% 半透明，整条看起来是一根实心长条。关（默认）：保持原版 60% 半透明。';
+			case 'opt_sustain_alpha':    en ? 'Sustain Opacity' : '长条透明度';
+			case 'opt_sustain_alpha_desc':
+				en ? 'How transparent the sustain (hold) arrows are. Default 60%, same as vanilla. 100% makes the whole long note one solid bar.'
+				   : '长条（hold）箭头的透明程度。默认 60%，与原版一致；调到 100% 就是一根实心长条。';
 			case 'opt_sp_splash_fx':     en ? 'Note splashes (super mode)' : '喷溅特效（超级模式）';
 			case 'opt_sp_splash_fx_desc':
 				en ? 'ON: both sides show splashes at a fixed 105 BPM; when NPS exceeds FPS it is treated as NPS = FPS (at most one per lane per frame). OFF: no splash in super mode.'
