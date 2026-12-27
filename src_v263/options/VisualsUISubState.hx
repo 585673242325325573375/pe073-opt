@@ -72,10 +72,6 @@ class VisualsUISubState extends BaseOptionsMenu
 		option.decimals = 1;
 		addOption(option);
 
-		// v236：无着色器渲染（箭头 / 打击特效 / 喷溅 三层一起关 shader，换合批）
-		var option:Option = new Option(Lang.t('opt_note_no_shader'), Lang.t('opt_note_no_shader_desc'), 'noteNoShader', 'bool');
-		addOption(option);
-
 		// v297：长条箭头不透明开关改成「长条透明度」百分比滑块，形式与上面「打击特效透明度」一致
 		var option:Option = new Option(Lang.t('opt_sustain_alpha'), Lang.t('opt_sustain_alpha_desc'), 'sustainAlpha', 'percent');
 		option.scrollSpeed = 1.6;
@@ -83,6 +79,10 @@ class VisualsUISubState extends BaseOptionsMenu
 		option.maxValue = 1;
 		option.changeValue = 0.1;
 		option.decimals = 1;
+		addOption(option);
+
+		// v236：无着色器渲染（箭头 / 打击特效 / 喷溅 三层一起关 shader，换合批）
+		var option:Option = new Option(Lang.t('opt_note_no_shader'), Lang.t('opt_note_no_shader_desc'), 'noteNoShader', 'bool');
 		addOption(option);
 
 		// v273：更好的吞噬箭头（JSE 式）—— 从「优化」挪到这里，跟箭头视觉放一起
