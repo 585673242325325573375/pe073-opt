@@ -1734,9 +1734,10 @@ class PlayState extends MusicBeatState
 				else if (songMisses <= 10) fc = 'SDCB';
 				ratingTxt = ratingName + ' (' + fmtPct(acc) + '%) - ' + fc;
 			}
+			// v305：手打（非 botplay）底栏把 Misses 提到 Combo 前面 —— 只动这一行，左侧详细栏不动
 			txt = Lang.hud('score') + fmtBig(songScore)
-				+ Lang.hud('combo_cur') + combo
 				+ Lang.hud('miss_cur') + songMisses
+				+ Lang.hud('combo_cur') + combo
 				+ npsSeg
 				+ Lang.hud('rating') + ratingTxt;
 		}

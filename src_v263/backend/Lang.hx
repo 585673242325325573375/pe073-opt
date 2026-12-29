@@ -1061,12 +1061,13 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'bad':       en ? 'Bads: ' : '不好: ';
 			case 'shit':      en ? 'Shits: ' : '很差: ';
 			case 'miss':      en ? 'Misses: ' : '失误: ';
-			case 'nps':       en ? 'NPS: ' : '每秒按键: ';
-			case 'opp_nps':   en ? 'Opponent NPS: ' : '对手每秒按键: ';
+			// v303：照 JSE 的口径，NPS 后面带上 /Max（当前值/本局峰值）
+			case 'nps':       en ? 'NPS/Max: ' : '每秒按键/最大: ';
+			case 'opp_nps':   en ? 'Opponent NPS/Max: ' : '对手每秒按键/最大: ';
 			case 'score':     en ? 'Score: ' : '得分: ';
 			case 'combo_cur': en ? ' | Combo: ' : ' | 连击: ';
 			case 'counting':  en ? '/counting ' : '/统计中 ';
-			case 'nps_seg':   en ? ' | NPS: ' : ' | 每秒按键: ';
+			case 'nps_seg':   en ? ' | NPS/Max: ' : ' | 每秒按键/最大: ';
 			case 'notes':     en ? ' | Notes: ' : ' | Note总合: ';
 			case 'miss_cur':  en ? ' | Misses: ' : ' | 失误: ';
 			case 'rating':    en ? ' | Rating: ' : ' | 评级: ';
