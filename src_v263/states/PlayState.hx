@@ -1548,7 +1548,10 @@ class PlayState extends MusicBeatState
 				var p:Int = ChartCache.packs[i];
 				// v212：两侧都要计数，开对手谱面时只是把「哪一侧算玩家」换边
 				var mustSide:Bool = (p & (1 << 13)) != 0;
-				if (mustSide != oppChartPlay) notesPlayerTotal++;
+				if (mustSide != oppChartPlay)
+				{
+					if (!ChartCache.isPlayerTrapPack(p)) notesPlayerTotal++;   // v308：我方陷阱箭头不计入分母
+				}
 				else notesOppTotal++;
 				i++;
 			}
@@ -2049,6 +2052,12 @@ class PlayState extends MusicBeatState
 		char.holdTimer = 0;
 	}
 
+	/** v308：这颗音符算不算「我方陷阱箭头」——开关开着 + 玩家侧(mustPress 已按 oppChartPlay 换过边) + noteType 在 trapNotes 清单里 */
+	private inline function isTrapPlayerNote(n:Note):Bool
+	{
+		return ClientPrefs.data.skipTrapNotes && n.mustPress && ChartCache.isTrapName(n.noteType);
+	}
+
 	private function superBulkScore(k:Int, ko:Int):Void
 	{
 		if (ko > 0) oppHits += ko;
@@ -2186,6 +2195,12 @@ class PlayState extends MusicBeatState
 		// 打开相机回弹（否则 Add Camera Zoom 加上去的 zoom 永远回不来）
 		if (ko > 0) camZooming = true;
 
+		// v308：我方陷阱箭头不结算 —— 先从 mustPress 计数里扣掉（对手侧一律照打）
+		if (!oppChartPlay && k > 0)
+		{
+			var kTrap:Int = ChartCache.countTrapMust(settleFrom, spSettlePtr);
+			if (kTrap > 0) k -= kTrap;
+		}
 		// v212：开对手谱面时成绩仍只算对手物量（交换），但另一侧计数保留 —— 只进 HUD 显示，不进分数
 		if (oppChartPlay) { var swapKK:Int = k; k = ko; ko = swapKK; }
 		if (k > 0 || ko > 0) superBulkScore(k, ko);
@@ -2666,6 +2681,9 @@ class PlayState extends MusicBeatState
 				swagNote.gfNote = (section.gfSection && (songNotes[1]<4));
 				swagNote.noteType = songNotes[3];
 				if(!Std.isOfType(songNotes[3], String)) swagNote.noteType = ChartingState.noteTypeList[songNotes[3]]; //Backward compatibility + compatibility with Week 7 charts
+				// v308：我方陷阱箭头 —— 不判、不 miss，也不计入我方物量（对手侧照打照算）
+				var v308Trap:Bool = isTrapPlayerNote(swagNote);
+				if (v308Trap) swagNote.ignoreNote = true;
 
 				swagNote.scrollFactor.set();
 
@@ -2673,9 +2691,12 @@ class PlayState extends MusicBeatState
 				// v201：开启=只统计对手谱面（自己谱面自动播放不计）；关闭=按谱面侧正常分
 				if (oppChartPlay)
 				{
-					if (oppTake) notesPlayerTotal++;
+					if (oppTake && !v308Trap) notesPlayerTotal++;
 				}
-				else if (gottaHitNote) notesPlayerTotal++;
+				else if (gottaHitNote)
+				{
+					if (!v308Trap) notesPlayerTotal++;
+				}
 				else notesOppTotal++;
 
 				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
@@ -2692,6 +2713,7 @@ class PlayState extends MusicBeatState
 						else if (selfAuto) selfLaneNotes.set(sustainNote, true);
 						sustainNote.gfNote = (section.gfSection && (songNotes[1]<4));
 						sustainNote.noteType = swagNote.noteType;
+						if (v308Trap) sustainNote.ignoreNote = true;   // v308：陷阱长条的每一段也一起豁免
 						sustainNote.spStepMs = Conductor.stepCrochet;   // v238：长条段自己那一格的时长
 						sustainNote.scrollFactor.set();
 						sustainNote.parent = swagNote;
@@ -3334,6 +3356,8 @@ class PlayState extends MusicBeatState
 		swagNote.noteType = noteTypeStr;
 		// 超级性能模式下这些箭头只是视觉：不判、不 miss、不触发对手
 		if (ClientPrefs.data.superPerf) swagNote.ignoreNote = true;
+		// v308：普通模式下的我方陷阱箭头也一起豁免（超性本来就全豁免）
+		if (isTrapPlayerNote(swagNote)) swagNote.ignoreNote = true;
 		swagNote.scrollFactor.set();
 		unspawnNotes.push(swagNote);
 
@@ -3414,7 +3438,7 @@ class PlayState extends MusicBeatState
 				sustainNote.gfNote = gfNoteFlag;
 				sustainNote.noteType = swagNote.noteType;
 				sustainNote.spStepMs = stepCrochet;   // v238：长条段自己那一格的时长
-				if (ClientPrefs.data.superPerf) sustainNote.ignoreNote = true;
+				if (ClientPrefs.data.superPerf || swagNote.ignoreNote) sustainNote.ignoreNote = true;
 				sustainNote.scrollFactor.set();
 				sustainNote.parent = swagNote;
 				unspawnNotes.push(sustainNote);

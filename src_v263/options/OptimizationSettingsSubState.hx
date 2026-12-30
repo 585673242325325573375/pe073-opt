@@ -91,6 +91,9 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option(Lang.t('opt_super'), Lang.t('opt_super_desc'), 'superPerf', 'bool');
 		addOption(option);
 
+		var option:Option = new Option(Lang.t('opt_skip_trap'), Lang.t('opt_skip_trap_desc'), 'skipTrapNotes', 'bool');
+		addOption(option);
+
 		var option:Option = new Option(Lang.t('opt_art_limit'), Lang.t('opt_art_limit_desc'), 'artRateLimit', 'bool');
 		addOption(option);
 

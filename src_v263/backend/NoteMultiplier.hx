@@ -390,6 +390,13 @@ class NoteMultiplier
 			var mustSide:Bool = (p & (1 << 13)) != 0;
 			var isPlayer:Bool = (mustSide != oppChartPlay);
 
+			// v308：我方陷阱箭头不进物量（对手侧照算）
+			if (isPlayer && ChartCache.isPlayerTrapPack(p))
+			{
+				i++;
+				continue;
+			}
+
 			var m:Int;
 			if (isPlayer) m = tP.has() ? tP.take() : tAll.take();
 			else m = tO.has() ? tO.take() : tAll.take();
@@ -434,6 +441,13 @@ class NoteMultiplier
 
 			var mustPress:Bool = Reflect.hasField(nt, 'mustPress') ? (nt.mustPress == true) : true;
 			var isPlayer:Bool = (mustPress != oppChartPlay);
+
+			// v308：我方陷阱箭头不进物量（对手侧照算）
+			if (isPlayer && ClientPrefs.data.skipTrapNotes)
+			{
+				var tname:String = Reflect.hasField(nt, 'noteType') ? Std.string(nt.noteType) : '';
+				if (ChartCache.isTrapName(tname)) continue;
+			}
 
 			var m:Int;
 			if (isPlayer) m = tP.has() ? tP.take() : tAll.take();

@@ -49,6 +49,11 @@ class ChartCache
 
 	static inline var CK_STEP:Int = 1024;
 	static var ckPlayer:Vector<Int> = null;
+	// v308：我方「陷阱箭头」（按 noteType 名识别）的检查点前缀和，位置与 ckPlayer 一一对应
+	static var ckTrap:Vector<Int> = null;
+	public static var trapNames:Array<String> = [];
+	public static var trapMask:Array<Bool> = [];
+	static var trapLoaded:Bool = false;
 	static var ckSorted:Bool = true;
 	static var ckReady:Bool = false;
 	static var ckMode:String = 'none';
@@ -816,6 +821,7 @@ class ChartCache
 	{
 		ckReady = false;
 		ckPlayer = null;
+		ckTrap = null;
 		ckSorted = true;
 		ckMode = 'none';
 		ckBadIndex = -1;
@@ -825,12 +831,18 @@ class ChartCache
 			ckMode = 'no-table';
 			return;
 		}
+		// v308：先把陷阱类型清单读进来（读盘只做一次），再按当前 types 建类型掩码
+		loadTrapNames();
+		rebuildTrapMask();
 		var slots:Int = Std.int(total / CK_STEP) + 2;
 		var cp:Vector<Int> = new Vector<Int>(slots);
+		var tp:Vector<Int> = new Vector<Int>(slots);
 		var cnt:Int = 0;
+		var tcnt:Int = 0;
 		var last:Float = Math.NEGATIVE_INFINITY;
 		var ci:Int = 0;
 		cp[0] = 0;
+		tp[0] = 0;
 		for (i in 0...total)
 		{
 			var tv:Int = times[i];
@@ -846,10 +858,22 @@ class ChartCache
 			}
 			last = tv;
 			if ((packs[i] & (1 << 13)) != 0) cnt++;
-			if (((i + 1) % CK_STEP) == 0) cp[++ci] = cnt;
+			if (trapTypeBit(packs[i])) tcnt++;   // v308：不看开关，先把类型前缀建好，读的时候再门控
+			if (((i + 1) % CK_STEP) == 0)
+			{
+				ci++;
+				cp[ci] = cnt;
+				tp[ci] = tcnt;
+			}
 		}
-		while (ci + 1 < slots) cp[++ci] = cnt;
+		while (ci + 1 < slots)
+		{
+			ci++;
+			cp[ci] = cnt;
+			tp[ci] = tcnt;
+		}
 		ckPlayer = cp;
+		ckTrap = tp;
 		ckReady = true;
 		ckMode = 'prefix';
 		plog('[ChartCache] prefix checkpoints ready: step=' + CK_STEP + ' slots=' + (ci + 1)
@@ -973,6 +997,126 @@ class ChartCache
 		var r:Int = ckAt(pc) - ckAt(p0);
 		r += countMustLinear(from, p0);
 		r += countMustLinear(pc, to);
+		return r;
+	}
+
+	// ===== v308：陷阱箭头（我方侧） =====
+
+	/** 读引擎根目录 / 模组根目录下的 trapNotes.txt（一行一个 noteType 名，# 开头是注释）。
+	 *  没有这个文件就用内置清单。只读一次，之后走内存。 */
+	public static function loadTrapNames():Void
+	{
+		if (trapLoaded) return;
+		trapLoaded = true;
+		trapNames = ['Trap', 'Hurt Note', 'HurtNote', 'No Hit', 'NoHit'];
+
+		var cands:Array<String> = [];
+		#if MODS_ALLOWED
+		var cm:String = Mods.currentModDirectory;
+		if (cm != null && cm.length > 0) cands.push('mods/' + cm + '/trapNotes.txt');
+		#end
+		cands.push('trapNotes.txt');
+		cands.push('mods/trapNotes.txt');
+
+		var raw:String = null;
+		#if sys
+		for (c in cands)
+		{
+			try
+			{
+				if (sys.FileSystem.exists(c))
+				{
+					raw = sys.io.File.getContent(c);
+					break;
+				}
+			}
+			catch (e:Dynamic) {}
+		}
+		#end
+		if (raw == null) return;
+
+		var extra:Array<String> = [];
+		for (line in raw.split('\n'))
+		{
+			var t:String = StringTools.trim(line);
+			if (t.length < 1 || t.charAt(0) == '#') continue;
+			if (!extra.contains(t)) extra.push(t);
+		}
+		if (extra.length > 0) trapNames = extra;
+	}
+
+	/** 按当前 types 建立「类型下标 → 是否陷阱」的掩码。types 变了（换歌）就重建。 */
+	public static function rebuildTrapMask():Void
+	{
+		loadTrapNames();
+		trapMask = [];
+		if (types == null) return;
+		for (i in 0...types.length) trapMask.push(isTrapName(types[i]));
+	}
+
+	public static function isTrapName(name:String):Bool
+	{
+		if (name == null || name.length < 1) return false;
+		loadTrapNames();
+		return trapNames.contains(name);
+	}
+
+	/** 按 packs 里的类型下标判断是不是陷阱类型（不看 mustPress、不看开关） */
+	static inline function trapTypeBit(p:Int):Bool
+	{
+		if (trapMask == null || trapMask.length < 1) return false;
+		var ti:Int = (p >> 3) & 0x3FF;
+		return (ti < trapMask.length) ? trapMask[ti] : false;
+	}
+
+	/** 这颗表项算不算「我方的陷阱箭头」：开关开着 + 我方侧(mustPress) + noteType 在清单里 */
+	public static function isPlayerTrapPack(p:Int):Bool
+	{
+		if (!ClientPrefs.data.skipTrapNotes) return false;
+		if ((p & (1 << 13)) == 0) return false;   // 对手侧照打，不排除
+		return trapTypeBit(p);
+	}
+
+	static function ckTrapAt(i:Int):Int
+	{
+		if (ckTrap == null) return 0;
+		var j:Int = Std.int(i / CK_STEP);
+		if (j < 0) return 0;
+		if (j >= ckTrap.length) return ckTrap[ckTrap.length - 1];
+		return ckTrap[j];
+	}
+
+	/** [from, to) 区间内「我方陷阱箭头」的数量（与 countMust 同一套检查点，残余 ≤ 2×CK_STEP） */
+	public static function countTrapMust(from:Int, to:Int):Int
+	{
+		if (!ClientPrefs.data.skipTrapNotes || trapMask.length < 1 || packs == null) return 0;
+		if (from < 0) from = 0;
+		if (to > total) to = total;
+		if (to <= from) return 0;
+		if (ckTrap == null || !ckReady) return countTrapMustLinear(from, to);
+
+		var p0:Int = Std.int((from + CK_STEP - 1) / CK_STEP) * CK_STEP;
+		var pc:Int = Std.int(to / CK_STEP) * CK_STEP;
+		if (p0 > to) p0 = to;
+		if (pc > to) pc = to;
+		if (pc <= p0) return countTrapMustLinear(from, to);
+
+		var r:Int = ckTrapAt(pc) - ckTrapAt(p0);
+		r += countTrapMustLinear(from, p0);
+		r += countTrapMustLinear(pc, to);
+		return r;
+	}
+
+	static function countTrapMustLinear(from:Int, to:Int):Int
+	{
+		var r:Int = 0;
+		var i:Int = from;
+		while (i < to)
+		{
+			var p:Int = packs[i];
+			if ((p & (1 << 13)) != 0 && trapTypeBit(p)) r++;
+			i++;
+		}
 		return r;
 	}
 
@@ -1525,6 +1669,7 @@ class ChartCache
 		preBusy = false;
 		ckReady = false;
 		ckPlayer = null;
+		ckTrap = null;
 		ckSorted = true;
 		ckMode = 'none';
 		ckBadIndex = -1;

@@ -28,6 +28,7 @@ import states.TitleState;
 	public var jumpSplit:Bool = true;            // v205：跳读配额分侧计算（开 = 每侧各自 budget；关 = 两侧合计 budget）
 	public var spBetterSwallow:Bool = true;      // v273：更好的吞噬箭头（JSE 式：过了判定线还堵在队列里的箭头不再摆出来，直接记账命中；关 = 完全走原来那套）
 	public var spBetterSwallowSp:Bool = true;    // v273：更好的吞噬箭头（仅超级性能模式）——超性下过线的视觉箭头直接丢，判定已由批量结算记过
+	public var skipTrapNotes:Bool = false;      // v308：跳过我方陷阱箭头（按 noteType 名识别，清单见 trapNotes.txt）——不判、不计入物量；对手侧照打
 	public var spHorizon:Bool = true;          // 可视地平线收紧：只生成屏幕上能看到的那一段（否则同屏上限大半浪费在屏幕外）
 	public var spHorizonMs:Float = 0.0;        // 可视地平线时长(ms)，0 = 按屏幕高度与谱面速度自动算
 	public var sortSpawnNotes:Bool = true;     // 生成前对未生成音符排序（默认开；物量极大时可关掉省开销）

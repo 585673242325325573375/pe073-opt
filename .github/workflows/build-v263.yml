@@ -1,3 +1,4 @@
+# v308 build — 我方陷阱箭头按 noteType 名跳过（不判不记不进球）+ 对手侧照打 + 陷阱前缀和
 # v307 build — 假物量不再受 ChartCache.active 门控（无表回退扫 unspawnNotes）+ 倍率串按侧拆 all/player/opponent
 # v305 build — NPS 标签加 /最大，手打底栏 Misses/Combo 换位
 # v302 build — HSlice 式长条喷溅（start→hold→end 三段 + clipRect + end 随机帧率）

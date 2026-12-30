@@ -941,6 +941,10 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_super_desc':
 				en ? 'No note objects judged: scores settle in bulk from the chart cache, arrows are pure visuals killed on the judgement line and limited by the note cap, spawned with the vanilla time window, characters keep still. Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'
 				   : '不判真实音符：按时间轴批量结算，箭头只作视觉、过判定线即销毁、数量由最大渲染音符数截断，生成仍用原版时间窗（不再收紧地平线），角色不播动画。自动全 Perfect，手打不可用。必须走谱面缓存（.hcc）。';
+			case 'opt_skip_trap':        en ? 'Skip MY trap notes' : '跳过我方陷阱箭头';
+			case 'opt_skip_trap_desc':
+				en ? 'ON: your own trap notes (matched by noteType name, list in trapNotes.txt next to the exe) are never judged nor counted - neither hit nor miss, and they are left out of your note total. Opponent-side notes are always all played and counted. OFF (default): everything behaves as vanilla.'
+				   : '开：我方那些陷阱箭头（按 noteType 名字识别，清单在 exe 旁的 trapNotes.txt 里）既不判命中也不算失误，同时不计入我方物量，打满能到 100%。对手侧一律照打照算。关（默认）：完全按原版处理。';
 			case 'opt_art_limit':        en ? 'Rating popup speed limit' : '判定艺术字限速';
 			case 'opt_art_limit_desc':
 				en ? 'ON: judgement/combo popups fire at most once per frame (i.e. capped at your FPS) in super perf mode. OFF: no limit, fires every frame anyway (costs more).'
