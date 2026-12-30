@@ -667,13 +667,16 @@ class PlayState extends MusicBeatState
 		//  WR 模式（默认关）打开时整段跳过，分母直接用真实颗数。
 		//  数据文件名固定为 noteMultiplier.json（功能命名，与 events.json 区分）。
 		NoteMultiplier.reset();
-		if (ChartCache.active && !ClientPrefs.data.wrMode && ChartCache.total > 0)
+		// v307：不再要求 ChartCache.active —— 那只在大谱面走流式缓存时才为 true，
+		// 普通谱面被它挡在外面，就是「假物量不生效」的根因。现在有表扫表，
+		// 没表直接扫 unspawnNotes（generateSong 刚建好的队列）。
+		if (!ClientPrefs.data.wrMode)
 		{
 			var v263Folder:String = ChartCache.key;
 			var v263Slash:Int = v263Folder.indexOf('/');
 			if (v263Slash > 0) v263Folder = v263Folder.substr(0, v263Slash);
 			if (v263Folder.length < 1) v263Folder = Paths.formatToSongPath(SONG.song);
-			if (NoteMultiplier.load(v263Folder) && NoteMultiplier.preset(oppChartPlay))
+			if (NoteMultiplier.load(v263Folder) && NoteMultiplier.preset(oppChartPlay, unspawnNotes))
 				trace('[NoteMultiplier] ' + NoteMultiplier.describe());
 		}
 
@@ -1376,23 +1379,22 @@ class PlayState extends MusicBeatState
 			hudTexts.push(t);
 		}
 
-		if (ChartCache.active && ChartCache.total > 0)
+		// v307：假物量优先 —— 只要预演成功就贴上去，不再要求 ChartCache.active
+		// （普通谱面的分母来自预演，generateSong 累加过的真实值要被覆盖掉）
+		if (NoteMultiplier.ready)
 		{
-			if (NoteMultiplier.ready)
-			{
-				// v263：假物量 —— 开局直接就是预演出来的放大后总数，不再逐颗扫描（所以也没有中途跳数）
-				notesPlayerTotal = NoteMultiplier.fakePlayer;
-				notesOppTotal = NoteMultiplier.fakeOpp;
-				hudCounted = true;
-				hudCountPtr = ChartCache.total;
-			}
-			else
-			{
-				hudCounted = false;
-				hudCountPtr = 0;
-				notesPlayerTotal = 0;   // v193：generateSong 已经累加过一次，这里不清零会和 packs 统计叠加成双倍
-				notesOppTotal = 0;
-			}
+			// v263：假物量 —— 开局直接就是预演出来的放大后总数，不再逐颗扫描（所以也没有中途跳数）
+			notesPlayerTotal = NoteMultiplier.fakePlayer;
+			notesOppTotal = NoteMultiplier.fakeOpp;
+			hudCounted = true;
+			hudCountPtr = ChartCache.total;
+		}
+		else if (ChartCache.active && ChartCache.total > 0)
+		{
+			hudCounted = false;
+			hudCountPtr = 0;
+			notesPlayerTotal = 0;   // v193：generateSong 已经累加过一次，这里不清零会和 packs 统计叠加成双倍
+			notesOppTotal = 0;
 		}
 		else hudCounted = true;
 
@@ -1656,6 +1658,11 @@ class PlayState extends MusicBeatState
 		setOnScripts('chartNoteCount', v263DispTotal);
 		setOnScripts('chartTotalNotes', notesPlayerTotal);
 		setOnScripts('oppChartTotalNotes', notesOppTotal);
+		// v307：假物量三套数（我方 / 对方 / 全部），做 HUD 或脚本外部显示用
+		setOnScripts('fakeNotesPlayer', NoteMultiplier.ready ? NoteMultiplier.fakePlayer : 0);
+		setOnScripts('fakeNotesOpponent', NoteMultiplier.ready ? NoteMultiplier.fakeOpp : 0);
+		setOnScripts('fakeNotesTotal', NoteMultiplier.ready ? NoteMultiplier.fakeTotal : 0);
+		setOnScripts('fakeNotesReady', NoteMultiplier.ready);
 		setOnScripts('keyCount', 4);
 		if (combo > maxComboSeen) maxComboSeen = combo;
 
