@@ -23,6 +23,50 @@ class LuaUtils
 	public static final Function_Stop:Dynamic = "##PSYCHLUA_FUNCTIONSTOP";
 	public static final Function_Continue:Dynamic = "##PSYCHLUA_FUNCTIONCONTINUE";
 	public static final Function_StopLua:Dynamic = "##PSYCHLUA_FUNCTIONSTOPLUA";
+
+	// ===== v309：WR 模式（申报纪录用）下，脚本不许改写成绩 / 物量 / 连击 =====
+	// 只拦「脚本往 PlayState.instance 上写这几个字段」这一条路；引擎自己的结算不受影响。
+	public static var wrBlockedFields:Map<String, Bool> = [
+		'combo' => true,
+		'maxComboSeen' => true,
+		'notesPlayerTotal' => true,
+		'notesOppTotal' => true,
+		'songHits' => true,
+		'songNotes' => true,
+		'songScore' => true,
+		'songMisses' => true,
+		'perfects' => true,
+		'totalPlayed' => true
+	];
+	static var wrLogKeys:Map<String, Bool> = new Map<String, Bool>();
+
+	/** 只按字段名判断（给 FunkinLua 里直接 game.songScore += 那类用） */
+	public static function isWRBlockedField(variable:String):Bool
+	{
+		if (!ClientPrefs.data.wrMode) return false;
+		if (!wrBlockedFields.exists(variable)) return false;
+		if (!wrLogKeys.exists(variable))
+		{
+			wrLogKeys.set(variable, true);
+			trace('[WR] blocked script write to ' + variable);
+		}
+		return true;
+	}
+
+	/** 这次写入要不要拦掉 */
+	public static function isWRBlockedWrite(instance:Dynamic, variable:String):Bool
+	{
+		if (instance == null || variable == null) return false;
+		if (!ClientPrefs.data.wrMode) return false;
+		if (PlayState.instance == null || instance != PlayState.instance) return false;
+		if (!wrBlockedFields.exists(variable)) return false;
+		if (!wrLogKeys.exists(variable))
+		{
+			wrLogKeys.set(variable, true);
+			trace('[WR] blocked script write to PlayState.' + variable);
+		}
+		return true;
+	}
 	public static final Function_StopHScript:Dynamic = "##PSYCHLUA_FUNCTIONSTOPHSCRIPT";
 	public static final Function_StopAll:Dynamic = "##PSYCHLUA_FUNCTIONSTOPALL";
 
@@ -76,6 +120,9 @@ class LuaUtils
 			PlayState.instance.variables.set(variable, value);
 			return value;
 		}
+		// v309：WR 模式下脚本想改成绩/物量/连击 —— 直接吞掉，不报错也不改值
+		// （放在 mod 自定义变量之后，避免误伤 mod 里自己叫 combo 的变量）
+		if (isWRBlockedWrite(instance, variable)) return value;
 		Reflect.setProperty(instance, variable, value);
 		return value;
 	}

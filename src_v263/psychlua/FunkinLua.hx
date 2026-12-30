@@ -723,26 +723,32 @@ class FunkinLua {
 
 		//stupid bietch ass functions
 		Lua_helper.add_callback(lua, "addScore", function(value:Int = 0) {
+			if (LuaUtils.isWRBlockedField('songScore')) return;   // v309：WR 模式不许脚本刷分
 			game.songScore += value;
 			game.RecalculateRating();
 		});
 		Lua_helper.add_callback(lua, "addMisses", function(value:Int = 0) {
+			if (LuaUtils.isWRBlockedField('songMisses')) return;
 			game.songMisses += value;
 			game.RecalculateRating();
 		});
 		Lua_helper.add_callback(lua, "addHits", function(value:Int = 0) {
+			if (LuaUtils.isWRBlockedField('songHits')) return;
 			game.songHits += value;
 			game.RecalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setScore", function(value:Int = 0) {
+			if (LuaUtils.isWRBlockedField('songScore')) return;
 			game.songScore = value;
 			game.RecalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setMisses", function(value:Int = 0) {
+			if (LuaUtils.isWRBlockedField('songMisses')) return;
 			game.songMisses = value;
 			game.RecalculateRating();
 		});
 		Lua_helper.add_callback(lua, "setHits", function(value:Int = 0) {
+			if (LuaUtils.isWRBlockedField('songHits')) return;
 			game.songHits = value;
 			game.RecalculateRating();
 		});
