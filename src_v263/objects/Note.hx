@@ -51,6 +51,8 @@ class Note extends FlxSprite
 	public var missed:Bool = false;
 
 	public var ignoreNote:Bool = false;
+	/** v310：假物量（Change Note Multiplier）给这颗音符的倍率，命中时按这个加物量，默认 1 */
+	public var noteMul:Int = 1;
 	/** v238：长条段自己那一格的时长（毫秒）。超级性能模式下要按这个把「过线到收回」摊开，而不是到点整段消失。 */
 	public var spStepMs:Float = 0;
 	/** v259：这条长条段合并了几格（1 = 没合并）。超级性能 + 更好的箭头吞噬时，整条长条只留「一段拉满 + 一段收尾」。 */

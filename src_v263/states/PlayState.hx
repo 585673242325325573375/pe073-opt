@@ -1291,7 +1291,20 @@ class PlayState extends MusicBeatState
 			if (idx > ChartCache.total) idx = ChartCache.total;
 			ChartCache.cursor = idx;
 			// 超级性能模式的结算游标也要一起推，否则下一帧会把这段全记成 miss
-			if (spSettlePtr < idx) spSettlePtr = idx;
+			if (spSettlePtr < idx)
+			{
+				spSettlePtr = idx;
+				// v310：假物量的侧内计数要跟着对齐，否则倍率求和的段位会错开
+				if (NoteMultiplier.ready)
+				{
+					var mustN:Int = ChartCache.countMust(0, spSettlePtr);
+					var trapN:Int = oppChartPlay ? 0 : ChartCache.countTrapMust(0, spSettlePtr);
+					spLocalP = mustN - trapN;
+					spLocalO = spSettlePtr - mustN;
+				}
+				// v310：普通模式的倍率分配游标也要跟着推，否则跳转后每颗的倍率会错位
+				NoteMultiplier.resyncRuntime(spSettlePtr);
+			}
 
 			var j:Int = notes.length - 1;
 			while (j >= 0)
@@ -2058,19 +2071,22 @@ class PlayState extends MusicBeatState
 		return ClientPrefs.data.skipTrapNotes && n.mustPress && ChartCache.isTrapName(n.noteType);
 	}
 
-	private function superBulkScore(k:Int, ko:Int):Void
+	private function superBulkScore(k:Int, ko:Int, kMul:Int = -1, koMul:Int = -1):Void
 	{
-		if (ko > 0) oppHits += ko;
+		// v310：假物量 —— 账按倍率放大（kMul/koMul），连击仍按颗数（k/ko）
+		if (koMul < 0) koMul = ko;
+		if (kMul < 0) kMul = k;
+		if (ko > 0) oppHits += koMul;
 		if (k < 1)
 		{
 			hudDirty = true;
 			return;
 		}
-		songNotes += k;
-		songHits += k;
-		totalPlayed += k;
-		perfects += k;
-		if (ratingsData.length > 0) ratingsData[0].hits += k;
+		songNotes += kMul;
+		songHits += kMul;
+		totalPlayed += kMul;
+		perfects += kMul;
+		if (ratingsData.length > 0) ratingsData[0].hits += kMul;
 		songScore += k * 500.0;
 		combo += k;
 		if (combo > maxComboSeen) maxComboSeen = combo;
@@ -2201,9 +2217,19 @@ class PlayState extends MusicBeatState
 			var kTrap:Int = ChartCache.countTrapMust(settleFrom, spSettlePtr);
 			if (kTrap > 0) k -= kTrap;
 		}
+		// v310：假物量 —— 这段区间该记多少物量按倍率求和，不是按颗 +1
+		var kMul:Int = k;
+		var koMul:Int = ko;
+		if (NoteMultiplier.ready)
+		{
+			kMul = NoteMultiplier.sumMul(!oppChartPlay, spLocalP, spLocalP + k);
+			koMul = NoteMultiplier.sumMul(oppChartPlay, spLocalO, spLocalO + ko);
+			spLocalP += k;
+			spLocalO += ko;
+		}
 		// v212：开对手谱面时成绩仍只算对手物量（交换），但另一侧计数保留 —— 只进 HUD 显示，不进分数
-		if (oppChartPlay) { var swapKK:Int = k; k = ko; ko = swapKK; }
-		if (k > 0 || ko > 0) superBulkScore(k, ko);
+		if (oppChartPlay) { var swapKK:Int = k; k = ko; ko = swapKK; var swapM:Int = kMul; kMul = koMul; koMul = swapM; }
+		if (k > 0 || ko > 0) superBulkScore(k, ko, kMul, koMul);
 
 		// v204：本帧结算区间的 lane 掩码 —— 箭头特效 / 角色动作 / 喷溅共用同一份扫描结果。
 		// 这样跳读抽样把音符省掉时，按钮特效和人物动作也不会缺拍（喷溅 v199 起就是这个机制）。
@@ -2684,20 +2710,23 @@ class PlayState extends MusicBeatState
 				// v308：我方陷阱箭头 —— 不判、不 miss，也不计入我方物量（对手侧照打照算）
 				var v308Trap:Bool = isTrapPlayerNote(swagNote);
 				if (v308Trap) swagNote.ignoreNote = true;
+				// v310：假物量 —— 这颗音符自己的倍率（陷阱恒 1，也不消耗倍率位）
+				swagNote.noteMul = NoteMultiplier.nextMul(swagNote.mustPress, daStrumTime, v308Trap);
 
 				swagNote.scrollFactor.set();
 
 				unspawnNotes.push(swagNote);
 				// v201：开启=只统计对手谱面（自己谱面自动播放不计）；关闭=按谱面侧正常分
+				// v310：分母也要按倍率累加，否则和命中数（也乘了倍率）对不上
 				if (oppChartPlay)
 				{
-					if (oppTake && !v308Trap) notesPlayerTotal++;
+					if (oppTake && !v308Trap) notesPlayerTotal += swagNote.noteMul;
 				}
 				else if (gottaHitNote)
 				{
-					if (!v308Trap) notesPlayerTotal++;
+					if (!v308Trap) notesPlayerTotal += swagNote.noteMul;
 				}
-				else notesOppTotal++;
+				else notesOppTotal += swagNote.noteMul;
 
 				final susLength:Float = swagNote.sustainLength / Conductor.stepCrochet;
 				final floorSus:Int = Math.floor(susLength);
@@ -3357,7 +3386,10 @@ class PlayState extends MusicBeatState
 		// 超级性能模式下这些箭头只是视觉：不判、不 miss、不触发对手
 		if (ClientPrefs.data.superPerf) swagNote.ignoreNote = true;
 		// v308：普通模式下的我方陷阱箭头也一起豁免（超性本来就全豁免）
-		if (isTrapPlayerNote(swagNote)) swagNote.ignoreNote = true;
+		var v310Trap:Bool = isTrapPlayerNote(swagNote);
+		if (v310Trap) swagNote.ignoreNote = true;
+		// v310：假物量 —— 这颗音符自己的倍率
+		swagNote.noteMul = NoteMultiplier.nextMul(swagNote.mustPress, daStrumTime, v310Trap);
 		swagNote.scrollFactor.set();
 		unspawnNotes.push(swagNote);
 
@@ -4793,6 +4825,9 @@ class PlayState extends MusicBeatState
 	}
 
 	public var totalPlayed:Int = 0;
+	// v310：超性结算里两侧已经结过的「侧内颗数」（假物量按段求和要用）
+	private var spLocalP:Int = 0;
+	private var spLocalO:Int = 0;
 	private var hudDirty:Bool = false;
 	private var hudLastFlush:Float = 0;
 
@@ -4897,24 +4932,26 @@ class PlayState extends MusicBeatState
 		// 超级性能模式弹图时只负责画面，账已经在时间轴上批量记过
 		if (!artOnly)
 		{
+		// v310：假物量倍率（没有假物量时恒 1）
+		var v310Mul:Int = (note != null && note.noteMul > 0) ? note.noteMul : 1;
 		totalNotesHit += daRating.ratingMod;
 		note.ratingMod = daRating.ratingMod;
 		if(!note.ratingDisabled) daRating.hits++;
 		note.rating = daRating.name;
 		score = daRating.score;
-		if (daRating.name == 'perfect' && note != null && !note.ratingDisabled) perfects++;
+		if (daRating.name == 'perfect' && note != null && !note.ratingDisabled) perfects += v310Mul;
 
 		// v199：普通模式喷溅总开关（关掉后自己侧、对手侧都不出）
 		// v201：喷溅要落在该音符所属的那一侧（oppChartPlay 时玩家打的对手谱面音符在左边那组箭头上）
 		if(ClientPrefs.data.splashFx && daRating.noteSplash && !note.noteSplashData.disabled)
 			spawnNoteSplashOnNote(note, isOppLane(note));
 
-		songNotes++;
+		songNotes += v310Mul;
 		if(!practiceMode) { // bot 也计入分数，否则 bot 模式永远 0
 			if(!note.ratingDisabled)
 			{
-				songHits++;
-				totalPlayed++;
+				songHits += v310Mul;
+				totalPlayed += v310Mul;
 				// ===== Optimization Pack: 结算/HUD 节流（开关 throttleSettle）=====
 				// 开：只标脏，由 update() 每 33ms 统一刷一次（省掉每颗的 4 次 setOnScripts + 文本拼接）
 				// 关：每颗都立刻 RecalculateRating，行为和原版一致（最精确，也最费）
@@ -5119,7 +5156,7 @@ class PlayState extends MusicBeatState
 				v250HitExpire.push(Conductor.songPosition + 1000.0);
 			// v252：击中的Note 计数兜底 —— goodNoteHit 里没加上就这里补
 			if (!funnyNote.isSustainNote && funnyNote.wasGoodHit && !funnyNote.hitCausesMiss && v252Hits == v252Before)
-				v252Hits++;
+				v252Hits += (funnyNote.noteMul > 0 ? funnyNote.noteMul : 1);   // v310：假物量
 		}
 		else if(shouldMiss)
 		{
@@ -5359,7 +5396,7 @@ class PlayState extends MusicBeatState
 	{
 		if (note == null) return;
 
-		if (!note.isSustainNote) oppHits++;
+		if (!note.isSustainNote) oppHits += (note.noteMul > 0 ? note.noteMul : 1);   // v310：假物量
 
 		if (songName != 'tutorial')
 			camZooming = true;
@@ -5571,7 +5608,7 @@ class PlayState extends MusicBeatState
 
 		health -= subtract * healthLoss;
 		if(!endingSong) songMisses++;
-		totalPlayed++;
+		totalPlayed += ((note != null && note.noteMul > 0) ? note.noteMul : 1);   // v310：假物量分母对齐
 		if(!practiceMode) recalcSongScore();
 		RecalculateRating(true);
 
@@ -5599,7 +5636,7 @@ class PlayState extends MusicBeatState
 	function opponentNoteHit(note:Note):Void
 	{
 		// v212：非游玩方也要统计物量（只用于显示，不进成绩）。以前开对手谱面时这侧直接不计，HUD 一直是 0。
-		if (!note.isSustainNote) oppHits++;
+		if (!note.isSustainNote) oppHits += (note.noteMul > 0 ? note.noteMul : 1);   // v310：假物量
 
 		var result:Dynamic = callOnLuas('opponentNoteHitPre', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHitPre', [note]);
@@ -5710,7 +5747,7 @@ class PlayState extends MusicBeatState
 		}
 
 		// v252：真的打中了（不是 Hurt Note / 不是长条段）就记一笔我方击中数
-		if (!note.isSustainNote) v252Hits++;
+		if (!note.isSustainNote) v252Hits += (note.noteMul > 0 ? note.noteMul : 1);   // v310：假物量
 
 		if(!note.noAnimation) {
 			var animToPlay:String = singAnimations[Std.int(Math.abs(Math.min(singAnimations.length-1, note.noteData)))];

@@ -1,0 +1,7 @@
+# 陷阱箭头清单（v308）
+# 一行一个 noteType 名字，# 开头是注释；把这个文件改名成 trapNotes.txt
+# 放到 PsychEngine.exe 旁边（或 mods/trapNotes.txt / mods/<模组名>/trapNotes.txt）才生效。
+# 匹配规则：只有「我方侧」的音符会被跳过；对手侧一律照打照算。
+# 没放这个文件时用内置清单：Trap / Hurt Note / HurtNote / No Hit / NoHit
+Trap
+Hurt Note

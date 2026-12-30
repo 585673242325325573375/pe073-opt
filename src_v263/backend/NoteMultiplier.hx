@@ -6,40 +6,32 @@ import haxe.ds.Vector;
 /**
  * v263：假物量（Change Note Multiplier）预演。
  *
- * 目标：开局就把「按倍率展开后的总物量」算出来当分母，而不是像 B 方案那样
- *       开局显示真值、播到一半再往上加。
+ * 目标：开局就把「按倍率展开后的总物量」算出来当分母，而不是开局显示真值、播到一半再往上加。
  *
  * 三条硬约束（用户已定）：
  *   1. 必须扫一遍 —— 但只在运行时扫，结果只放内存，**不写 .hcc**；
  *   2. 不介入 .hcc 格式，v5 / v6 / v7 保持原样，不需要升 v8；
  *   3. 数据来源用**独立命名的 JSON**：mods/<mod>/data/<歌曲目录>/noteMultiplier.json，
- *      引擎固定认这个名字；没有这个文件就是真实物量（不做隐式回退）。
+ *      引擎固定认这个名字；没有这个文件就是真实物量。
  *
- * v307 两处改动：
- *   A) 假物量「不生效」的根因 —— 原来整段预演被 `ChartCache.active` 挡着，
- *      而 active 只有走「流式 JSON 缓存」的大谱面才为 true，普通谱面永远进不来。
- *      现在时间轴改成两级回退：有 ChartCache 整表就扫表；没有表就直接扫 unspawnNotes
- *      （generateSong 已经建好的音符队列，时间/阵营都在对象上）。
- *   B) 倍率串按侧拆成三套：all（全部）/ player（我方）/ opponent（对方）。
- *      JSON 可以是数组（= 全部，旧写法继续有效），也可以是对象：
- *        {"all":[[t,"1010"]], "player":[[t,"12"]], "opponent":[[t,"22"]]}
- *      某侧同时有专有串与 all 时，**专有串优先**，且该侧音符不消耗 all 的位。
+ * v307：假物量「不生效」的根因 —— 原来整段预演被 ChartCache.active 挡着。现在两级回退：
+ *       有 ChartCache 整表就扫表；没有表就直接扫 unspawnNotes。倍率串按侧拆 all/player/opponent。
  *
- * 扫描算法：times（音符时间，毫秒，已升序）× 各套 entries（倍率事件时间，毫秒，已升序）
- *           双指针合并，每颗音符取当前倍率串的一位，累加。
- *           逐位轮换：索引到串尾就归零重来；切换事件时索引重置。
- *           事件之后的音符继续沿用最后一段串（倍率是持续状态）。
+ * v308：我方陷阱箭头（按 noteType 名，见 ChartCache.trapNames）不计入物量，对手侧照算。
  *
- * 倍率规则未定：JSE 的仓库已经 404，确切规则拿不到。
- * 目前按「该位数字就是倍率，0 按 1 处理（不吞物量），9 封顶」实现，
- * 规则全部集中在 mulOf() 一处 —— 以后拿到 JSE 源码只改这一个函数。
+ * v310（本版重点）：**分子也要乘**。以前只把分母放大，命中数还是一颗 +1，永远追不上分母，
+ *       表现就是「能统计到假物量，但统计不全、用不了」。现在：
+ *         - 每颗音符在生成时就把自己的倍率记在 Note.noteMul 上（运行时按时间顺序吃事件）；
+ *         - 命中时 songHits / songNotes / v252Hits / oppHits / totalPlayed / perfects 都 += noteMul；
+ *         - 超级性能模式的批量结算按段求和（sumMul），不再按颗 +1；
+ *         - combo 仍然 +1（连击是颗数，不是物量）。
  */
 class NoteMultiplier
 {
 	/** 引擎固定认这个文件名（功能命名）。用户要求与 events.json 区分开。 */
 	public static var fileName:String = 'noteMultiplier.json';
 
-	/** v307：三套倍率事件，每套都是 {t:Float(毫秒), seq:String}，按 t 升序 */
+	/** 三套倍率事件，每套都是 {t:Float(毫秒), seq:String}，按 t 升序 */
 	public static var entriesAll:Array<Dynamic> = [];
 	public static var entriesPlayer:Array<Dynamic> = [];
 	public static var entriesOpp:Array<Dynamic> = [];
@@ -57,11 +49,20 @@ class NoteMultiplier
 	/** 'json' = 读的 noteMultiplier.json；'events' = 回退 ChartCache.events；'' = 没有 */
 	public static var source:String = '';
 
-	/** v307：这一次是用哪条时间轴算出来的 —— 'table'（ChartCache 表）/ 'notes'（unspawnNotes） */
+	/** 这一次是用哪条时间轴算出来的 —— 'table'（ChartCache 表）/ 'notes'（unspawnNotes） */
 	public static var mode:String = '';
 
 	/** 诊断信息：每次 load/preset 都会写进 noteMultiplier.log（游戏根目录），排查「没生效」用 */
 	public static var diag:String = '';
+
+	// ===== v310：运行时倍率分配（生成音符时按时间顺序吃事件）=====
+	static var rtP:Side = null;
+	static var rtO:Side = null;
+	public static var runtimeReady:Bool = false;
+
+	// ===== v310：超性批量结算用的分段（预演时顺手建好）=====
+	static var segP:Array<Dynamic> = [];
+	static var segO:Array<Dynamic> = [];
 
 	public static function reset():Void
 	{
@@ -75,13 +76,32 @@ class NoteMultiplier
 		ready = false;
 		source = '';
 		mode = '';
+		rtP = null;
+		rtO = null;
+		runtimeReady = false;
+		segP = [];
+		segO = [];
 	}
 
 	/** 倍率规则（唯一入口）。d = 串里该位的数字 0-9。 */
-	inline static function mulOf(d:Int):Int
+	public static function mulOf(d:Int):Int
 	{
 		if (d <= 0) return 1;   // 0 位不吞物量，按 1 倍算
 		return d > 9 ? 9 : d;
+	}
+
+	/** 一个周期（串走完一遍）的倍率合计，给按段求和用 */
+	public static function cycleCost(seq:String):Int
+	{
+		if (seq == null) return 0;
+		var r:Int = 0;
+		var i:Int = 0;
+		while (i < seq.length)
+		{
+			r += mulOf(seq.charCodeAt(i) - 48);
+			i++;
+		}
+		return r;
 	}
 
 	/**
@@ -94,11 +114,6 @@ class NoteMultiplier
 		try
 		{
 			if (sys.FileSystem.exists(p)) return sys.io.File.getContent(p);
-		}
-		catch (e:Dynamic) {}
-		try
-		{
-			if (sys.FileSystem.exists('mods/' + p)) return sys.io.File.getContent('mods/' + p);
 		}
 		catch (e:Dynamic) {}
 		#end
@@ -119,7 +134,7 @@ class NoteMultiplier
 		entriesOpp = [];
 		entries = [];
 		source = '';
-		diag = 'NoteMultiplier v307\nsongFolder=' + songFolder + '\n';
+		diag = 'NoteMultiplier v310\nsongFolder=' + songFolder + '\n';
 
 		var cands:Array<String> = [];
 		var curMod:String = '';
@@ -137,6 +152,11 @@ class NoteMultiplier
 		cands.push('mods/' + songFolder + '/data/' + songFolder + '/' + fileName);
 		cands.push('mods/songs/' + songFolder + '/' + fileName);
 		cands.push('mods/cache/' + songFolder + '/' + fileName);
+		// v310：原版歌曲（assets/data）也要能找到，以前只搜 mods，内置歌永远「没生效」
+		cands.push('assets/data/' + songFolder + '/' + fileName);
+		cands.push('assets/shared/data/' + songFolder + '/' + fileName);
+		cands.push(songFolder + '/' + fileName);
+		cands.push(fileName);
 
 		var raw:String = null;
 		for (c in cands)
@@ -161,10 +181,6 @@ class NoteMultiplier
 		}
 		source = 'json';
 		entries = entriesAll;
-
-		// 说明：这里**故意不做 events 回退** —— 要显式控制，有 noteMultiplier.json 才走假物量。
-		// 想改成「直接用 .hcc 里自带的 Change Note Multiplier」，把下面两行打开即可：
-		// if (entriesAll.length + entriesPlayer.length + entriesOpp.length < 1 && parseEvents()) source = 'events';
 
 		if (entriesAll.length + entriesPlayer.length + entriesOpp.length < 1)
 		{
@@ -204,8 +220,7 @@ class NoteMultiplier
 	 *   1) [[66782.6, "1010..."], ...]                              —— 全部（旧写法，仍有效）
 	 *   2) {"events": [[66782.6, [["Change Note Multiplier","1010...",""]]], ...]}
 	 *   3) {"song": {"events": [ ...同 2... ]}}                     —— 直接拿谱面事件文件改名也行
-	 *   4) v307 新增按侧拆开：
-	 *      {"all":[[t,"1010"]], "player":[[t,"12"]], "opponent":[[t,"22"]]}
+	 *   4) 按侧拆开：{"all":[[t,"1010"]], "player":[[t,"12"]], "opponent":[[t,"22"]]}
 	 *      也认 both/total、p、o 这些别名；某一套可以省略。
 	 */
 	static function parseJson(raw:String):Bool
@@ -276,47 +291,10 @@ class NoteMultiplier
 		return out.length > before;
 	}
 
-	/** 回退：.hcc 里已经带了 events（v5 起就写进去了，不额外读盘） */
-	static function parseEvents():Bool
-	{
-		var ev:Array<Dynamic> = ChartCache.events;
-		if (ev == null || ev.length < 1) return false;
-
-		for (item in ev)
-		{
-			if (!Std.isOfType(item, Array)) continue;
-			var a:Array<Dynamic> = cast item;
-			if (a.length < 2) continue;
-
-			var t:Float = Std.parseFloat(Std.string(a[0]));
-			if (Math.isNaN(t)) continue;
-
-			var subs:Dynamic = a[1];
-			if (!Std.isOfType(subs, Array)) continue;
-
-			for (sub in cast(subs, Array<Dynamic>))
-			{
-				if (!Std.isOfType(sub, Array)) continue;
-				var sa:Array<Dynamic> = cast sub;
-				if (sa.length < 2) continue;
-				if (Std.string(sa[0]) != 'Change Note Multiplier') continue;
-				var seq:String = Std.string(sa[1]);
-				if (seq.length < 1 || seq == 'null') continue;
-				entriesAll.push({t: t, seq: seq});
-				break;
-			}
-		}
-		return entriesAll.length > 0;
-	}
-
 	/**
-	 * 双指针预演：算出整首按倍率展开后的总物量，并按侧拆开。
-	 * 时间轴两级回退（v307）：
-	 *   a) ChartCache 整表（packs / times 非空）—— 大谱面走流式缓存时用它，最省；
-	 *   b) unspawnNotes —— generateSong 已经建好的音符队列，普通谱面靠它，
-	 *      不再要求 ChartCache.active（原来正是这个条件把普通谱面的假物量全挡掉了）。
-	 * @param oppChartPlay 玩家是否在打对手谱面（决定哪一侧算「我方」）
-	 * @param fallbackNotes 传 PlayState.unspawnNotes；表不可用时扫它
+	 * 预演：算出整首按倍率展开后的总物量，并按侧拆开；同时把两侧的「分段表」建好，
+	 * 供超级性能模式的批量结算按段求和。
+	 * 时间轴两级回退（v307）：a) ChartCache 整表；b) unspawnNotes。
 	 */
 	public static function preset<T>(oppChartPlay:Bool, fallbackNotes:Array<T> = null):Bool
 	{
@@ -325,6 +303,8 @@ class NoteMultiplier
 		fakeOpp = 0;
 		ready = false;
 		mode = '';
+		segP = [];
+		segO = [];
 
 		if (entriesAll.length + entriesPlayer.length + entriesOpp.length < 1)
 		{
@@ -333,19 +313,18 @@ class NoteMultiplier
 			return false;
 		}
 
+		var sw:Sweeper = new Sweeper();
 		var ok:Bool = false;
 		if (ChartCache.hasTable())
 		{
 			mode = 'table';
-			ok = sweepTable(oppChartPlay);
+			ok = sweepTable(oppChartPlay, sw);
 		}
 		if (!ok && fallbackNotes != null && fallbackNotes.length > 0)
 		{
 			mode = 'notes';
-			fakeTotal = 0;
-			fakePlayer = 0;
-			fakeOpp = 0;
-			ok = sweepNotes(oppChartPlay, fallbackNotes);
+			sw = new Sweeper();
+			ok = sweepNotes(oppChartPlay, fallbackNotes, sw);
 		}
 
 		if (!ok)
@@ -358,14 +337,24 @@ class NoteMultiplier
 			return false;
 		}
 
+		fakePlayer = sw.sidePlayer.sum;
+		fakeOpp = sw.sideOpp.sum;
+		fakeTotal = fakePlayer + fakeOpp;
+		segP = sw.sidePlayer.segs;
+		segO = sw.sideOpp.segs;
+
+		// 运行时分配用的独立游标（不能被预演吃掉的进度影响）
+		beginRuntime();
+
 		ready = true;
-		diag += 'PRESET(' + mode + ') total=' + fakeTotal + ' player=' + fakePlayer + ' opp=' + fakeOpp + '\n';
+		diag += 'PRESET(' + mode + ') total=' + fakeTotal + ' player=' + fakePlayer + ' opp=' + fakeOpp
+			+ ' segs=' + segP.length + '/' + segO.length + '\n';
 		writeLog();
 		return true;
 	}
 
 	/** 走 ChartCache 整表 */
-	static function sweepTable(oppChartPlay:Bool):Bool
+	static function sweepTable(oppChartPlay:Bool, sw:Sweeper):Bool
 	{
 		var packs:Vector<Int> = ChartCache.packs;
 		var times:Vector<Int> = ChartCache.times;
@@ -374,48 +363,26 @@ class NoteMultiplier
 		var n:Int = ChartCache.total;
 		if (n < 1) return false;
 
-		var tAll:Track = new Track(entriesAll);
-		var tP:Track = new Track(entriesPlayer);
-		var tO:Track = new Track(entriesOpp);
-
 		var i:Int = 0;
 		while (i < n)
 		{
 			var tt:Float = times[i];
-			tAll.feed(tt);
-			tP.feed(tt);
-			tO.feed(tt);
-
 			var p:Int = packs[i];
+			i++;
+
 			var mustSide:Bool = (p & (1 << 13)) != 0;
 			var isPlayer:Bool = (mustSide != oppChartPlay);
+			// v308：我方陷阱箭头不进物量（对手侧照算）。isPlayerTrapPack 内部已按 mustPress 位判定
+			var isTrap:Bool = ChartCache.isPlayerTrapPack(p);
 
-			// v308：我方陷阱箭头不进物量（对手侧照算）
-			if (isPlayer && ChartCache.isPlayerTrapPack(p))
-			{
-				i++;
-				continue;
-			}
-
-			var m:Int;
-			if (isPlayer) m = tP.has() ? tP.take() : tAll.take();
-			else m = tO.has() ? tO.take() : tAll.take();
-
-			if (isPlayer) fakePlayer += m;
-			else fakeOpp += m;
-			fakeTotal += m;
-			i++;
+			sw.advance(tt, isPlayer, isTrap);
 		}
 		return true;
 	}
 
 	/** 走 unspawnNotes（只数「长条头」，长条段是运行时生成的，不计入物量） */
-	static function sweepNotes<T>(oppChartPlay:Bool, list:Array<T>):Bool
+	static function sweepNotes<T>(oppChartPlay:Bool, list:Array<T>, sw:Sweeper):Bool
 	{
-		var tAll:Track = new Track(entriesAll);
-		var tP:Track = new Track(entriesPlayer);
-		var tO:Track = new Track(entriesOpp);
-
 		var n:Int = list.length;
 		var prevT:Float = -1e18;
 		var counted:Int = 0;
@@ -431,34 +398,126 @@ class NoteMultiplier
 			if (isSus) continue;
 
 			var tt:Float = nt.strumTime;
-			// 容忍轻微乱序（同节内 JSON 顺序不保证严格升序）：时间只进不退，倍率位不回头
+			// 容忍轻微乱序：时间只进不退
 			if (tt < prevT) tt = prevT;
 			prevT = tt;
-
-			tAll.feed(tt);
-			tP.feed(tt);
-			tO.feed(tt);
 
 			var mustPress:Bool = Reflect.hasField(nt, 'mustPress') ? (nt.mustPress == true) : true;
 			var isPlayer:Bool = (mustPress != oppChartPlay);
 
-			// v308：我方陷阱箭头不进物量（对手侧照算）
+			// v308：我方陷阱箭头不进物量
+			var isTrap:Bool = false;
 			if (isPlayer && ClientPrefs.data.skipTrapNotes)
 			{
 				var tname:String = Reflect.hasField(nt, 'noteType') ? Std.string(nt.noteType) : '';
-				if (ChartCache.isTrapName(tname)) continue;
+				if (ChartCache.isTrapName(tname)) isTrap = true;
 			}
 
-			var m:Int;
-			if (isPlayer) m = tP.has() ? tP.take() : tAll.take();
-			else m = tO.has() ? tO.take() : tAll.take();
-
-			if (isPlayer) fakePlayer += m;
-			else fakeOpp += m;
-			fakeTotal += m;
+			sw.advance(tt, isPlayer, isTrap);
 			counted++;
 		}
 		return counted > 0;
+	}
+
+	// ===== v310：运行时（生成音符时）分配倍率 =====
+
+	public static function beginRuntime():Void
+	{
+		rtP = new Side(entriesPlayer, entriesAll);
+		rtO = new Side(entriesOpp, entriesAll);
+		runtimeReady = true;
+	}
+
+	/**
+	 * 这颗音符的倍率。调用顺序必须与谱面时间顺序一致（generateSong / 缓存懒生成都是这个顺序）。
+	 * @param isPlayer 是否玩家侧（mustPress 已经按 oppChartPlay 换过边）
+	 * @param t 音符时间（毫秒）
+	 * @param isTrap 我方陷阱箭头（不消耗倍率位，恒 1）
+	 */
+	public static function nextMul(isPlayer:Bool, t:Float, isTrap:Bool = false):Int
+	{
+		if (!ready || !runtimeReady) return 1;
+		var s:Side = isPlayer ? rtP : rtO;
+		if (s == null) return 1;
+		s.feed(t);
+		if (isTrap) return 1;
+		return s.take();
+	}
+
+	/** 练习跳转 / 清掉前面音符后，把运行时游标快进到表下标 tableIndex（保持每颗倍率不错位） */
+	public static function resyncRuntime(tableIndex:Int):Void
+	{
+		if (!ready) return;
+		beginRuntime();
+		if (!ChartCache.hasTable()) return;
+		var n:Int = tableIndex;
+		if (n > ChartCache.total) n = ChartCache.total;
+		var i:Int = 0;
+		while (i < n)
+		{
+			var p:Int = ChartCache.packs[i];
+			var mustSide:Bool = (p & (1 << 13)) != 0;
+			var isTrap:Bool = mustSide && ChartCache.isPlayerTrapPack(p);
+			var s:Side = mustSide ? rtP : rtO;
+			if (s != null)
+			{
+				s.feed(ChartCache.times[i]);
+				if (!isTrap) s.take();
+			}
+			i++;
+		}
+	}
+
+	// ===== v310：超性批量结算的按段求和 =====
+
+	/** 某一侧前 n 颗（侧内序号，不含陷阱）累计的「假物量」 */
+	public static function prefixMul(isPlayer:Bool, n:Int):Int
+	{
+		if (!ready) return n;
+		if (n <= 0) return 0;
+		var segs:Array<Dynamic> = isPlayer ? segP : segO;
+		if (segs == null || segs.length < 1) return n;
+
+		var lo:Int = 0;
+		var hi:Int = segs.length - 1;
+		var best:Int = -1;
+		while (lo <= hi)
+		{
+			var mid:Int = (lo + hi) >> 1;
+			var ms:Int = Std.int(segs[mid].start);
+			if (ms <= n)
+			{
+				best = mid;
+				lo = mid + 1;
+			}
+			else hi = mid - 1;
+		}
+		if (best < 0) return n;
+
+		var g:Dynamic = segs[best];
+		var seq:String = Std.string(g.seq);
+		var len:Int = seq.length;
+		if (len < 1) return n;
+
+		var off:Int = n - Std.int(g.start);
+		var cost:Int = Std.int(g.cost);
+		var r:Int = g.sumBefore + Std.int(off / len) * cost;
+		var rem:Int = off % len;
+		var k:Int = 0;
+		while (k < rem)
+		{
+			r += mulOf(seq.charCodeAt(k) - 48);
+			k++;
+		}
+		return r;
+	}
+
+	/** [from, to) 这段（侧内序号）的假物量合计 */
+	public static function sumMul(isPlayer:Bool, from:Int, to:Int):Int
+	{
+		if (to <= from) return 0;
+		if (!ready) return to - from;
+		return prefixMul(isPlayer, to) - prefixMul(isPlayer, from);
 	}
 
 	/** 给日志/调试用的一行摘要 */
@@ -467,50 +526,100 @@ class NoteMultiplier
 		if (!ready) return 'no multiplier';
 		return source + '(' + mode + '): all ' + entriesAll.length + ' / P ' + entriesPlayer.length
 			+ ' / O ' + entriesOpp.length + ' entries, total ' + fakeTotal
-			+ ' (P ' + fakePlayer + ' / O ' + fakeOpp + ')';
+			+ ' (P ' + fakePlayer + ' / O ' + fakeOpp + ') segs ' + segP.length + '/' + segO.length;
 	}
 }
 
-/** 单套倍率串的游标：吃事件、取一位、循环。
- *  Haxe 不允许嵌套类，所以放在模块级；倍率规则与 NoteMultiplier.mulOf 保持一致。 */
-private class Track
+/** 一侧（我方或对方）的倍率游标：吃事件、取一位、循环；同时记录「分段」供按段求和 */
+private class Side
 {
-	public var list:Array<Dynamic>;
-	public var ei:Int = 0;
-	public var seq:String = '';
-	public var len:Int = 0;
+	public var own:Array<Dynamic>;
+	public var shared:Array<Dynamic>;
+	public var eiOwn:Int = 0;
+	public var eiAll:Int = 0;
+	public var ownSeq:String = '';
+	public var allSeq:String = '';
+	public var useOwn:Bool = false;
 	public var idx:Int = 0;
+	public var local:Int = 0;
+	public var sum:Int = 0;
+	public var segs:Array<Dynamic> = [];
 
-	public function new(list:Array<Dynamic>)
+	public function new(ownList:Array<Dynamic>, sharedList:Array<Dynamic>)
 	{
-		this.list = list;
+		own = ownList;
+		shared = sharedList;
 	}
 
-	inline public function feed(t:Float):Void
+	inline function effSeq():String
 	{
-		var n:Int = (list == null) ? 0 : list.length;
-		while (ei < n)
+		return useOwn ? ownSeq : allSeq;
+	}
+
+	public function feed(t:Float):Void
+	{
+		var fired:Bool = false;
+		var no:Int = (own == null) ? 0 : own.length;
+		while (eiOwn < no)
 		{
-			var et:Float = list[ei].t;
+			var et:Float = own[eiOwn].t;
 			if (et > t) break;
-			seq = list[ei].seq;
-			len = seq.length;
-			idx = 0;
-			ei++;
+			ownSeq = Std.string(own[eiOwn].seq);
+			useOwn = true;
+			eiOwn++;
+			fired = true;
 		}
+		var ns:Int = (shared == null) ? 0 : shared.length;
+		while (eiAll < ns)
+		{
+			var at:Float = shared[eiAll].t;
+			if (at > t) break;
+			allSeq = Std.string(shared[eiAll].seq);
+			eiAll++;
+			fired = true;
+		}
+		if (!fired) return;
+		idx = 0;
+		var s:String = effSeq();
+		if (s != null && s.length > 0)
+			segs.push({start: local, sumBefore: sum, seq: s, cost: NoteMultiplier.cycleCost(s)});
 	}
 
-	inline public function take():Int
+	public inline function take():Int
 	{
-		if (len <= 0) return 1;
-		var c:Null<Int> = seq.charCodeAt(idx);
-		var d:Int = (c == null) ? 1 : (c - 48);
-		// 与 NoteMultiplier.mulOf 同规则：0 位按 1，9 封顶
+		var s:String = effSeq();
+		if (s == null || s.length < 1)
+		{
+			local++;
+			return 1;
+		}
+		var d:Int = s.charCodeAt(idx) - 48;
 		var m:Int = (d <= 0) ? 1 : (d > 9 ? 9 : d);
 		idx++;
-		if (idx >= len) idx = 0;
+		if (idx >= s.length) idx = 0;
+		local++;
+		sum += m;
 		return m;
 	}
+}
 
-	inline public function has():Bool return len > 0;
+/** 预演用：两侧游标 + advance(统一入口) */
+private class Sweeper
+{
+	public var sidePlayer:Side;
+	public var sideOpp:Side;
+
+	public function new()
+	{
+		sidePlayer = new Side(NoteMultiplier.entriesPlayer, NoteMultiplier.entriesAll);
+		sideOpp = new Side(NoteMultiplier.entriesOpp, NoteMultiplier.entriesAll);
+	}
+
+	public inline function advance(t:Float, isPlayer:Bool, isTrap:Bool):Int
+	{
+		var s:Side = isPlayer ? sidePlayer : sideOpp;
+		s.feed(t);
+		if (isTrap) return 1;   // 陷阱不消耗倍率位，也不算物量
+		return s.take();
+	}
 }

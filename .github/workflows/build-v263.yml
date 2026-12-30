@@ -1,3 +1,4 @@
+# v311 build — 假物量分子也乘倍率（命中/分母都 += noteMul）+ 超性按段求和 + 跳转重同步
 # v309 build — WR 模式挡 Lua 刷物量/连击（setVarInArray 拦截 + addScore/setHits 门控）
 # v308 build — 我方陷阱箭头按 noteType 名跳过（不判不记不进球）+ 对手侧照打 + 陷阱前缀和
 # v307 build — 假物量不再受 ChartCache.active 门控（无表回退扫 unspawnNotes）+ 倍率串按侧拆 all/player/opponent
