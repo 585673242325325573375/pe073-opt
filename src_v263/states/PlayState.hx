@@ -1765,9 +1765,12 @@ class PlayState extends MusicBeatState
 				+ Lang.hud('rating') + ratingTxt;
 		}
 
-		// v263：底部状态条打标记 —— WR=真实物量口径；Fake=假物量预演已生效
-		if (ClientPrefs.data.wrMode) txt = '[WR] ' + txt;
-		else if (NoteMultiplier.ready) txt = '[Fake] ' + txt;
+		// v313：底栏的 [Fake] / [WR] 标记全部去掉（用户要求，占分数位置看着乱）。
+		// 以后要显示 WR 状态，建议加在下面这些位置（不要再塞进 scoreTxt）：
+		//   1) 左侧详细栏（showDetailHud 打开时）顶端单独一行小字 'WR'；
+		//   2) 选歌界面歌曲信息/难度条旁边；
+		//   3) 结算界面标题旁。
+		// 现在底栏保持原版样子。
 
 		if (txt != hudLastTxt)
 		{

@@ -231,6 +231,11 @@ class SustainSplash extends FlxSprite
 
 		if (!hasAtlas) return;
 
+		// v314：致命坑 —— finish() 里挂的 animation.finishCallback = kill() 是**挂在 Animation 对象上**的，
+		// 复用同一个实例起第二条长条时它还留着，于是新的 start 播完一帧（非循环）就立刻 kill()，
+		// 表现正是「上一条有喷溅、下一条没有、再下一条又有」。每次重新 setup 必须先摘掉这个回调。
+		animation.finishCallback = null;
+
 		// 只在「新起一条」时才重置动画，避免超性下每帧调用把动画拽回第 0 帧
 		// v302：上一轮已经收尾（PHASE_END）时也要重起，否则复用同一个实例会停在 end 帧
 		if (!wasStarted || phase == PHASE_END || phase == PHASE_NONE || animation.curAnim == null) playStart();
@@ -259,6 +264,7 @@ class SustainSplash extends FlxSprite
 	/** 起手段：图集有 start 就播 start 并停 START_HOLD_MS，否则直接进 hold */
 	function playStart():Void
 	{
+		animation.finishCallback = null;   // v314：见 setupHoldSplash 注释
 		if (animation.getByName('start') != null)
 		{
 			phase = PHASE_START;
@@ -278,6 +284,7 @@ class SustainSplash extends FlxSprite
 	/** 循环段 */
 	function playHold():Void
 	{
+		animation.finishCallback = null;   // v314：loop 段不需要 finish 回调，避免继承上一条的 kill
 		phase = PHASE_HOLD;
 		animation.play('hold', true, false, 0);
 		if (animation.curAnim != null)
