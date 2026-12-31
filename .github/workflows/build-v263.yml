@@ -1,3 +1,4 @@
+# v316c build — 修 SustainSplash.ending 私有字段访问（改 public）
 # v316b build — 修 applyToNotes 里的三元写法语法错误（(expr : 0.0) 被当成类型标注）
 # v316 build — 超性/普通模式长条喷溅不掐断前一条收尾（另开实例）+ 假物量预演后补分配倍率
 # v314 build — 修长条喷溅隔条消失（摘掉 finish() 残留的 animation.finishCallback）+ 底栏去 [Fake]/[WR]

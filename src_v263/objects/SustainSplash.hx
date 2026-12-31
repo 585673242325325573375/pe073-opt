@@ -56,7 +56,8 @@ class SustainSplash extends FlxSprite
 	static inline var SPLASH_Y_NUDGE:Float = 15;
 
 	var hasAtlas:Bool = false;
-	var ending:Bool = false;
+	/** 是否已进收尾（end 段）。v316：改为 public —— PlayState 的两条 tick 路径要判它来决定「不能复用这个实例」 */
+	public var ending:Bool = false;
 
 	// ===== v302：HSlice 式三段（start → hold → end）=====
 	// HSlice 的 holdCover 是 start/hold/end 三段动画，起手有独立起手帧、收尾有独立收尾帧。
