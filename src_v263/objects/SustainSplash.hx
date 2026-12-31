@@ -40,6 +40,8 @@ class SustainSplash extends FlxSprite
 	public var holdEndT:Float = 0;
 	/** 起喷溅时的 songPosition，用于松手判定的宽限窗口 */
 	public var splashStartT:Float = 0;
+	/** 进入收尾（end 段）的时刻，兜底回收用（v316） */
+	public var endingT:Float = 0;
 	/** 是否已经 setup 过（超性 tick 用它判断要不要重新起一条） */
 	public var started:Bool = false;
 	/** 只按时间收尾、不看 strum 是否回 static（超级性能模式用：那档没有逐颗命中，strum 不会持续 confirm） */
@@ -180,7 +182,12 @@ class SustainSplash extends FlxSprite
 		if (phase == PHASE_START && Conductor.songPosition - startPhaseT >= START_HOLD_MS) playHold();
 
 		// v302：收尾中直接返回（end 段只负责播完）
-		if (ending || phase == PHASE_END) return;
+		// v316：兜底 —— 收尾帧播不完 / 被切时也要回收，避免冻在最后一帧一直亮着
+		if (ending || phase == PHASE_END)
+		{
+			if (ending && endingT > 0 && Conductor.songPosition - endingT > 900) kill();
+			return;
+		}
 
 		// 松手：strum 回到静止帧，收尾。
 		// 带 RELEASE_GRACE_MS 宽限：自动演奏的 resetAnim 会让 strum 0.18 秒后自己回 static，
@@ -306,6 +313,7 @@ class SustainSplash extends FlxSprite
 	{
 		if (ending) return;
 		ending = true;
+		endingT = Conductor.songPosition;
 		started = false;
 		phase = PHASE_END;
 

@@ -677,7 +677,12 @@ class PlayState extends MusicBeatState
 			if (v263Slash > 0) v263Folder = v263Folder.substr(0, v263Slash);
 			if (v263Folder.length < 1) v263Folder = Paths.formatToSongPath(SONG.song);
 			if (NoteMultiplier.load(v263Folder) && NoteMultiplier.preset(oppChartPlay, unspawnNotes))
+			{
+				// v315：generateSong 已经跑完了，此刻每一颗的 noteMul 还是 1，必须在这里补分配一次。
+				// 不补的话就是「分母放大了、分子只有 +1」，永远到不了 100%。
+				NoteMultiplier.applyToNotes(unspawnNotes);
 				trace('[NoteMultiplier] ' + NoteMultiplier.describe());
+			}
 		}
 
 		// v299：喷溅挪到最后加（见 notes 之后），这里不再加 —— 否则会被 notes 盖住
@@ -5920,6 +5925,13 @@ class PlayState extends MusicBeatState
 		SustainSplash.dbg('startHoldSplash 进入 lane=' + lane + ' endT=' + Std.int(endT) + ' now=' + Std.int(Conductor.songPosition));
 
 		var s:SustainSplash = spHoldSplashLane[lane];
+		// v315：同一条泳道上「前一条还没播完就来了下一条」时，**不要掐断前一条**。
+		// 以前这里直接复用同一个实例重新 setup，前一条的收尾 end 段被当场打断，
+		// 表现就是「第一个长条的喷溅还没播完就被删掉，直接跳到下一个的开始」。
+		// 现在：前一条还活着就让它自己按时间轴收尾，这里另开一个实例给新长条。
+		// 只要槽位上那条还活着（正在撑 / 正在播收尾 end 段）就一律不动它，新长条另开一个实例。
+		if (s != null && s.alive && s.exists) s = null;
+
 		if (s == null || !s.alive)
 		{
 			s = grpHoldSplashes.recycle(SustainSplash);
@@ -5986,6 +5998,10 @@ class PlayState extends MusicBeatState
 				var strum:StrumNote = (i < 4 ? playerStrums : opponentStrums).members[i & 3];
 				if (strum == null) continue;
 
+				// v316：上一条正在播收尾 end 段时**不要复用这个实例**（会把它掐掉、直接跳下一条），
+				// 让它自己把 end 播完再回收，这里另开一个给新长条。
+				if (s != null && s.alive && s.ending) s = null;
+
 				if (s == null || !s.alive || !s.started)
 				{
 					s = grpHoldSplashes.recycle(SustainSplash);
@@ -6011,8 +6027,9 @@ class PlayState extends MusicBeatState
 					s.holdEndT = endT;
 				}
 			}
-			else if (s != null && s.alive)
+			else if (s != null && s.alive && !s.ending)
 			{
+				// v316：已经进收尾段的别再 finish() 一次（否则会把 end 从头重播/打断）
 				s.finish();
 				spHoldSplashLane[i] = null;
 			}
@@ -6021,15 +6038,16 @@ class PlayState extends MusicBeatState
 
 	private function clearHoldSplashes():Void
 	{
-		for (i in 0...8)
+		// v315：同一条泳道现在可以同时存在多条喷溅（前一条在收尾、后一条在起手），
+		// 所以不能只清 8 个槽位，整组里还活着的都要清，否则重开/关开关会留残影。
+		if (grpHoldSplashes != null)
 		{
-			var s:SustainSplash = spHoldSplashLane[i];
-			if (s != null)
+			for (m in grpHoldSplashes.members)
 			{
-				s.disposeNow();
-				spHoldSplashLane[i] = null;
+				if (m != null && m.alive) m.disposeNow();
 			}
 		}
+		for (i in 0...8) spHoldSplashLane[i] = null;
 	}
 
 	override function destroy() {

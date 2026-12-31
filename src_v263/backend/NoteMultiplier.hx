@@ -444,6 +444,70 @@ class NoteMultiplier
 		return s.take();
 	}
 
+	/**
+	 * v315：真正的病根 —— generateSong() 在 preset() 之前跑，那一刻 ready 还是 false，
+	 * nextMul() 全返回 1，于是每颗音符的 noteMul 都是 1：分母放大了、分子还是 +1，
+	 * 表现就是「假物量不生效 / 统计不全」。
+	 * 这里在预演完成之后，按时间顺序给已经建好的音符重新分配一次倍率（幂等，可重复调用）。
+	 */
+	public static function applyToNotes<T>(list:Array<T>):Int
+	{
+		if (!ready || list == null || list.length < 1) return 0;
+
+		var idxs:Array<Int> = [];
+		var times:Array<Float> = [];
+		var i:Int = 0;
+		while (i < list.length)
+		{
+			var nt:Dynamic = cast list[i];
+			if (nt != null)
+			{
+				var isSus:Bool = Reflect.hasField(nt, 'isSustainNote') ? (nt.isSustainNote == true) : false;
+				if (!isSus)
+				{
+					idxs.push(i);
+					times.push(Reflect.hasField(nt, 'strumTime') ? (nt.strumTime : 0.0));
+				}
+			}
+			i++;
+		}
+		if (idxs.length < 1) return 0;
+
+		// unspawnNotes 是 insert(0, …) 逆序堆的，必须按时间升序重排，顺序要和预演一致
+		var order:Array<Int> = [for (k in 0...idxs.length) k];
+		order.sort(function(a:Int, b:Int):Int
+		{
+			var at:Float = times[a];
+			var bt:Float = times[b];
+			if (at < bt) return -1;
+			if (at > bt) return 1;
+			return a - b;
+		});
+
+		beginRuntime();
+		var n:Int = 0;
+		var big:Int = 0;
+		for (k in order)
+		{
+			var nt:Dynamic = cast list[idxs[k]];
+			var t:Float = times[k];
+			var mustPress:Bool = Reflect.hasField(nt, 'mustPress') ? (nt.mustPress == true) : true;
+			var isTrap:Bool = false;
+			if (ClientPrefs.data.skipTrapNotes && mustPress)
+			{
+				var tname:String = Reflect.hasField(nt, 'noteType') ? Std.string(nt.noteType) : '';
+				if (ChartCache.isTrapName(tname)) isTrap = true;
+			}
+			var m:Int = nextMul(mustPress, t, isTrap);
+			nt.noteMul = m;
+			n++;
+			if (m > 1) big++;
+		}
+		diag += 'APPLY notes=' + n + ' scaled=' + big + '\n';
+		writeLog();
+		return n;
+	}
+
 	/** 练习跳转 / 清掉前面音符后，把运行时游标快进到表下标 tableIndex（保持每颗倍率不错位） */
 	public static function resyncRuntime(tableIndex:Int):Void
 	{
