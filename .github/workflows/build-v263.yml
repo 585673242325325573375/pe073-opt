@@ -1,3 +1,4 @@
+# v316b build — 修 applyToNotes 里的三元写法语法错误（(expr : 0.0) 被当成类型标注）
 # v316 build — 超性/普通模式长条喷溅不掐断前一条收尾（另开实例）+ 假物量预演后补分配倍率
 # v314 build — 修长条喷溅隔条消失（摘掉 finish() 残留的 animation.finishCallback）+ 底栏去 [Fake]/[WR]
 # v311 build — 假物量分子也乘倍率（命中/分母都 += noteMul）+ 超性按段求和 + 跳转重同步

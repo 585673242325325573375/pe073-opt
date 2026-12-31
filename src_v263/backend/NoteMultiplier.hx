@@ -466,7 +466,9 @@ class NoteMultiplier
 				if (!isSus)
 				{
 					idxs.push(i);
-					times.push(Reflect.hasField(nt, 'strumTime') ? (nt.strumTime : 0.0));
+					var tv:Float = 0.0;
+					if (Reflect.hasField(nt, 'strumTime')) tv = nt.strumTime;
+					times.push(tv);
 				}
 			}
 			i++;
