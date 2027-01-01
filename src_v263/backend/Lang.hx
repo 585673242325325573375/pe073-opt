@@ -937,6 +937,14 @@ Off: no animation, screens swap instantly." => "切换界面时的过渡动画�
 			case 'opt_hud_batch_desc':
 				en ? 'How many notes the HUD counts per frame when working out the total. Higher = the totals appear sooner, but each frame costs a little more. Range 50,000 - 500,000,000.'
 				   : '左侧 HUD 统计总物量时，每帧扫多少颗。调高能更快出总数，代价是每帧多一点开销。范围 5 万 - 5 亿（颗/帧）。';
+			case 'opt_multik':           en ? 'MULTI-K MODE (stage 1)' : '多 K 模式（第一阶段）';
+			case 'opt_multik_desc':
+				en ? 'ON: read the chart by its own key count (keyCount / mania), draw that many columns per side, size every arrow at 4/n of normal so n columns fill exactly the old 4-column width (n<4 keeps normal size), force the note skin to "chip" with no shaders, and read .json charts ONLY (HCC cache and super performance are switched off automatically). OFF: everything behaves exactly as before.'
+				   : '开：按谱面自己的键数（keyCount / mania）建列，箭头大小为正常大小的 4/n，n 列刚好填满原来 4 列那段宽度（n<4 保持正常大小）；材质强制 chip 且不走着色器；只读 json 谱面（HCC 缓存与超级性能模式会自动关掉）。关：与之前完全一致。';
+			case 'opt_multik_scheme':    en ? 'MULTI-K KEY LAYOUT' : '多 K 键位方案';
+			case 'opt_multik_scheme_desc':
+				en ? 'Key layout for multi-K charts with more than 4 columns (4 columns always keeps the vanilla keys). Default layout is A S D F SPACE J K L ; for 9K. Layouts are fixed for now: there is no rebinding screen for them yet.'
+				   : '多 K 谱面超过 4 列时用的键位（4 列一律沿用原版键位）。默认方案 9K 是 A S D F 空格 J K L 分号。目前键位是固定的，还没有单独的重绑界面。';
 			case 'opt_super':            en ? 'SUPER PERFORMANCE MODE' : '超级性能模式';
 			case 'opt_super_desc':
 				en ? 'No note objects judged: scores settle in bulk from the chart cache, arrows are pure visuals killed on the judgement line and limited by the note cap, spawned with the vanilla time window, characters keep still. Auto-perfect, hand play unusable. Requires a cached (.hcc) chart.'

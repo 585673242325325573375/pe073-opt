@@ -175,6 +175,8 @@ class ChartCache
 	/** 决定这次要读哪一份档案：设置里的优先，其次 auto，其次随便一份 */
 	public static function resolveLabel(k:String):String
 	{
+		// v319：多 K 模式强制 json —— 缓存标签直接判空，整条 HCC 通道不会被选中
+		if (MultiK.on()) return '';
 		var want:String = ClientPrefs.data.cacheLabel;
 		var labs:Array<String> = labelsFor(k);
 		if (want != null && want.length > 0 && labs.indexOf(want) >= 0) return want;
@@ -249,6 +251,8 @@ class ChartCache
 
 	public static function saveFrom(k:String, songJson:Dynamic, ?lab:String):Void
 	{
+		// v319：多 K 不写缓存（pack 只压 2bit lane，9K 存进去就是废表）
+		if (MultiK.on()) return;
 		#if MODS_ALLOWED
 		try
 		{
@@ -595,6 +599,8 @@ class ChartCache
 
 	public static function boot(k:String, lab:String):Dynamic
 	{
+		// v319：多 K 模式不读 HCC
+		if (MultiK.on()) { active = false; return null; }
 		#if MODS_ALLOWED
 		try
 		{
@@ -1399,6 +1405,8 @@ class ChartCache
 	 */
 	public static function loadFromJsonString(k:String, raw:String):Dynamic
 	{
+		// v319：多 K 走完整 Json 解析，不走定长表
+		if (MultiK.on()) return null;
 		try
 		{
 			var nk:Int = raw.indexOf('"notes"');

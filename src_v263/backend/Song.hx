@@ -31,6 +31,10 @@ typedef SwagSong =
 
 	@:optional var arrowSkin:String;
 	@:optional var splashSkin:String;
+
+	// v319：多 K —— 谱面自己的键数（po 版写 keyCount，EK NF 那版写 mania）
+	@:optional var keyCount:Int;
+	@:optional var mania:Int;
 }
 
 class Song
@@ -145,7 +149,7 @@ class Song
 		#end
 
 		var cacheLabel:String = '';
-		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts) cacheLabel = ChartCache.resolveLabel(cacheKey);
+		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts && !MultiK.on()) cacheLabel = ChartCache.resolveLabel(cacheKey);
 		if (cacheLabel.length > 0)
 		{
 			var cachedChart:SwagSong = cast ChartCache.boot(cacheKey, cacheLabel);
@@ -180,7 +184,7 @@ class Song
 		// 再加上整段文本，16G 机器直接 OOM —— 这就是「没有 hcc 就打不开高物量谱面」的真因。
 		// 这里直接把文本按分节切片、逐节转成 12B/颗 的定长表（等价于内存里的 hcc），再走懒实例化。
 		#if sys
-		if (!editorLoad && jsonInput != 'events')
+		if (!editorLoad && jsonInput != 'events' && !MultiK.on())   // v319：多 K 强制 json，不走定长表（表里只压 2bit lane）
 		{
 			var bigPath:String = null;
 			#if MODS_ALLOWED
@@ -261,7 +265,7 @@ class Song
 		var songJson:Dynamic = parseJSONshit(rawJson);
 		if(jsonInput != 'events' && ClientPrefs.data.stageFromJson) applyStage(songJson, folder, jsonInput);
 		onLoadJson(songJson);
-		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts)
+		if (!editorLoad && jsonInput != 'events' && ClientPrefs.data.cacheCharts && !MultiK.on())
 		{
 			var writeLabel:String = cacheLabel.length > 0 ? cacheLabel : 'auto';
 			ChartCache.saveFrom(cacheKey, songJson, writeLabel);

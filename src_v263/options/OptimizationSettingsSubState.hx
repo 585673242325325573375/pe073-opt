@@ -2,6 +2,7 @@ package options;
 
 import backend.Lang;
 import backend.ChartCache;
+import backend.MultiK;
 
 /**
  * 优化设置页（从 H-Slice 的 OptimizeSettingsSubState 移植的精简版）
@@ -23,6 +24,21 @@ class OptimizationSettingsSubState extends BaseOptionsMenu
 		var labels:Array<String> = ChartCache.allLabels();
 		if (labels.length < 1) labels.push('auto');
 		var option:Option = new Option(Lang.t('opt_cache_label'), Lang.t('opt_cache_label_desc'), 'cacheLabel', 'string', labels);
+		addOption(option);
+
+		// v319：多 K 模式开关（关 = 完全按老样子；开 = 走多 K 通道）
+		var option:Option = new Option(Lang.t('opt_multik'), Lang.t('opt_multik_desc'), 'multiK', 'bool');
+		option.onChange = function()
+		{
+			if (!ClientPrefs.data.multiK) return;
+			// 多 K 只走 json 通道：HCC 缓存（pack 只压了 2bit lane）与超级性能模式一起关掉
+			ClientPrefs.data.cacheCharts = false;
+			ClientPrefs.data.superPerf = false;
+		};
+		addOption(option);
+
+		// v321：多 K 键位方案（只有 n > 4 才生效，4 列永远走原版键位）
+		var option:Option = new Option(Lang.t('opt_multik_scheme'), Lang.t('opt_multik_scheme_desc'), 'multiKScheme', 'string', MultiK.schemeNames());
 		addOption(option);
 
 		var option:Option = new Option(Lang.t('opt_no_gc'), Lang.t('opt_no_gc_desc'), 'disableGC', 'bool');

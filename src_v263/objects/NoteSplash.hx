@@ -28,7 +28,7 @@ class NoteSplash extends FlxSprite
 	 *  喷溅的颜色本来是 shader 现算的，摘掉之后走图集原色（图集本身就是彩色的，肉眼看不出差别）。 */
 	public function spApplyNoShader():Void
 	{
-		shader = ClientPrefs.data.noteNoShader ? null : rgbShader.shader;
+		shader = (ClientPrefs.data.noteNoShader || MultiK.on()) ? null : rgbShader.shader;   // v319：多 K 强制无着色器
 	}
 
 	public function new(x:Float = 0, y:Float = 0) {
@@ -56,7 +56,7 @@ class NoteSplash extends FlxSprite
 
 	var maxAnims:Int = 2;
 	public function setupNoteSplash(x:Float, y:Float, direction:Int = 0, ?note:Note = null) {
-		setPosition(x - Note.swagWidth * 0.95, y - Note.swagWidth);
+		setPosition(x - Note.swagWidth * MultiK.arrowScale() * 0.95, y - Note.swagWidth * MultiK.arrowScale());
 		aliveTime = 0;
 
 		var texture:String = null;
@@ -97,15 +97,18 @@ class NoteSplash extends FlxSprite
 
 		_textureLoaded = texture;
 		offset.set(10, 10);
+		// v320：喷溅尺寸跟随 4/n（9K → 44.4%），否则大图集帧会把邻列糊住
+		scale.set(MultiK.splashScale());
 
-		var animNum:Int = FlxG.random.int(1, maxAnims);
+		direction = Math.abs(direction) % 4;   // v319：喷溅只有 4 个方向帧，多 K 的列取模
+		var animNum:Int = FlxG.random.int(1, Math.max(1, maxAnims));
 		animation.play('note' + direction + '-' + animNum, true);
 		
 		var minFps:Int = 22;
 		var maxFps:Int = 26;
 		if(config != null)
 		{
-			var animID:Int = direction + ((animNum - 1) * Note.colArray.length);
+			var animID:Int = direction + ((animNum - 1) * 4);
 			//trace('anim: ${animation.curAnim.name}, $animID');
 			var offs:Array<Float> = config.offsets[FlxMath.wrap(animID, 0, config.offsets.length-1)];
 			offset.x += offs[0];
@@ -153,7 +156,7 @@ class NoteSplash extends FlxSprite
 
 		while(true) {
 			var animID:Int = maxAnims + 1;
-			for (i in 0...Note.colArray.length) {
+			for (i in 0...4) {   // v319：喷溅皮肤只有 4 个方向
 				if (!addAnimAndCheck('note$i-$animID', '$animName ${Note.colArray[i]} $animID', 24, false)) {
 					//trace('maxAnims: $maxAnims');
 					return config;

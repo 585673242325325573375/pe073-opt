@@ -32,8 +32,9 @@ class StrumNote extends FlxSprite
 		rgbShader.enabled = false;
 		if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) useRGBShader = false;
 		
-		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[leData];
-		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[leData];
+		var cIdx:Int = Math.abs(leData) % 4;   // v319：arrowRGB 只有 4 组，多 K 的列号要取模
+		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
+		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 		
 		if(leData <= arr.length)
 		{
@@ -51,7 +52,9 @@ class StrumNote extends FlxSprite
 		super(x, y);
 
 		var skin:String = null;
-		if(PlayState.SONG != null && PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.length > 1) skin = PlayState.SONG.arrowSkin;
+		// v319：多 K 强制 chip 材质 —— 谱面自带 arrowSkin 也不认
+		if(MultiK.on()) skin = Note.defaultNoteSkin;
+		else if(PlayState.SONG != null && PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.length > 1) skin = PlayState.SONG.arrowSkin;
 		else skin = Note.defaultNoteSkin;
 
 		var customSkin:String = skin + Note.getNoteSkinPostfix();
@@ -75,7 +78,7 @@ class StrumNote extends FlxSprite
 			loadGraphic(Paths.image('pixelUI/' + texture), true, Math.floor(width), Math.floor(height));
 
 			antialiasing = false;
-			setGraphicSize(Std.int(width * PlayState.daPixelZoom));
+			setGraphicSize(Std.int(width * PlayState.daPixelZoom * MultiK.arrowScale()));
 
 			animation.add('green', [6]);
 			animation.add('red', [7]);
@@ -110,27 +113,26 @@ class StrumNote extends FlxSprite
 			animation.addByPrefix('red', 'arrowRIGHT');
 
 			antialiasing = ClientPrefs.data.antialiasing;
-			setGraphicSize(Std.int(width * 0.7));
+			setGraphicSize(Std.int(width * 0.7 * MultiK.arrowScale()));   // v319：多 K 按 4/n 缩，n 列刚好占满原 4 列宽度
 
-			switch (Math.abs(noteData) % 4)
-			{
-				case 0:
-					animation.addByPrefix('static', 'arrowLEFT');
-					animation.addByPrefix('pressed', 'left press', 24, false);
-					animation.addByPrefix('confirm', 'left confirm', 24, false);
-				case 1:
-					animation.addByPrefix('static', 'arrowDOWN');
-					animation.addByPrefix('pressed', 'down press', 24, false);
-					animation.addByPrefix('confirm', 'down confirm', 24, false);
-				case 2:
-					animation.addByPrefix('static', 'arrowUP');
-					animation.addByPrefix('pressed', 'up press', 24, false);
-					animation.addByPrefix('confirm', 'up confirm', 24, false);
-				case 3:
-					animation.addByPrefix('static', 'arrowRIGHT');
-					animation.addByPrefix('pressed', 'right press', 24, false);
-					animation.addByPrefix('confirm', 'right confirm', 24, false);
-			}
+			// v319：多 K 的列可能超过 4。帧名优先按颜色（chip 皮肤那套 purple/blue/green/red/
+			// yellow/violet/darkred/dark/white），皮肤里没有就退回原版方向名（left/down/up/right）。
+			var colIdx:Int = Math.abs(noteData) % Note.colArray.length;
+			var colName:String = Note.colArray[colIdx];
+			var colSafe:String = Note.colArray[colIdx % 4];
+			var dirNames:Array<String> = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
+			var dirSafe:String = dirNames[Math.abs(noteData) % 4];
+			var dirName:String = dirNames[Math.abs(noteData) % 4];
+
+			if (!tryAddAnim('static', 'arrow' + dirName)
+				&& !tryAddAnim('static', colName + '0')
+				&& !tryAddAnim('static', colSafe + '0'))
+				tryAddAnim('static', 'arrow' + dirSafe);
+
+			if (!tryAddAnim('pressed', colName + ' press', 24) && !tryAddAnim('pressed', colSafe + ' press', 24))
+				tryAddAnim('pressed', dirSafe.toLowerCase() + ' press', 24);
+			if (!tryAddAnim('confirm', colName + ' confirm', 24) && !tryAddAnim('confirm', colSafe + ' confirm', 24))
+				tryAddAnim('confirm', dirSafe.toLowerCase() + ' confirm', 24);
 		}
 		updateHitbox();
 
@@ -140,9 +142,23 @@ class StrumNote extends FlxSprite
 		}
 	}
 
+	/** v319：只在图集里真有这一组帧时才注册动画（多 K 各列帧名不统一，缺了就往下试） */
+	private function tryAddAnim(name:String, prefix:String, frameRate:Float = 24, looped:Bool = false):Bool
+	{
+		if (animation.exists(name)) return true;
+		var found = [];
+		@:privateAccess
+		animation.findByPrefix(found, prefix);
+		if (found.length < 1) return false;
+		animation.addByPrefix(name, prefix, frameRate, looped);
+		return true;
+	}
+
 	public function postAddedToGroup() {
 		playAnim('static');
-		x += Note.swagWidth * noteData;
+		// v319：多 K 的列距同比压缩（列宽 = swagWidth * 4/n），n 列正好塞满原 4 列那段宽度
+		x += Note.swagWidth * MultiK.arrowScale() * noteData;
+		x += Note.swagWidth * MultiK.centerShift();   // n<4 时整组往右推，保持居中
 		x += 50;
 		x += ((FlxG.width / 2) * player);
 		ID = noteData;
@@ -167,7 +183,7 @@ class StrumNote extends FlxSprite
 			centerOrigin();
 		}
 		spApplyNoShader();   // v236：统一收口，先看总开关
-		if (ClientPrefs.data.noteNoShader) return;
+		if (ClientPrefs.data.noteNoShader || MultiK.on()) return;   // v319：多 K 强制无着色器
 		if(useRGBShader) rgbShader.enabled = (animation.curAnim != null && animation.curAnim.name != 'static');
 	}
 
@@ -176,7 +192,7 @@ class StrumNote extends FlxSprite
 	 *  8 个按钮和所有箭头共用一个贴图状态，不再每帧灌通道参数、不再打断合批。 */
 	public function spApplyNoShader():Void
 	{
-		if (ClientPrefs.data.noteNoShader && rgbShader != null)
+		if ((ClientPrefs.data.noteNoShader || MultiK.on()) && rgbShader != null)
 			rgbShader.enabled = false;
 	}
 }

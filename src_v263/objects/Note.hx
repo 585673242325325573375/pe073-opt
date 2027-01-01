@@ -82,6 +82,8 @@ class Note extends FlxSprite
 	public var inEditor:Bool = false;
 
 	public var animSuffix:String = '';
+	/** v319：这颗箭头实际注册的动画列名（多 K 皮肤缺色时退回 4 色名） */
+	public var colAnim:String = 'purple';
 	public var gfNote:Bool = false;
 	public var earlyHitMult:Float = 1;
 	public var lateHitMult:Float = 1;
@@ -89,7 +91,8 @@ class Note extends FlxSprite
 
 	public static var SUSTAIN_SIZE:Int = 44;
 	public static var swagWidth:Float = 160 * 0.7;
-	public static var colArray:Array<String> = ['purple', 'blue', 'green', 'red'];
+	// v319：多 K 列名（0-3 标准 4K 一套，4-7 第二套，8 = space 白）
+	public static var colArray:Array<String> = ['purple', 'blue', 'green', 'red', 'yellow', 'violet', 'darkred', 'dark', 'white'];
 	public static var defaultNoteSkin(default, never):String = 'noteSkins/NOTE_assets';
 
 	public var noteSplashData:NoteSplashData = {
@@ -162,14 +165,15 @@ class Note extends FlxSprite
 	 *  注意 set_r/g/b 里有 cloneOriginal() 会把 shader 装回去，所以每次改色之后都要再关一次。 */
 	public function spApplyNoShader():Void
 	{
-		if (ClientPrefs.data.noteNoShader && rgbShader != null && rgbShader.enabled)
+		if ((ClientPrefs.data.noteNoShader || MultiK.on()) && rgbShader != null && rgbShader.enabled)
 			rgbShader.enabled = false;
 	}
 
 	public function defaultRGB()
 	{
-		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[noteData];
-		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[noteData];
+		var cIdx:Int = Math.abs(noteData) % 4;   // v319：arrowRGB 只有 4 组，多 K 列号要取模
+		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
+		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 
 		if (noteData > -1 && noteData <= arr.length)
 		{
@@ -252,12 +256,12 @@ class Note extends FlxSprite
 		if(noteData > -1) {
 			texture = '';
 			rgbShader = new RGBShaderReference(this, initializeGlobalRGBShader(noteData));
-			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;
+			if((PlayState.SONG != null && PlayState.SONG.disableNoteRGB) || MultiK.on()) rgbShader.enabled = false;
 
 			x += swagWidth * (noteData);
 			if(!isSustainNote && noteData < colArray.length) { //Doing this 'if' check to fix the warnings on Senpai songs
 				var animToPlay:String = '';
-				animToPlay = colArray[noteData % colArray.length];
+				animToPlay = colAnim;
 				animation.play(animToPlay + 'Scroll');
 			}
 		}
@@ -279,7 +283,7 @@ class Note extends FlxSprite
 			offsetX += width / 2;
 			copyAngle = false;
 
-			animation.play(colArray[noteData % colArray.length] + 'holdend');
+			animation.play(colAnim + 'holdend');
 
 			updateHitbox();
 
@@ -290,7 +294,7 @@ class Note extends FlxSprite
 
 			if (prevNote.isSustainNote)
 			{
-				prevNote.animation.play(colArray[prevNote.noteData % colArray.length] + 'hold');
+				prevNote.animation.play(prevNote.colAnim + 'hold');
 
 				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.05;
 				if(createdFrom != null && createdFrom.songSpeed != null) prevNote.scale.y *= createdFrom.songSpeed;
@@ -326,7 +330,8 @@ class Note extends FlxSprite
 			var newRGB:RGBPalette = new RGBPalette();
 			globalRgbShaders[noteData] = newRGB;
 
-			var arr:Array<FlxColor> = (!PlayState.isPixelStage) ? ClientPrefs.data.arrowRGB[noteData] : ClientPrefs.data.arrowRGBPixel[noteData];
+			var cIdx:Int = Math.abs(noteData) % 4;
+			var arr:Array<FlxColor> = (!PlayState.isPixelStage) ? ClientPrefs.data.arrowRGB[cIdx] : ClientPrefs.data.arrowRGBPixel[cIdx];
 			if (noteData > -1 && noteData <= arr.length)
 			{
 				newRGB.r = arr[0];
@@ -347,7 +352,7 @@ class Note extends FlxSprite
 
 		var skin:String = texture + postfix;
 		if(texture.length < 1) {
-			skin = PlayState.SONG != null ? PlayState.SONG.arrowSkin : null;
+			skin = (PlayState.SONG != null && !MultiK.on()) ? PlayState.SONG.arrowSkin : null;
 			if(skin == null || skin.length < 1)
 				skin = defaultNoteSkin + postfix;
 		}
@@ -378,7 +383,7 @@ class Note extends FlxSprite
 				var graphic = Paths.image('pixelUI/' + skinPixel + skinPostfix);
 				loadGraphic(graphic, true, Math.floor(graphic.width / 4), Math.floor(graphic.height / 5));
 			}
-			setGraphicSize(Std.int(width * PlayState.daPixelZoom));
+			setGraphicSize(Std.int(width * PlayState.daPixelZoom * MultiK.arrowScale()));
 			loadPixelNoteAnims();
 			antialiasing = false;
 
@@ -408,6 +413,8 @@ class Note extends FlxSprite
 
 	public static function getNoteSkinPostfix()
 	{
+		// v319：多 K 强制 chip（对应 images/noteSkins/NOTE_assets-chip.png）
+		if (MultiK.on()) return '-' + MultiK.FORCE_SKIN;
 		var skin:String = '';
 		if(ClientPrefs.data.noteSkin != ClientPrefs.defaultData.noteSkin)
 			skin = '-' + ClientPrefs.data.noteSkin.trim().toLowerCase().replace(' ', '_');
@@ -415,34 +422,50 @@ class Note extends FlxSprite
 	}
 
 	function loadNoteAnims() {
+		// v319：多 K 的列可能超过 4（chip 皮肤按颜色命名帧），皮肤里没有这一列的颜色就退回 4 色命名
+		var colName:String = colArray[Math.abs(noteData) % colArray.length];
+		var colSafe:String = colArray[Math.abs(noteData) % 4];
+		colAnim = colName;
 		if (isSustainNote)
 		{
-			attemptToAddAnimationByPrefix('purpleholdend', 'pruple end hold', 24, true); // this fixes some retarded typo from the original note .FLA
-			animation.addByPrefix(colArray[noteData] + 'holdend', colArray[noteData] + ' hold end', 24, true);
-			animation.addByPrefix(colArray[noteData] + 'hold', colArray[noteData] + ' hold piece', 24, true);
+			attemptToAddAnimationByPrefix('purpleholdend', 'pruple end hold', 24, true); // 旧皮肤里拼错的紫色尾段
+			if (!attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true)
+				|| !attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true))
+			{
+				colAnim = colSafe;
+				attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true);
+				attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true);
+			}
 		}
-		else animation.addByPrefix(colArray[noteData] + 'Scroll', colArray[noteData] + '0');
+		else if (!attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0'))
+		{
+			colAnim = colSafe;
+			attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0');
+		}
 
-		setGraphicSize(Std.int(width * 0.7));
+		setGraphicSize(Std.int(width * 0.7 * MultiK.arrowScale()));   // v319：多 K 按 4/n 缩
 		updateHitbox();
 	}
 
 	function loadPixelNoteAnims() {
+		var cpx:Int = Math.abs(noteData) % 4;   // v319：像素皮肤只有 4 列
+		colAnim = colArray[cpx];
 		if(isSustainNote)
 		{
-			animation.add(colArray[noteData] + 'holdend', [noteData + 4], 24, true);
-			animation.add(colArray[noteData] + 'hold', [noteData], 24, true);
-		} else animation.add(colArray[noteData] + 'Scroll', [noteData + 4], 24, true);
+			animation.add(colAnim + 'holdend', [cpx + 4], 24, true);
+			animation.add(colAnim + 'hold', [cpx], 24, true);
+		} else animation.add(colAnim + 'Scroll', [cpx + 4], 24, true);
 	}
 
-	function attemptToAddAnimationByPrefix(name:String, prefix:String, framerate:Float = 24, doLoop:Bool = true)
+	function attemptToAddAnimationByPrefix(name:String, prefix:String, framerate:Float = 24, doLoop:Bool = true):Bool
 	{
 		var animFrames = [];
 		@:privateAccess
 		animation.findByPrefix(animFrames, prefix); // adds valid frames to animFrames
-		if(animFrames.length < 1) return;
+		if(animFrames.length < 1) return false;
 
 		animation.addByPrefix(name, prefix, framerate, doLoop);
+		return true;
 	}
 
 	override function update(elapsed:Float)
@@ -516,14 +539,14 @@ class Note extends FlxSprite
 				// clipToStrumNote 算出的 (center - y) 是错位值，长条只能整块冒出来 / 整块没，
 				// 观感就是「一节一节」。按整条定位后 clipRect 随时间连续变化，
 				// 判定线像吃东西一样一点点把长条吃掉（普通非长条箭头不受影响，它们走原路径）。
-				y -= (frameHeight * scale.y) - (Note.swagWidth / 2);
+				y -= (frameHeight * scale.y) - (Note.swagWidth * MultiK.arrowScale() / 2);
 			}
 		}
 	}
 
 	public function clipToStrumNote(myStrum:StrumNote)
 	{
-		var center:Float = myStrum.y + offsetY + Note.swagWidth / 2;
+		var center:Float = myStrum.y + offsetY + Note.swagWidth * MultiK.arrowScale() / 2;
 		// v238：超级性能模式 + 更好的箭头吞食时，被判定线吞掉的长条也要走这条裁剪 ——
 		// 以前它被排除在外，只能整段整段消失，观感就是一节一节的。
 		var spCare:Bool = isSustainNote && ignoreNote && ClientPrefs.data.superPerf;

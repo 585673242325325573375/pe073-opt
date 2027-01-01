@@ -18,6 +18,11 @@ import states.TitleState;
 	public var hideOverlapped:Float = 0.0;    // 重叠音符隐藏距离(px)，0 = 关闭
 	public var lang:String = '中文';           // 仅 中文 / English
 	public var cacheCharts:Bool = false;
+	/** v319：多 K 模式（默认关）。开 = 按谱面 keyCount 建列、箭头按 4/n 缩放、材质强制 chip 无着色器、只读 json。
+	 *  关 = 与之前版本完全一致（4 轨 / 原材质 / HCC 照旧可读）。 */
+	public var multiK:Bool = false;
+	/** v321：多 K 键位方案（值就是 MultiK.schemeNames() 里那一串，string 型选项存原值） */
+	public var multiKScheme:String = 'Default (A S D F SPACE J K L ;)';
 	public var cacheLabel:String = '';        // 优先使用的谱面缓存档案（空=auto/自动）
 	public var noteLimit:Float = 0.0;          // 同屏物量上限（同时存在的音符数），0 = 关闭
 	public var jumpRead:Bool = true;           // 跳读：密集段按「和弦组」抽样生成（需超级性能模式 + 整表缓存）

@@ -1,0 +1,268 @@
+package backend;
+
+import backend.ClientPrefs;
+import openfl.utils.AssetType;
+import flixel.input.keyboard.FlxKey;
+
+/**
+ * v319：多 K 模式（第一阶段：开关 / 列数 / 尺寸 / 材质管线）
+ *
+ * 这一版只做「显示层 + 读取管线」，判定、输入、统计、超级性能仍然是 4 键骨架，
+ * 所以开启多 K 时会一并把 HCC 缓存与超级性能模式挡掉（它们的 pack 只压了 2 bit lane）。
+ *
+ * 规则（用户口径）：
+ *  - 键数 n = 谱面 keyCount（缺失时按 mania + 1 兜底），任意 n 都支持；
+ *  - 单键尺寸 = 4 / n（n < 4 保持正常大小，不放大）；
+ *  - n 列整体仍然占原来 4 列那一段宽度，刚好塞满；
+ *  - 材质强制 chip，且强制无着色器。
+ */
+class MultiK
+{
+	/** 每侧槽位上限（喷溅/长按截止时间数组按这个开） */
+	public static inline var MAX_LANES:Int = 32;
+	/** 强制材质包名（对应 images/noteSkins/NOTE_assets-chip.png） */
+	public static inline var FORCE_SKIN:String = 'chip';
+
+	/** 本谱面每侧列数（由谱面 keyCount 决定） */
+	public static var lanes:Int = 4;
+	/** 最近一次检测信息，方便 trace 排查 */
+	public static var lastInfo:String = '';
+	/** chip 材质是否真的存在（不存在时退回原皮肤） */
+	public static var skinFound:Bool = false;
+
+	public static inline function on():Bool
+		return ClientPrefs.data != null && ClientPrefs.data.multiK;
+
+	/** 每侧列数：没开多 K 恒为 4 */
+	public static inline function laneCount():Int
+		return on() ? lanes : 4;
+
+	/** 每侧+对手侧的总槽位数（4K 时是 8，保持原行为） */
+	public static inline function laneSlots():Int
+	{
+		var s:Int = laneCount() * 2;
+		if (s < 8) s = 8;
+		if (s > MAX_LANES * 2) s = MAX_LANES * 2;
+		return s;
+	}
+
+	/** 箭头缩放：n < 4 保持 1.0，n >= 4 用 4/n */
+	public static inline function arrowScale(n:Int = -1):Float
+	{
+		var c:Int = n < 0 ? laneCount() : n;
+		return c < 4 ? 1.0 : 4.0 / c;
+	}
+
+	/** 喷溅缩放：与箭头同一档（4/n），n < 4 保持 1.0。
+	 *  v320：喷溅的图集帧本身很大，不跟着缩的话 9K 下会把邻列整个糊住。 */
+	public static inline function splashScale():Float
+		return arrowScale();
+
+	// ===== v321：多 K 输入（第一档 #2）=====
+
+	/** 三套键位方案。刻意用与语言无关的 ASCII 名：直接当 string 选项的值存进存档 */
+	public static inline var SCHEME_DEFAULT:String = 'Default (A S D F SPACE J K L ;)';
+	public static inline var SCHEME_HOME:String = 'Home Row (Q W E R SPACE U I O P)';
+	public static inline var SCHEME_NUM:String = 'Number Row (1 2 3 4 5 7 8 9 0)';
+
+	public static function schemeNames():Array<String>
+		return [SCHEME_DEFAULT, SCHEME_HOME, SCHEME_NUM];
+
+	public static function schemeIndex():Int
+	{
+		var nm:String = (ClientPrefs.data == null) ? null : ClientPrefs.data.multiKScheme;
+		if (nm == null) return 0;
+		var idx:Int = schemeNames().indexOf(nm);
+		return idx < 0 ? 0 : idx;
+	}
+
+	/** 角色演唱方向（0 左 / 1 下 / 2 上 / 3 右）：高列按 4 循环，
+	 *  否则 9K 下第 4 列之后全部唱 singRIGHT。 */
+	public static inline function singDir(lane:Int):Int
+	{
+		var d:Int = lane % 4;
+		return d < 0 ? d + 4 : d;
+	}
+
+	/**
+	 * n 列的键位表；n <= 4 返回 null —— 4 键（以及更少）一律沿用原版
+	 * note_left/down/up/right，不接管，保证「关掉多 K 完全一样」。
+	 */
+	public static function laneKeyTable(n:Int):Array<FlxKey>
+	{
+		if (n <= 4) return null;
+
+		switch (schemeIndex())
+		{
+			case 1:   // 家用排（右手那半在 U I O P）
+				switch (n)
+				{
+					case 5:  return [E, R, SPACE, U, I];
+					case 6:  return [W, E, R, U, I, O];
+					case 7:  return [W, E, R, SPACE, U, I, O];
+					case 8:  return [Q, W, E, R, U, I, O, P];
+					case 9:  return [Q, W, E, R, SPACE, U, I, O, P];
+					case 10: return [Q, W, E, R, T, Y, U, I, O, P];
+				}
+			case 2:   // 数字排
+				switch (n)
+				{
+					case 5:  return [ONE, TWO, THREE, FOUR, FIVE];
+					case 6:  return [ONE, TWO, THREE, FOUR, FIVE, SIX];
+					case 7:  return [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN];
+					case 8:  return [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT];
+					case 9:  return [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE];
+					case 10: return [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, ZERO];
+				}
+			default:  // 直线方案：9K = A S D F [空格] J K L ;
+				switch (n)
+				{
+					case 5:  return [D, F, SPACE, J, K];
+					case 6:  return [S, D, F, J, K, L];
+					case 7:  return [S, D, F, SPACE, J, K, L];
+					case 8:  return [A, S, D, F, J, K, L, SEMICOLON];
+					case 9:  return [A, S, D, F, SPACE, J, K, L, SEMICOLON];
+					case 10: return [A, S, D, F, G, H, J, K, L, SEMICOLON];
+				}
+		}
+
+		// n > 10：三排键位拼起来铺满（最多 30 列）；超过 30 列的部分没有键，只能 botplay / 看
+		var pool:Array<FlxKey> = laneKeyPool();
+		if (pool == null || n > pool.length) return null;
+		return pool.slice(0, n);
+	}
+
+	static function laneKeyPool():Array<FlxKey>
+	{
+		var home:Array<FlxKey> = [A, S, D, F, G, H, J, K, L, SEMICOLON];
+		var top:Array<FlxKey>  = [Q, W, E, R, T, Y, U, I, O, P];
+		var low:Array<FlxKey>  = [Z, X, C, V, B, N, M, COMMA, PERIOD, SLASH];
+		var out:Array<FlxKey> = [];
+		if (schemeIndex() == 2)
+		{
+			var num:Array<FlxKey> = [ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, ZERO];
+			for (k in num) out.push(k);
+			for (k in home) out.push(k);
+			for (k in top) out.push(k);
+		}
+		else if (schemeIndex() == 1)
+		{
+			for (k in top) out.push(k);
+			for (k in home) out.push(k);
+			for (k in low) out.push(k);
+		}
+		else
+		{
+			for (k in home) out.push(k);
+			for (k in top) out.push(k);
+			for (k in low) out.push(k);
+		}
+		return out;
+	}
+
+	/**
+	 * 这一版要用的键位名列表（PlayState.keysArray 直接吃这个）。
+	 * 多 K 关 / n < 4 / n == 4 时返回原版四项，保证零差别。
+	 */
+	public static function laneBinds():Array<String>
+	{
+		if (!on()) return ['note_left', 'note_down', 'note_up', 'note_right'];
+
+		var n:Int = laneCount();
+		if (n < 4)
+		{
+			var def:Array<String> = ['note_left', 'note_down', 'note_up', 'note_right'];
+			var few:Array<String> = [];
+			for (i in 0...n) few.push(def[i]);
+			return few;
+		}
+		if (n == 4) return ['note_left', 'note_down', 'note_up', 'note_right'];
+
+		var out:Array<String> = [];
+		for (i in 0...n) out.push('mk_' + i);
+		return out;
+	}
+
+	/** 上一次真正注册过的（列数 / 方案），refreshBinds 用它做零成本比对 */
+	static var boundN:Int = -1;
+	static var boundScheme:Int = -1;
+
+	/** 绑定过期（列数或方案变了）就重新注册一遍；每帧调用只做两次 int 比较。
+	 *  专门为了「暂停菜单里改键位方案能立刻生效」而存在。 */
+	public static function refreshBinds():Void
+	{
+		var n:Int = laneCount();
+		var sch:Int = schemeIndex();
+		if (n == boundN && sch == boundScheme) return;
+		boundN = n;
+		boundScheme = sch;
+		ensureBinds();
+	}
+
+	/**
+	 * 把 mk_0..mk_(n-1) 注册进 ClientPrefs.keyBinds（Controls 直接引用同一个 Map，所以立刻生效）。
+	 * 4 列 / 关掉多 K 时什么都不做。
+	 * 手柄侧塞空数组 —— 多 K 暂时只认键盘，空数组走的是「没有绑定」分支。
+	 */
+	public static function ensureBinds():Void
+	{
+		var n:Int = laneCount();
+		if (!on() || n < 5) return;
+
+		var tab:Array<FlxKey> = laneKeyTable(n);
+		for (i in 0...n)
+		{
+			var nm:String = 'mk_' + i;
+			if (tab != null && i < tab.length) ClientPrefs.keyBinds.set(nm, [tab[i]]);
+			else ClientPrefs.keyBinds.set(nm, [NONE]);
+			if (!ClientPrefs.gamepadBinds.exists(nm)) ClientPrefs.gamepadBinds.set(nm, []);
+		}
+	}
+
+	/** n < 4 时把整组往右推，让它在原 4 列宽度里居中（n >= 4 恰好铺满，不需要推） */
+	public static inline function centerShift():Float
+	{
+		var c:Int = laneCount();
+		if (c >= 4) return 0.0;
+		return (4 - c) * 0.5;
+	}
+
+	public static inline function forceSkin():Bool return on();
+	public static inline function forceNoShader():Bool return on();
+
+	/** 从谱面读键数：keyCount 优先，其次 mania + 1（EK NF 那版只写 mania: 8） */
+	public static function syncFromSong(song:Dynamic):Int
+	{
+		var n:Int = 4;
+		if (on() && song != null)
+		{
+			var kc:Dynamic = null;
+			var mn:Dynamic = null;
+			try kc = Reflect.field(song, 'keyCount') catch (e:Dynamic) {}
+			try mn = Reflect.field(song, 'mania') catch (e:Dynamic) {}
+
+			var kcI:Int = (kc == null) ? 0 : Std.int(kc);
+			var mnI:Int = (mn == null) ? 0 : Std.int(mn);
+			if (kcI > 0) n = kcI;
+			else if (mnI > 0) n = mnI + 1;
+
+			lastInfo = 'lanes=' + n + ' keyCount=' + kcI + ' mania=' + mnI;
+			trace('[MultiK] ' + lastInfo);
+		}
+		if (n < 1) n = 4;
+		if (n > MAX_LANES) n = MAX_LANES;
+		lanes = n;
+		refreshBinds();   // v321：按 n 注册 mk_* 键位
+		return laneCount();
+	}
+
+	/** chip 皮肤是否存在（不存在就退回原皮肤，避免整屏箭头空图） */
+	public static function checkSkin():Bool
+	{
+		if (!on()) { skinFound = false; return false; }
+		var postfix:String = '-' + FORCE_SKIN;
+		skinFound = Paths.fileExists('images/' + objects.Note.defaultNoteSkin + postfix + '.png', AssetType.IMAGE);
+		if (!skinFound) trace('[MultiK] 找不到 images/' + objects.Note.defaultNoteSkin + postfix + '.png，材质退回原皮肤');
+		return skinFound;
+	}
+}
