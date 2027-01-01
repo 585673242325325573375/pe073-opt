@@ -36,7 +36,7 @@ class StrumNote extends FlxSprite
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 		
-		if(leData <= arr.length)
+		if(arr != null && arr.length >= 3)   // v334：列号 >4 也要取到颜色
 		{
 			@:bypassAccessor
 			{
@@ -51,6 +51,7 @@ class StrumNote extends FlxSprite
 		this.noteData = leData;
 		super(x, y);
 
+		if (MultiK.on() && MultiK.isChipLane(Std.int(Math.abs(leData)))) useRGBShader = false;   // v334：chip 列图集自带色
 		var skin:String = null;
 		// v319：多 K 强制 chip 材质 —— 谱面自带 arrowSkin 也不认
 		if(MultiK.on()) skin = Note.defaultNoteSkin;

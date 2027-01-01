@@ -182,7 +182,7 @@ class Note extends FlxSprite
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 
-		if (noteData > -1 && noteData <= arr.length)
+		if (arr != null && arr.length >= 3)   // v334：多 K 的列号可能 >4，别再用 noteData <= arr.length 拦掉
 		{
 			rgbShader.r = arr[0];
 			rgbShader.g = arr[1];
@@ -274,10 +274,10 @@ class Note extends FlxSprite
 		if(noteData > -1) {
 			texture = '';
 			rgbShader = new RGBShaderReference(this, initializeGlobalRGBShader(noteData));
-			if((PlayState.SONG != null && PlayState.SONG.disableNoteRGB) || MultiK.on()) rgbShader.enabled = false;
+			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;   // v334：多 K 不再整体关着色器（否则方向列退化成 R/G/B 遮罩，4K 也错色）
 
 			x += swagWidth * (noteData);
-			if(!isSustainNote && noteData < colArray.length) { //Doing this 'if' check to fix the warnings on Senpai songs
+			if(!isSustainNote && (noteData < colArray.length || MultiK.on())) { //Doing this 'if' check to fix the warnings on Senpai songs
 				var animToPlay:String = '';
 				animToPlay = colAnim;
 				animation.play(animToPlay + 'Scroll');
@@ -348,9 +348,9 @@ class Note extends FlxSprite
 			var newRGB:RGBPalette = new RGBPalette();
 			globalRgbShaders[noteData] = newRGB;
 
-			var cIdx:Int = Std.int(Math.abs(noteData)) % 4;
+			var cIdx:Int = MultiK.colorIdx(Std.int(Math.abs(noteData)));   // v334：调色板也按列方向取（原来 %4，多 K ≥5K 与帧不同源）
 			var arr:Array<FlxColor> = (!PlayState.isPixelStage) ? ClientPrefs.data.arrowRGB[cIdx] : ClientPrefs.data.arrowRGBPixel[cIdx];
-			if (noteData > -1 && noteData <= arr.length)
+			if (arr != null && arr.length >= 3)
 			{
 				newRGB.r = arr[0];
 				newRGB.g = arr[1];

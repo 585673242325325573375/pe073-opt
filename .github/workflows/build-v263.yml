@@ -1,3 +1,4 @@
+# v334 build — 修多K错色：不再整体关noteRGB着色器 + 调色板索引改colorIdx + 解列号>4的取色门限
 # v333 build — 多K：chip列(灰圆Note+原色接键)、方向/颜色按LANE_DIR、唱歌方向回到EK_SING表
 # v321b build — 修 v319 遗留的 Float→Int 类型错误（Note/StrumNote/NoteSplash 的 % 取模）
 # v321 build — 多K第一档四项：判定%n化 + 9列键位(三套方案) + 长条多K + 统计口径核对
