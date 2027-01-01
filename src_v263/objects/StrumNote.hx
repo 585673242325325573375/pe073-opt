@@ -32,7 +32,7 @@ class StrumNote extends FlxSprite
 		rgbShader.enabled = false;
 		if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) useRGBShader = false;
 		
-		var cIdx:Int = Math.abs(leData) % 4;   // v319：arrowRGB 只有 4 组，多 K 的列号要取模
+		var cIdx:Int = Std.int(Math.abs(leData)) % 4;   // v319：arrowRGB 只有 4 组，多 K 的列号要取模
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 		
@@ -84,7 +84,7 @@ class StrumNote extends FlxSprite
 			animation.add('red', [7]);
 			animation.add('blue', [5]);
 			animation.add('purple', [4]);
-			switch (Math.abs(noteData) % 4)
+			switch (Std.int(Math.abs(noteData)) % 4)
 			{
 				case 0:
 					animation.add('static', [0]);
@@ -117,12 +117,12 @@ class StrumNote extends FlxSprite
 
 			// v319：多 K 的列可能超过 4。帧名优先按颜色（chip 皮肤那套 purple/blue/green/red/
 			// yellow/violet/darkred/dark/white），皮肤里没有就退回原版方向名（left/down/up/right）。
-			var colIdx:Int = Math.abs(noteData) % Note.colArray.length;
+			var colIdx:Int = Std.int(Math.abs(noteData)) % Note.colArray.length;
 			var colName:String = Note.colArray[colIdx];
 			var colSafe:String = Note.colArray[colIdx % 4];
 			var dirNames:Array<String> = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
-			var dirSafe:String = dirNames[Math.abs(noteData) % 4];
-			var dirName:String = dirNames[Math.abs(noteData) % 4];
+			var dirSafe:String = dirNames[Std.int(Math.abs(noteData)) % 4];
+			var dirName:String = dirNames[Std.int(Math.abs(noteData)) % 4];
 
 			if (!tryAddAnim('static', 'arrow' + dirName)
 				&& !tryAddAnim('static', colName + '0')

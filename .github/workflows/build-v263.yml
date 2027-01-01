@@ -1,3 +1,4 @@
+# v321b build — 修 v319 遗留的 Float→Int 类型错误（Note/StrumNote/NoteSplash 的 % 取模）
 # v321 build — 多K第一档四项：判定%n化 + 9列键位(三套方案) + 长条多K + 统计口径核对
 # v318 build — FPS 四档配色(JSE 1.51.1) + 渲染模式显示所选帧率并固定白字 (Rendering Mode)
 # v316c build — 修 SustainSplash.ending 私有字段访问（改 public）
