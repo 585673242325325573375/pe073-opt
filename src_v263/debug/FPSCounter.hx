@@ -2,6 +2,7 @@ package debug;
 
 import backend.MemoryUtil;
 import backend.ClientPrefs;
+import backend.RenderRecorder;
 
 import flixel.FlxG;
 import openfl.text.TextField;
@@ -113,13 +114,27 @@ class FPSCounter extends TextField
 		else
 			memLine += flixel.util.FlxStringUtil.formatBytes(memoryMegas);
 
-		text = 'FPS: ${currentFPS}'
+		// v318：渲染模式下显示「这次渲染选定的帧率」而不是实际帧率，并在后面挂 (Rendering Mode)，
+		// 颜色固定白色（不参与四档判色）—— 跟 JSE 的 ffmpegMode 口径一致。
+		var rendering:Bool = (RenderRecorder.active || RenderRecorder.pending) && ClientPrefs.data != null;
+		var fpsShown:String = rendering ? Std.string(Std.int(ClientPrefs.data.targetFPS)) : Std.string(currentFPS);
+		text = 'FPS: ' + fpsShown
+		+ (rendering ? ' (Rendering Mode)' : '')
 		+ (MemoryUtil.isGcEnabled ? '' : '  [No GC]')
 		+ '\n' + memLine;
 
-		textColor = 0xFFFFFFFF;
-		if (currentFPS < FlxG.drawFramerate * 0.5)
-			textColor = 0xFFFF0000;
+		// v317：FPS 颜色改回 JSE 1.51.1 的四档规则（原来只有白/红两色）。
+		// 阈值按「帧率上限」算，不是写死 60：上限 ÷4 红、÷3 橙、÷2 黄，其余白；全部是「小于等于」判定。
+		final cap:Float = (ClientPrefs.data != null && ClientPrefs.data.framerate > 0)
+			? ClientPrefs.data.framerate : (FlxG.drawFramerate > 0 ? FlxG.drawFramerate : 60);
+		var newColor:Int = 0xFFFFFFFF;
+		if (!rendering)
+		{
+			if (currentFPS <= cap / 4) newColor = 0xFFFF0000;
+			else if (currentFPS <= cap / 3) newColor = 0xFFFF8000;
+			else if (currentFPS <= cap / 2) newColor = 0xFFFFFF00;
+		}
+		if (textColor != newColor) textColor = newColor;
 	}
 
 	inline function get_memoryMegas():Float
