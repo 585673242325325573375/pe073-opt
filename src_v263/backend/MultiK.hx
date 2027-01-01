@@ -5,16 +5,23 @@ import openfl.utils.AssetType;
 import flixel.input.keyboard.FlxKey;
 
 /**
- * v319：多 K 模式（第一阶段：开关 / 列数 / 尺寸 / 材质管线）
- *
- * 这一版只做「显示层 + 读取管线」，判定、输入、统计、超级性能仍然是 4 键骨架，
- * 所以开启多 K 时会一并把 HCC 缓存与超级性能模式挡掉（它们的 pack 只压了 2 bit lane）。
+ * v326：多 K 模式（原生多 K · 原版材质包 + chip 混搭版）
  *
  * 规则（用户口径）：
  *  - 键数 n = 谱面 keyCount（缺失时按 mania + 1 兜底），任意 n 都支持；
- *  - 单键尺寸 = 4 / n（n < 4 保持正常大小，不放大）；
- *  - n 列整体仍然占原来 4 列那一段宽度，刚好塞满；
- *  - 材质强制 chip，且强制无着色器。
+ *  - 单键尺寸 = 4 / n（n < 4 保持正常大小，不放大），n 列仍然占原来 4 列那段宽度；
+ *  - 不再用 EK+ 字母图集；方向列（L/D/U/R）用玩家当前材质包的箭头，chip 列（居中无方向列）
+ *    只借 chip 的箭头头部，长条 / 尾段 / 接键永远从材质包取，chip 永不出长条、不出接键；
+ *  - 1K: chip ｜ 2K: L R ｜ 3K: L chip R ｜ 4K: 原版不动 ｜ 5K: L D chip U R
+ *    6K: L U R L D R ｜ 7K: L U R chip L D R ｜ 8K: L D U R L D U R
+ *    9K: L D U R chip L D U R ｜ ≥10K: 全部 chip；
+ *  - 色彩只有一条开关：系统「无着色器渲染」（ClientPrefs.noteNoShader）
+ *      · 着色器开 → ≤9K 方向列照 4K 着色，chip 列统一灰（NOTE_assets-chip-gray）；
+ *                  ≥10K 全部灰；
+ *      · 无着色   → ≤9K 全部原色（材质包/chip 自带色，不灰化）；
+ *                  ≥10K 用顶点色按 lane%4 循环四主色；
+ *  - 材质包切成 chip 时：全部列都用 chip，但「原生就是 chip 的列」灰、其余列照箭头颜色；
+ *  - 多 K 开关同时是 HCC 定长表 / 完整 JSON 的分流器（多 K 只走 JSON）。
  */
 class MultiK
 {
@@ -76,12 +83,217 @@ class MultiK
 		return idx < 0 ? 0 : idx;
 	}
 
-	/** 角色演唱方向（0 左 / 1 下 / 2 上 / 3 右）：高列按 4 循环，
-	 *  否则 9K 下第 4 列之后全部唱 singRIGHT。 */
-	public static inline function singDir(lane:Int):Int
+	// ===== v326：原版材质包 + chip 混搭（EK+ 字母那套整套作废）=====
+	// 口径：方向列（L/D/U/R）一律用当前材质包的箭头；没有方向的居中列用 chip 的箭头头部，
+	// 着色器开着时 chip 列统一灰、方向列照 4K 着色；长条/尾段/接键永远跟材质包。
+
+	public static inline var EK_MIN:Int = 1;
+	public static inline var EK_MAX:Int = 9;
+
+	/** 1–3K 与 5–9K 走这套方向序列；4K 与 ≥10K 不套（4K 保持原版，≥10K 全 chip） */
+	public static function ekPlacement():Bool
+		return on() && lanes >= EK_MIN && lanes <= EK_MAX && lanes != 4;
+
+	/** 每列箭头方向（0 左 / 1 下 / 2 上 / 3 右），索引 = 键数。
+	 *  chip 列在这一格里的值只作占位，真正取色见 dirOf()（chip 列按列号 %4 取长条颜色）。 */
+	static var LANE_DIR:Array<Array<Int>> = [
+		[],
+		[0],                         // 1K  [chip]
+		[0, 3],                      // 2K  L R
+		[0, 2, 3],                   // 3K  L [chip] R
+		[0, 1, 2, 3],                // 4K  L D U R（原版，不接管）
+		[0, 1, 2, 2, 3],             // 5K  L D [chip] U R
+		[0, 2, 3, 0, 1, 3],          // 6K  L U R L D R
+		[0, 2, 3, 2, 0, 1, 3],       // 7K  L U R [chip] L D R
+		[0, 1, 2, 3, 0, 1, 2, 3],    // 8K  L D U R L D U R
+		[0, 1, 2, 3, 2, 0, 1, 2, 3]  // 9K  L D U R [chip] L D U R
+	];
+
+	/** 哪些列是 chip 列（true = 用 chip 箭头头部），索引 = 键数 */
+	static var CHIP_MASK:Array<Array<Bool>> = [
+		[],
+		[true],                                             // 1K
+		[false, false],                                     // 2K
+		[false, true, false],                               // 3K
+		[false, false, false, false],                       // 4K
+		[false, false, true, false, false],                 // 5K
+		[false, false, false, false, false, false],         // 6K
+		[false, false, false, true, false, false, false],   // 7K
+		[false, false, false, false, false, false, false, false],                                  // 8K
+		[false, false, false, false, true, false, false, false, false]                             // 9K
+	];
+
+	/** 第 lane 列是不是 chip 列（≥10K 一律是） */
+	public static function isChipLane(lane:Int):Bool
 	{
+		if (!on()) return false;
+		var n:Int = lanes;
+		if (n > EK_MAX) return true;                 // 10K 及以上：全 chip
+		if (n < 1 || n >= CHIP_MASK.length) return false;
+		var tab:Array<Bool> = CHIP_MASK[n];
+		if (tab == null || tab.length < 1) return false;
+		var i:Int = lane % tab.length;
+		if (i < 0) i += tab.length;
+		return tab[i];
+	}
+
+	/** 第 lane 列的箭头方向（0 左 / 1 下 / 2 上 / 3 右）。
+	 *  chip 列没有方向，按列号 %4 返回 —— 只用来定它的长条颜色（1K 紫 / 3K 青 / 5K 绿 / 7K 红 / 9K 紫）。 */
+	public static function dirOf(lane:Int):Int
+	{
+		if (isChipLane(lane))
+		{
+			var d0:Int = lane % 4;
+			return d0 < 0 ? d0 + 4 : d0;
+		}
+		var n:Int = lanes;
+		if (n >= 1 && n < LANE_DIR.length)
+		{
+			var tab:Array<Int> = LANE_DIR[n];
+			if (tab != null && tab.length > 0)
+			{
+				var i:Int = lane % tab.length;
+				if (i < 0) i += tab.length;
+				return tab[i] % 4;
+			}
+		}
 		var d:Int = lane % 4;
 		return d < 0 ? d + 4 : d;
+	}
+
+	/** EK 的 Note.lessX：列距再往里叠几个像素（keyCount 索引，5K 及其以下不叠） */
+	static var EK_OVERLAP:Array<Float> = [0, 0, 0, 0, 0, 0, 8, 7, 8, 8, 7];
+
+	/** EK 的中缝下标（keyCount 索引）：中滚时这一列之后算右半边 */
+	static var EK_SEPARATOR:Array<Int> = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4];
+
+	/** EK 的 Note.xtra：1–3K 窄组的整组右推量（keyCount 索引，1K 150 / 2K 89 / 3K 起 0） */
+	static var EK_XTRA:Array<Float> = [0, 150, 89, 0, 0, 0, 0, 0, 0, 0, 0];
+
+	/** EK 的 Note.posRest：整组左移量。我们尺寸恒等于原 4 列，套它会整体偏，故不启用，留档备查 */
+	static var EK_POSREST:Array<Float> = [0, 0, 0, 0, 0, 25, 32, 46, 52, 60];
+
+	/** 5–9K 的列距微叠（像素）；其它档返回 0 */
+	public static function ekOverlap():Float
+	{
+		var n:Int = lanes;
+		if (n < EK_MIN || n > EK_MAX || n >= EK_OVERLAP.length) return 0;
+		return EK_OVERLAP[n];
+	}
+
+	/** 当前列距（像素）：列宽 = swagWidth * 4/n，5–9K 再按 EK 的 lessX 往里叠一点。
+	 *  喷溅、长条对位一律吃这个值，保证和箭头列距同一套数。 */
+	public static function lanePitch():Float
+		return objects.Note.swagWidth * arrowScale() - ekOverlap();
+
+	/** 1–3K 的整组右推量；其它档返回 0 */
+	public static function ekXtra():Float
+	{
+		var n:Int = lanes;
+		if (!ekPlacement() || n < 0 || n >= EK_XTRA.length) return 0;
+		return EK_XTRA[n];
+	}
+
+	/** 中滚分界：EK 档用它的 separator，其它档沿用「列数一半」的老算法 */
+	public static function separatorIndex():Int
+	{
+		var n:Int = laneCount();
+		if (ekPlacement() && n < EK_SEPARATOR.length) return EK_SEPARATOR[n] + 1;   // EK 判的是 i > separator，我们调用点是 >=，故 +1
+		return Std.int(n * 0.5);
+	}
+
+	/** EK+ 的「唱歌动作」表：每列唱哪个方向（0 左 / 1 下 / 2 上 / 3 右），索引 = 键数。
+	 *  这就是从 EK 搬过来的那套动作——箭头图形怎么摆是一回事，角色张嘴唱哪个方向是另一回事，
+	 *  EK 的 8K 就特意把第二段排成 左 上 下 右，跟箭头顺序不一样。 */
+	static var EK_SING:Array<Array<Int>> = [
+		[],
+		[2],                          // 1K：唱 UP
+		[0, 3],                       // 2K
+		[0, 2, 3],                    // 3K
+		[0, 1, 2, 3],                 // 4K
+		[0, 1, 2, 2, 3],              // 5K
+		[0, 2, 3, 0, 1, 3],           // 6K
+		[0, 2, 3, 2, 0, 1, 3],        // 7K
+		[0, 2, 1, 3, 0, 1, 2, 3],     // 8K：EK 原表（第二段 左 上 下 右）
+		[0, 1, 2, 3, 2, 0, 1, 2, 3],  // 9K
+		[0, 1, 2, 3, 2, 2, 0, 1, 2, 3]// 10K：中段两列都唱 UP
+	];
+
+	/** 第 lane 列的接键方向名（LEFT/DOWN/UP/RIGHT）；chip 列按 dirOf 给一个方向兜底 */
+	public static function strumName(lane:Int):String
+	{
+		var d:Int = dirOf(lane) % 4;
+		if (d < 0) d += 4;
+		return ['LEFT', 'DOWN', 'UP', 'RIGHT'][d];
+	}
+
+	/** 着色器是否开着（多 K 的色彩开关就是系统那条「无着色器渲染」） */
+	public static function useShader():Bool
+		return ClientPrefs.data == null || !ClientPrefs.data.noteNoShader;
+
+	/** 玩家是不是还在用原版默认材质包（noteSkins/NOTE_assets） */
+	public static function packIsDefault():Bool
+	{
+		var cp = ClientPrefs.data;
+		if (cp == null) return true;
+		return cp.noteSkin == ClientPrefs.defaultData.noteSkin;
+	}
+
+	/** chip 列什么时候用「灰版」图集：只在**下落 Note** 上灰。
+	 *  接键（StrumNote）永远用 chip 原色 + 正常着色，跟 4K 箭头同一套颜色。 */
+	public static function chipGrayOn():Bool
+		return on() && chipGrayFound;
+
+	/** chip 列箭头该挂哪套图集的后缀：
+	 *   - 着色器开着 → chip 列统一渲染成灰色（优先 chip-gray，缺图退回 chip）
+	 *   - 无着色器   → chip 自己的原色 */
+	/** 下落 Note 的 chip 列：灰版（缺图退回原色 chip） */
+	public static function chipNotePostfix():String
+		return chipGrayOn() ? '-' + CHIP_GRAY_SKIN : '-' + CHIP_SKIN;
+
+	/** 接键（StrumNote）的 chip 列：原色 chip，照 4K 箭头正常着色，不灰 */
+	public static function chipStrumPostfix():String
+		return '-' + CHIP_SKIN;
+
+	/** 顶点色（无着色器路径专用）：
+	 *   ≤9K：原色，不上色（材质包/chip 自带颜色）；
+	 *   ≥10K：按列号循环 4K 主色，让多列能分清。 */
+	public static function laneTint(lane:Int):Int
+	{
+		if (!on() || ClientPrefs.data == null) return 0xFFFFFFFF;
+		if (useShader()) return 0xFFFFFFFF;
+		if (laneCount() <= EK_MAX) return 0xFFFFFFFF;
+		var arr:Array<flixel.util.FlxColor> = ClientPrefs.data.arrowRGB[dirOf(lane) % 4];
+		if (arr == null || arr.length < 1) return 0xFFFFFFFF;
+		return arr[0];
+	}
+
+	/** 第 lane 列该用的颜色/图形索引（0 紫左 / 1 青下 / 2 绿上 / 3 红右）。
+	 *  v330：多 K 下方向由 LANE_DIR 决定，颜色也必须跟着同一个方向走，
+	 *  否则会出现「上箭头画成右箭头 / 右箭头画成左箭头」这种接键与 Note 对不上的错位。 */
+	public static function colorIdx(lane:Int):Int
+	{
+		if (on()) return dirOf(lane) % 4;
+		var i:Int = Std.int(Math.abs(lane));
+		return i % 4;
+	}
+
+	/** 角色演唱方向（0 左 / 1 下 / 2 上 / 3 右）：
+	 *  v333：优先用 EK 那张 EK_SING 表；表里没有这一档（或没开多 K）就退回列方向。 */
+	public static function singDir(lane:Int):Int
+	{
+		var n:Int = lanes;
+		if (on() && n >= 1 && n < EK_SING.length)
+		{
+			var tab:Array<Int> = EK_SING[n];
+			if (tab != null && tab.length > 0) return tab[Std.int(Math.abs(lane)) % tab.length] % 4;
+		}
+		if (on() && n >= EK_SING.length)
+		{
+			var tab2:Array<Int> = EK_SING[EK_SING.length - 1];
+			if (tab2 != null && tab2.length > 0) return tab2[Std.int(Math.abs(lane)) % tab2.length] % 4;
+		}
+		return dirOf(lane) % 4;
 	}
 
 	/**
@@ -227,8 +439,29 @@ class MultiK
 		return (4 - c) * 0.5;
 	}
 
-	public static inline function forceSkin():Bool return on();
-	public static inline function forceNoShader():Bool return on();
+	public static inline function forceSkin():Bool
+		return on();
+
+	/** v326：多 K 不再强制关着色器 —— 关不关由系统的「无着色器渲染」决定（见 useShader()） */
+	public static inline function forceNoShader():Bool
+		return on() && !useShader();
+
+	/** chip 箭头图集（原色 / 灰版），relative 到 noteSkins/ */
+	public static inline var CHIP_SKIN:String = 'chip';
+	public static inline var CHIP_GRAY_SKIN:String = 'chip-gray';
+	/** chip 原色图集是否在包里 */
+	public static var chipFound:Bool = false;
+	/** chip 灰版图集是否在包里 */
+	public static var chipGrayFound:Bool = false;
+
+	/** 多 K 下该挂的皮肤后缀：跟玩家自己选的材质包走（chip / future / 原版都不拦） */
+	public static function skinPostfix():String
+	{
+		var cp = ClientPrefs.data;
+		if (cp == null) return '';
+		if (cp.noteSkin == ClientPrefs.defaultData.noteSkin) return '';
+		return '-' + cp.noteSkin.trim().toLowerCase().replace(' ', '_');
+	}
 
 	/** 从谱面读键数：keyCount 优先，其次 mania + 1（EK NF 那版只写 mania: 8） */
 	public static function syncFromSong(song:Dynamic):Int
@@ -256,13 +489,15 @@ class MultiK
 		return laneCount();
 	}
 
-	/** chip 皮肤是否存在（不存在就退回原皮肤，避免整屏箭头空图） */
+	/** chip 两套图集是否存在（缺了只影响 chip 列的长相，不影响方向列） */
 	public static function checkSkin():Bool
 	{
-		if (!on()) { skinFound = false; return false; }
-		var postfix:String = '-' + FORCE_SKIN;
-		skinFound = Paths.fileExists('images/' + objects.Note.defaultNoteSkin + postfix + '.png', AssetType.IMAGE);
-		if (!skinFound) trace('[MultiK] 找不到 images/' + objects.Note.defaultNoteSkin + postfix + '.png，材质退回原皮肤');
-		return skinFound;
+		var base:String = 'images/' + objects.Note.defaultNoteSkin;
+		chipFound = Paths.fileExists(base + '-' + CHIP_SKIN + '.png', AssetType.IMAGE);
+		chipGrayFound = Paths.fileExists(base + '-' + CHIP_GRAY_SKIN + '.png', AssetType.IMAGE);
+		skinFound = chipFound;
+		if (!chipFound) trace('[MultiK] 找不到 ' + base + '-' + CHIP_SKIN + '.png，chip 列退回原皮肤');
+		else if (!chipGrayFound) trace('[MultiK] 找不到 ' + base + '-' + CHIP_GRAY_SKIN + '.png，着色器模式下 chip 列用原色 chip + 灰顶点色兜底');
+		return chipFound || chipGrayFound;
 	}
 }

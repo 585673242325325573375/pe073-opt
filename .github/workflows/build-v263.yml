@@ -1,3 +1,4 @@
+# v333 build — 多K：chip列(灰圆Note+原色接键)、方向/颜色按LANE_DIR、唱歌方向回到EK_SING表
 # v321b build — 修 v319 遗留的 Float→Int 类型错误（Note/StrumNote/NoteSplash 的 % 取模）
 # v321 build — 多K第一档四项：判定%n化 + 9列键位(三套方案) + 长条多K + 统计口径核对
 # v318 build — FPS 四档配色(JSE 1.51.1) + 渲染模式显示所选帧率并固定白字 (Rendering Mode)
@@ -57,6 +58,9 @@ jobs:
           if not exist engine\assets\mobile echo MOBILE_MISSING
           rem v278：长条特效图集（holdSplash）—— 必须进包，否则开关看得见、效果看不见
           xcopy /E /I /Y res_v263\images\noteSplashes engine\assets\shared\images\noteSplashes > nul
+          rem v333：多K 的 chip 灰版图集（下落 Note 用）—— 必须进包，否则 chip 列退回原色 chip
+          xcopy /E /I /Y res_v263\images\noteSkins engine\assets\shared\images\noteSkins > nul
+          if not exist engine\assets\shared\images\noteSkins\NOTE_assets-chip-gray.png echo CHIPGRAY_MISSING
           if not exist engine\assets\shared\images\noteSplashes\holdSplashes\holdSplash.png echo HOLDSPLASH_MISSING
         shell: cmd
 

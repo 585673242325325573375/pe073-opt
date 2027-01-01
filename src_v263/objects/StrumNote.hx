@@ -32,7 +32,7 @@ class StrumNote extends FlxSprite
 		rgbShader.enabled = false;
 		if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) useRGBShader = false;
 		
-		var cIdx:Int = Std.int(Math.abs(leData)) % 4;   // v319：arrowRGB 只有 4 组，多 K 的列号要取模
+		var cIdx:Int = MultiK.colorIdx(Std.int(Math.abs(leData)));   // v330：多 K 按列方向取色
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 		
@@ -106,7 +106,14 @@ class StrumNote extends FlxSprite
 		}
 		else
 		{
-			frames = Paths.getSparrowAtlas(texture);
+			// v326：chip 列（无方向列）的箭头头部改挂 chip 图集（着色器开 → 灰版）
+			var tex:String = texture;
+			if (MultiK.on() && MultiK.isChipLane(Std.int(Math.abs(noteData))))
+			{
+				var cs:String = Note.defaultNoteSkin + MultiK.chipStrumPostfix();
+				if (Paths.fileExists('images/' + cs + '.png', IMAGE)) tex = cs;
+			}
+			frames = Paths.getSparrowAtlas(tex);
 			animation.addByPrefix('green', 'arrowUP');
 			animation.addByPrefix('blue', 'arrowDOWN');
 			animation.addByPrefix('purple', 'arrowLEFT');
@@ -117,22 +124,25 @@ class StrumNote extends FlxSprite
 
 			// v319：多 K 的列可能超过 4。帧名优先按颜色（chip 皮肤那套 purple/blue/green/red/
 			// yellow/violet/darkred/dark/white），皮肤里没有就退回原版方向名（left/down/up/right）。
-			var colIdx:Int = Std.int(Math.abs(noteData)) % Note.colArray.length;
+			var colIdx:Int = MultiK.on() ? MultiK.colorIdx(Std.int(Math.abs(noteData))) : (Std.int(Math.abs(noteData)) % Note.colArray.length);
 			var colName:String = Note.colArray[colIdx];
 			var colSafe:String = Note.colArray[colIdx % 4];
 			var dirNames:Array<String> = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
-			var dirSafe:String = dirNames[Std.int(Math.abs(noteData)) % 4];
-			var dirName:String = dirNames[Std.int(Math.abs(noteData)) % 4];
+			var dirName:String = MultiK.on() ? MultiK.strumName(Std.int(Math.abs(noteData))) : dirNames[Std.int(Math.abs(noteData)) % 4];
+			var dirSafe:String = dirName;
 
-			if (!tryAddAnim('static', 'arrow' + dirName)
-				&& !tryAddAnim('static', colName + '0')
-				&& !tryAddAnim('static', colSafe + '0'))
-				tryAddAnim('static', 'arrow' + dirSafe);
+			// v326：EK 字母那套作废，静态帧走 arrow<方向>，按下/确认走 <颜色>/<方向> press|confirm
+			{
+				if (!tryAddAnim('static', 'arrow' + dirName)
+					&& !tryAddAnim('static', colName + '0')
+					&& !tryAddAnim('static', colSafe + '0'))
+					tryAddAnim('static', 'arrow' + dirSafe);
 
-			if (!tryAddAnim('pressed', colName + ' press', 24) && !tryAddAnim('pressed', colSafe + ' press', 24))
-				tryAddAnim('pressed', dirSafe.toLowerCase() + ' press', 24);
-			if (!tryAddAnim('confirm', colName + ' confirm', 24) && !tryAddAnim('confirm', colSafe + ' confirm', 24))
-				tryAddAnim('confirm', dirSafe.toLowerCase() + ' confirm', 24);
+				if (!tryAddAnim('pressed', colName + ' press', 24) && !tryAddAnim('pressed', colSafe + ' press', 24))
+					tryAddAnim('pressed', dirSafe.toLowerCase() + ' press', 24);
+				if (!tryAddAnim('confirm', colName + ' confirm', 24) && !tryAddAnim('confirm', colSafe + ' confirm', 24))
+					tryAddAnim('confirm', dirSafe.toLowerCase() + ' confirm', 24);
+			}
 		}
 		updateHitbox();
 
@@ -154,11 +164,23 @@ class StrumNote extends FlxSprite
 		return true;
 	}
 
+	/** v325：EK 白底字母图集时按列上色（顶点色，无着色器）；没挂 -mk 就还原白色 */
+	public function applyLetterTint():Void
+	{
+		// v326：只有 ≥10K 且无着色器时才用顶点色分列；其余一律原色
+		if (MultiK.on() && !PlayState.isPixelStage) color = MultiK.laneTint(Std.int(Math.abs(noteData)));
+		else color = 0xFFFFFFFF;
+	}
+
 	public function postAddedToGroup() {
 		playAnim('static');
+		applyLetterTint();
 		// v319：多 K 的列距同比压缩（列宽 = swagWidth * 4/n），n 列正好塞满原 4 列那段宽度
-		x += Note.swagWidth * MultiK.arrowScale() * noteData;
-		x += Note.swagWidth * MultiK.centerShift();   // n<4 时整组往右推，保持居中
+		// v322：5–9K 按 EK+ 的列距 = 自身列宽再往里叠 lessX 像素（EK 的 Note.lessX），其余档不叠
+		var pitch:Float = MultiK.lanePitch();
+		x += pitch * noteData;
+		if (MultiK.ekPlacement()) x += MultiK.ekXtra();          // v322：1–3K 按 EK 的 Note.xtra（1K 150 / 2K 89 / 3K 0）
+		else x += Note.swagWidth * MultiK.centerShift();         // 其余档 n<4 仍整组往右推，保持居中
 		x += 50;
 		x += ((FlxG.width / 2) * player);
 		ID = noteData;
@@ -183,7 +205,9 @@ class StrumNote extends FlxSprite
 			centerOrigin();
 		}
 		spApplyNoShader();   // v236：统一收口，先看总开关
-		if (ClientPrefs.data.noteNoShader || MultiK.on()) return;   // v319：多 K 强制无着色器
+		if (ClientPrefs.data.noteNoShader) return;
+		// v326：chip 列（含 ≥10K 全部列）图集自带颜色，不进着色器；方向列照 4K 走着色
+		// v329：接键的 chip 跟普通箭头一样走着色，不灰
 		if(useRGBShader) rgbShader.enabled = (animation.curAnim != null && animation.curAnim.name != 'static');
 	}
 
@@ -192,7 +216,7 @@ class StrumNote extends FlxSprite
 	 *  8 个按钮和所有箭头共用一个贴图状态，不再每帧灌通道参数、不再打断合批。 */
 	public function spApplyNoShader():Void
 	{
-		if ((ClientPrefs.data.noteNoShader || MultiK.on()) && rgbShader != null)
+		if (ClientPrefs.data.noteNoShader && rgbShader != null)
 			rgbShader.enabled = false;
 	}
 }

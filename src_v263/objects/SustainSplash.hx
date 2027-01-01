@@ -175,7 +175,7 @@ class SustainSplash extends FlxSprite
 
 		// 位置 / 显隐 / 透明度全程跟着箭头
 		// v283：每帧跟随也用同一定位公式，否则 update 会把 setup 里对齐好的位置拽回箭头左上角
-		setPosition(strumNote.x - Note.swagWidth * MultiK.arrowScale() * 0.95, strumNote.y - Note.swagWidth * MultiK.arrowScale() + SPLASH_Y_NUDGE);
+		setPosition(strumNote.x - MultiK.lanePitch() * 0.95, strumNote.y - MultiK.lanePitch() + SPLASH_Y_NUDGE);
 		visible = strumNote.visible;
 		// v297：长条喷溅和普通喷溅吃同一个「打击特效透明度」
 		alpha = ClientPrefs.data.splashAlpha * strumNote.alpha;
@@ -253,7 +253,7 @@ class SustainSplash extends FlxSprite
 
 		// v283：对齐箭头 —— 直接用原版 NoteSplash.setupNoteSplash 的定位公式，
 		// 不再自己叠 sqrt2 偏移（上一版那样整块会飘到箭头左上外面去）。
-		setPosition(strum.x - Note.swagWidth * MultiK.arrowScale() * 0.95, strum.y - Note.swagWidth * MultiK.arrowScale() + SPLASH_Y_NUDGE);
+		setPosition(strum.x - MultiK.lanePitch() * 0.95, strum.y - MultiK.lanePitch() + SPLASH_Y_NUDGE);
 		scale.set(MultiK.splashScale());   // v320：复用实例也要重设，设置改动后不出错
 
 		// v283：颜色跟着该列箭头的全局配色走（Note.globalRgbShaders 就是箭头自己的 RGBPalette）。
