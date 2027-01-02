@@ -51,7 +51,6 @@ class StrumNote extends FlxSprite
 		this.noteData = leData;
 		super(x, y);
 
-		if (MultiK.on() && MultiK.isChipLane(Std.int(Math.abs(leData)))) useRGBShader = false;   // v334：chip 列图集自带色
 		var skin:String = null;
 		// v319：多 K 强制 chip 材质 —— 谱面自带 arrowSkin 也不认
 		if(MultiK.on()) skin = Note.defaultNoteSkin;

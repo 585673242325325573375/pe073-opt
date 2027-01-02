@@ -378,9 +378,12 @@ class Note extends FlxSprite
 		// v326：chip 列（无方向的居中列）的箭头头部改挂 chip 图集；长条/尾段仍用材质包
 		if (MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))))
 		{
-			var chipSkin:String = defaultNoteSkin + MultiK.chipNotePostfix();
-			var chipPath:String = (PlayState.isPixelStage ? 'pixelUI/' : '') + chipSkin + '.png';
-			if (Paths.fileExists('images/' + chipPath, IMAGE)) skin = chipSkin;
+			// v335：灰版优先、且不看 chipGrayFound 这个缓存位（图集名直接探测，缺灰版才退原色 chip）
+			var pix:String = (PlayState.isPixelStage ? 'pixelUI/' : '');
+			var graySkin:String = defaultNoteSkin + '-' + MultiK.CHIP_GRAY_SKIN;
+			var plainSkin:String = defaultNoteSkin + '-' + MultiK.CHIP_SKIN;
+			if (Paths.fileExists('images/' + pix + graySkin + '.png', IMAGE)) skin = graySkin;
+			else if (Paths.fileExists('images/' + pix + plainSkin + '.png', IMAGE)) skin = plainSkin;
 		}
 
 		var animName:String = null;
