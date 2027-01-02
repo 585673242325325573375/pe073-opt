@@ -60,39 +60,30 @@ jobs:
           haxelib run hmm install 2>&1 | Tee-Object -FilePath ../logs/install.log
           Write-Host "install rc=$LASTEXITCODE"
 
-      - name: Lime fork submodules + rebuild
+      - name: Build hxcpp tool + lime fork rebuild
         shell: pwsh
         continue-on-error: true
         run: |
-          Get-ChildItem C:/haxelib | Select-Object Name | Out-File logs/haxelib-dirs.txt
-          if (Test-Path C:/haxelib/lime/git) {
-            Push-Location C:/haxelib/lime/git
+          $root = "$env:GITHUB_WORKSPACE\te\.haxelib"
+          Get-ChildItem $root -ErrorAction SilentlyContinue | Select-Object Name | Out-File logs/local-haxelib.txt
+          if (Test-Path "$root\lime\git") {
+            Push-Location "$root\lime\git"
             git submodule update --init --recursive 2>&1 | Tee-Object -FilePath $env:GITHUB_WORKSPACE\logs\lime-sub.log
             Pop-Location
           } else {
-            'NO_LIME_GIT_DIR' | Tee-Object -FilePath logs/lime-sub.log
+            'NO_LOCAL_LIME' | Tee-Object -FilePath logs/lime-sub.log
           }
-          Push-Location te
-          haxelib run lime rebuild windows 2>&1 | Tee-Object -FilePath ../logs/lime.log
-          $rc = $LASTEXITCODE
-          if ($rc -ne 0) {
-            haxelib run lime rebuild cpp 2>&1 | Tee-Object -Append -FilePath ../logs/lime.log
-            $rc = $LASTEXITCODE
-          }
-          Pop-Location
-          Write-Host "lime rebuild rc=$rc"
-
-      - name: Build hxcpp tool (git version)
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          if (Test-Path C:/haxelib/hxcpp/git/tools/hxcpp) {
-            Push-Location C:/haxelib/hxcpp/git/tools/hxcpp
+          if (Test-Path "$root\hxcpp\git\tools\hxcpp") {
+            Push-Location "$root\hxcpp\git\tools\hxcpp"
             haxe compile.hxml 2>&1 | Tee-Object -FilePath $env:GITHUB_WORKSPACE\logs\hxcpp-tool.log
             Pop-Location
           } else {
-            'NO_HXCPP_GIT_TOOLS' | Tee-Object -FilePath logs/hxcpp-tool.log
+            'NO_LOCAL_HXCPP' | Tee-Object -FilePath logs/hxcpp-tool.log
           }
+          Push-Location te
+          haxelib run lime rebuild cpp 2>&1 | Tee-Object -FilePath ../logs/lime.log
+          Write-Host "lime rebuild rc=$LASTEXITCODE"
+          Pop-Location
 
       - name: Compile engine
         shell: pwsh
