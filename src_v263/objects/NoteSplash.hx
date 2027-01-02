@@ -32,7 +32,7 @@ class NoteSplash extends FlxSprite
 		dbgLines = 0;
 		try
 		{
-			if (sys.io.FileSystem.exists('splash_debug.txt')) sys.io.File.saveContent('splash_debug.txt', '');
+			if (sys.FileSystem.exists('splash_debug.txt')) sys.io.File.saveContent('splash_debug.txt', '');
 		}
 		catch (e:Dynamic) {}
 		#end
@@ -45,7 +45,7 @@ class NoteSplash extends FlxSprite
 		try
 		{
 			sys.io.File.saveContent('splash_debug.txt',
-				(sys.io.FileSystem.exists('splash_debug.txt') ? sys.io.File.getContent('splash_debug.txt') : '')
+				(sys.FileSystem.exists('splash_debug.txt') ? sys.io.File.getContent('splash_debug.txt') : '')
 				+ '[' + Date.now().toString() + '] ' + msg + '\n');
 		}
 		catch (e:Dynamic) {}
