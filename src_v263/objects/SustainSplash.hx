@@ -56,6 +56,8 @@ class SustainSplash extends FlxSprite
 	static inline var SPLASH_Y_NUDGE:Float = 15;
 
 	var hasAtlas:Bool = false;
+	/** v340：长条图集缺失、退回短喷溅图集时为 true（动画名要按 note1/note2/note3 注册） */
+	var fallbackAtlas:Bool = false;
 	/** 是否已进收尾（end 段）。v316：改为 public —— PlayState 的两条 tick 路径要判它来决定「不能复用这个实例」 */
 	public var ending:Bool = false;
 
@@ -117,10 +119,24 @@ class SustainSplash extends FlxSprite
 		atlasReady = true;
 		#end
 
+		// v340：不再「先判文件在不在」再决定读不读 —— 那条判断一旦因为工作目录/打包差异失手，
+		// 整条长条特效就永久隐身（hasAtlas=false）。现在一律尝试加载，失败再退到短喷溅图集兜底。
 		if (atlasReady)
 		{
-			frames = Paths.getSparrowAtlas(defaultNoteHoldSplash);
-			hasAtlas = (frames != null);
+			try { frames = Paths.getSparrowAtlas(defaultNoteHoldSplash); } catch (e:Dynamic) { frames = null; }
+			hasAtlas = (frames != null && frames.numFrames > 0);
+		}
+		if (!hasAtlas)
+		{
+			// 兜底：用短喷溅图集（noteSplashes）撑起 start/hold/end 三段，至少能看到特效
+			try
+			{
+				frames = Paths.getSparrowAtlas('noteSplashes');
+				hasAtlas = (frames != null && frames.numFrames > 0);
+				fallbackAtlas = hasAtlas;
+				if (hasAtlas) dbg('长条图集缺失，改用 noteSplashes 兜底');
+			}
+			catch (e:Dynamic) { frames = null; hasAtlas = false; }
 		}
 
 		// v283：着色器 —— 与 NoteSplash 同一套 PixelSplashShader。
@@ -131,7 +147,23 @@ class SustainSplash extends FlxSprite
 		rgbShader.copyValues(null);
 		shader = ClientPrefs.data.noteNoShader ? null : rgbShader.shader;
 
-		if (hasAtlas)
+		if (hasAtlas && fallbackAtlas)
+		{
+			// v340：兜底图集（短喷溅那套帧名 note1-0 / note2-0 / note3-0 ...）
+			try
+			{
+				animation.addByPrefix('start', 'note1', 24, false);
+				animation.addByPrefix('hold', 'note2', 24, true);
+				animation.addByPrefix('end', 'note3', 24, false);
+			}
+			catch (e:Dynamic) {}
+			offset.set(0, 0);
+			antialiasing = ClientPrefs.data.antialiasing;
+			dbg('fallback 动画 start=' + (animation.getByName('start') != null)
+				+ ' hold=' + (animation.getByName('hold') != null)
+				+ ' end=' + (animation.getByName('end') != null));
+		}
+		else if (hasAtlas)
 		{
 			// v302：三段（HSlice 口径）
 			animation.addByPrefix('start', 'start', 24, false);

@@ -1907,7 +1907,9 @@ class PlayState extends MusicBeatState
 	{
 		spScanP = 0;
 		spScanO = 0;
-		if (MultiK.on()) return;   // v319：多 K 有 n 列，这份 2bit lane 的掩码对不上，直接不扫
+		// v340：只有「列数 ≠ 4」时 2bit lane 才对不上；4 列时即使开着多 K 也必须照扫，
+		// 否则 spHoldEnd 全是 0 → 超性下长条喷溅一条都起不来（v319 那刀砍太狠）。
+		if (MultiK.on() && MultiK.laneCount() != 4) return;
 		if (ChartCache.packs == null) return;
 		if (from < 0) from = 0;
 		var total:Int = ChartCache.total;
@@ -6008,6 +6010,10 @@ class PlayState extends MusicBeatState
 			return;
 		}
 
+		// v340：多 K（>4 列）在超性下 packs 的 2bit lane 装不下，spHoldEnd 拿不到，
+		// 这条路径直接扫「已经判定的长条头」把喷溅起起来，不再整天看不到长条特效。
+		if (MultiK.on() && MultiK.laneCount() != 4) spHoldSplashFromNotes();
+
 		var now:Float = Conductor.songPosition;
 		// v280 诊断：每 180 帧记一次 spHoldEnd（超性路径全靠它）
 		if (spHoldTickDbg++ % 180 == 0)
@@ -6062,6 +6068,54 @@ class PlayState extends MusicBeatState
 				s.finish();
 				spHoldSplashLane[i] = null;
 			}
+		}
+	}
+
+	/** v340：多 K 超性专用 —— 扫当前窗口里「已判定、还有余量」的长条头，按 lane 起长条喷溅。
+	 *  超性走批量记账，没有逐颗 goodNoteHit，所以只能这样把喷溅补回来。 */
+	private function spHoldSplashFromNotes():Void
+	{
+		if (notes == null || grpHoldSplashes == null) return;
+		var laneN:Int = MultiK.laneCount();
+		if (laneN <= 4) return;
+		var now:Float = Conductor.songPosition;
+		for (n in notes.members)
+		{
+			if (n == null || !n.exists || n.isSustainNote) continue;
+			if (n.sustainLength <= 0 || !n.wasGoodHit) continue;
+			var endT:Float = n.strumTime + n.sustainLength;
+			if (endT <= now) continue;
+
+			var lane:Int = Std.int(Math.abs(n.noteData)) % laneN;
+			var idx:Int = (n.mustPress ? 0 : laneN) + lane;
+			if (idx < 0 || idx >= MultiK.laneSlots()) continue;
+
+			var s:SustainSplash = spHoldSplashLane[idx];
+			if (s != null && s.alive && s.ending) s = null;      // 收尾中的不复用
+			if (s != null && s.alive) { s.holdEndT = endT; continue; }
+
+			if (s == null || !s.alive)
+			{
+				s = grpHoldSplashes.recycle(SustainSplash);
+				if (s != null)
+				{
+					s.reset(0, 0);
+					if (grpHoldSplashes.members.indexOf(s) < 0) grpHoldSplashes.add(s);
+				}
+				else
+				{
+					s = new SustainSplash();
+					grpHoldSplashes.add(s);
+				}
+			}
+
+			var strum:StrumNote = (n.mustPress ? playerStrums : opponentStrums).members[lane];
+			if (strum == null) continue;
+
+			s.cameras = [camHUD];
+			spHoldSplashLane[idx] = s;
+			s.byTimeOnly = true;
+			s.setupHoldSplash(strum, idx, endT);
 		}
 	}
 

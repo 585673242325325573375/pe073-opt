@@ -294,11 +294,43 @@ class MultiK
 		[0xFF0033FF, 0xFFFFFFFF, 0xFF000066]    // 8 蓝
 	];
 
-	public static function laneCode(lane:Int):Int
+	/** 当前选中的材质包名（小写、空格转下划线）；默认包返回空串 */
+	public static function packName():String
+	{
+		var cp = ClientPrefs.data;
+		if (cp == null) return '';
+		var nm:String = cp.noteSkin;
+		if (nm == null) return '';
+		if (ClientPrefs.defaultData != null && nm == ClientPrefs.defaultData.noteSkin) return '';
+		return nm.trim().toLowerCase().replace(' ', '_');
+	}
+
+	/** 选中的材质包本身就是 chip 包 → 多 K 一律全 chip（菱形也让位） */
+	public static function chipPackSelected():Bool
+		return on() && (packName() == 'chip' || packName() == 'chip_gray' || packName() == 'chip-gray');
+
+	/** 当前材质包对应的 chip 图集（优先「包名-chip」，没有再退默认 NOTE_assets-chip） */
+	public static function chipSkinForPack():String
+	{
+		var base:String = 'noteSkins/NOTE_assets';
+		var pk:String = packName();
+		if (pk.length > 0)
+		{
+			var withPack:String = base + '-' + pk + '-' + FORCE_SKIN;
+			if (Paths.fileExists('images/' + withPack + '.png', AssetType.IMAGE)) return withPack;
+		}
+		var plain:String = base + '-' + FORCE_SKIN;
+		if (Paths.fileExists('images/' + plain + '.png', AssetType.IMAGE)) return plain;
+		return pk.length > 0 ? (base + '-' + pk + '-' + FORCE_SKIN) : plain;
+	}
+
+	/** 原始列编号（不受「chip 材质包」影响），索引语义见 LANE_CODE */
+	public static function laneCodeRaw(lane:Int):Int
 	{
 		var d:Int = lane % 4;
 		if (d < 0) d += 4;
 		if (!on()) return d;
+		if (laneCount() == 4) return d;              // 4K 原版不接管
 		var n:Int = lanes;
 		if (n > 9) return CODE_CHIP;                 // 10K 及以上：全 chip
 		if (n < 1 || n >= LANE_CODE.length) return d;
@@ -309,16 +341,32 @@ class MultiK
 		return tab[i];
 	}
 
+	/** 实际图形编号：选了 chip 材质包就一律 CODE_CHIP（菱形也让位），否则同原始表 */
+	public static function laneCode(lane:Int):Int
+	{
+		if (!on() || laneCount() == 4) return laneCodeRaw(lane);
+		if (chipPackSelected()) return CODE_CHIP;
+		return laneCodeRaw(lane);
+	}
+
 	public static function isChipLane(lane:Int):Bool
-		return on() && laneCode(lane) == CODE_CHIP;
+	{
+		if (!on() || laneCount() == 4) return false;
+		if (chipPackSelected()) return true;          // chip 材质包：全列 chip
+		return laneCodeRaw(lane) == CODE_CHIP;
+	}
 
 	public static function isDiamondLane(lane:Int):Bool
-		return on() && laneCode(lane) == CODE_DIAMOND;
+	{
+		if (!on() || laneCount() == 4) return false;
+		if (chipPackSelected()) return false;         // chip 材质包：菱形让位，全 chip
+		return laneCodeRaw(lane) == CODE_DIAMOND;
+	}
 
 	/** 0 左 / 1 下 / 2 上 / 3 右；菱形按 EK 算「上」，chip 按列号 %4 */
 	public static function dirOf(lane:Int):Int
 	{
-		var c:Int = laneCode(lane);
+		var c:Int = laneCodeRaw(lane);   // v341：图形可变、方向不变（chip 包里中缝仍是「上」）
 		switch (c)
 		{
 			case 5: return 0;
@@ -333,12 +381,9 @@ class MultiK
 		}
 	}
 
-	public static function lanePalette(lane:Int):Array<Int>
+	/** 原版四色按方向取（0 紫左 / 1 青下 / 2 绿上 / 3 红右） */
+	static function arrowRgbByDir(lane:Int):Array<Int>
 	{
-		var c:Int = laneCode(lane);
-		if (c == CODE_DIAMOND || c == CODE_CHIP) return [GRAY_BODY, GRAY_HILITE, GRAY_OUTLINE];
-		if (c >= 5 && c <= 8) return EXTRA_RGB[c - 5];
-
 		var i:Int = dirOf(lane) % 4;
 		if (i < 0) i += 4;
 		var arr:Array<flixel.util.FlxColor> = null;
@@ -346,6 +391,16 @@ class MultiK
 			arr = states.PlayState.isPixelStage ? ClientPrefs.data.arrowRGBPixel[i] : ClientPrefs.data.arrowRGB[i];
 		if (arr == null || arr.length < 3) return [0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF];
 		return [arr[0], arr[1], arr[2]];
+	}
+
+	public static function lanePalette(lane:Int):Array<Int>
+	{
+		var c:Int = laneCodeRaw(lane);   // 颜色按原始列语义（图形可由 chip 包覆盖，颜色不变）
+		// v343：不论哪个材质包，菱形位与 ≥10K 的 chip 位一律同一套灰；
+		// chip 材质包只是把「图形」全换成 chip（laneCode），颜色规则与其它包完全一致。
+		if (c == CODE_DIAMOND || c == CODE_CHIP) return [GRAY_BODY, GRAY_HILITE, GRAY_OUTLINE];
+		if (c >= 5 && c <= 8) return EXTRA_RGB[c - 5];
+		return arrowRgbByDir(lane);
 	}
 
 	public static function useLanePalette():Bool

@@ -417,7 +417,8 @@ class Note extends FlxSprite
 			}
 			else if (MultiK.isChipLane(laneS) && !isSustainNote)
 			{
-				var chipS:String = defaultNoteSkin + '-' + MultiK.FORCE_SKIN;
+				// v341：优先「当前材质包-chip」，缺了退默认 NOTE_assets-chip
+				var chipS:String = MultiK.chipSkinForPack();
 				if (Paths.fileExists('images/' + chipS + '.png', IMAGE)) skin = chipS;
 			}
 		}
@@ -461,8 +462,8 @@ class Note extends FlxSprite
 
 	public static function getNoteSkinPostfix()
 	{
-		// v339：多 K 的默认皮肤回到材质包本身，chip / 菱形在 reloadNote 里按列单独换
-		if (MultiK.on()) return '';
+		// v341：多 K 的方向列也跟随玩家选的材质包（原来返回空串，换包等于没反应）
+		if (MultiK.on()) return MultiK.packName().length > 0 ? '-' + MultiK.packName() : '';
 		var skin:String = '';
 		if(ClientPrefs.data.noteSkin != ClientPrefs.defaultData.noteSkin)
 			skin = '-' + ClientPrefs.data.noteSkin.trim().toLowerCase().replace(' ', '_');

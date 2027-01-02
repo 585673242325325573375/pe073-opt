@@ -136,7 +136,7 @@ class StrumNote extends FlxSprite
 				}
 				else if (MultiK.isChipLane(laneK))
 				{
-					var chipS:String = Note.defaultNoteSkin + '-' + MultiK.FORCE_SKIN;
+					var chipS:String = MultiK.chipSkinForPack();   // v341：优先「当前材质包-chip」
 					if (Paths.fileExists('images/' + chipS + '.png', IMAGE)) tex = chipS;
 				}
 			}
