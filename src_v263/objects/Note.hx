@@ -182,7 +182,7 @@ class Note extends FlxSprite
 			return;
 		}
 
-		var cIdx:Int = Math.abs(noteData) % 4;   // v319：arrowRGB 只有 4 组，多 K 列号要取模
+		var cIdx:Int = Std.int(Math.abs(noteData)) % 4;   // v319：arrowRGB 只有 4 组，多 K 列号要取模
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 
@@ -362,7 +362,7 @@ class Note extends FlxSprite
 			var newRGB:RGBPalette = new RGBPalette();
 			globalRgbShaders[noteData] = newRGB;
 
-			var cIdx:Int = Math.abs(noteData) % 4;
+			var cIdx:Int = Std.int(Math.abs(noteData)) % 4;
 			var arr:Array<FlxColor> = (!PlayState.isPixelStage) ? ClientPrefs.data.arrowRGB[cIdx] : ClientPrefs.data.arrowRGBPixel[cIdx];
 			if (noteData > -1 && noteData <= arr.length)
 			{
@@ -473,8 +473,8 @@ class Note extends FlxSprite
 		// v319：多 K 的列可能超过 4（chip 皮肤按颜色命名帧），皮肤里没有这一列的颜色就退回 4 色命名
 		var colName:String = MultiK.on()
 			? colArray[MultiK.dirOf(Std.int(Math.abs(noteData))) % 4]
-			: colArray[Math.abs(noteData) % colArray.length];
-		var colSafe:String = colArray[Math.abs(noteData) % 4];
+			: colArray[Std.int(Math.abs(noteData)) % colArray.length];
+		var colSafe:String = colArray[Std.int(Math.abs(noteData)) % 4];
 		if (MultiK.isDiamondLane(Std.int(Math.abs(noteData))))   // v339：菱形列的帧名前缀是 rombus
 		{
 			colName = MultiK.diamondFrame();
@@ -503,7 +503,7 @@ class Note extends FlxSprite
 	}
 
 	function loadPixelNoteAnims() {
-		var cpx:Int = Math.abs(noteData) % 4;   // v319：像素皮肤只有 4 列
+		var cpx:Int = Std.int(Math.abs(noteData)) % 4;   // v319：像素皮肤只有 4 列
 		colAnim = colArray[cpx];
 		if(isSustainNote)
 		{

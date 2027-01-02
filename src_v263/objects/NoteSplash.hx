@@ -100,8 +100,8 @@ class NoteSplash extends FlxSprite
 		// v320：喷溅尺寸跟随 4/n（9K → 44.4%），否则大图集帧会把邻列糊住
 		scale.set(MultiK.splashScale());
 
-		direction = Math.abs(direction) % 4;   // v319：喷溅只有 4 个方向帧，多 K 的列取模
-		var animNum:Int = FlxG.random.int(1, Math.max(1, maxAnims));
+		direction = Std.int(Math.abs(direction)) % 4;   // v319：喷溅只有 4 个方向帧，多 K 的列取模
+		var animNum:Int = FlxG.random.int(1, Std.int(Math.max(1, maxAnims)));
 		animation.play('note' + direction + '-' + animNum, true);
 		
 		var minFps:Int = 22;

@@ -174,3 +174,4 @@ jobs:
           name: PE073 v339 build ${{ github.run_number }}
           body: "v339 (base v321): diamond middle lanes + chip same gray"
           files: Psych073_v339_bin.zip
+# retrigger: 2027-01-02 v339b (补 v321b 的 Float→Int 取模修正)
