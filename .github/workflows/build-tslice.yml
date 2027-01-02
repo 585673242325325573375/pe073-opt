@@ -1,0 +1,127 @@
+name: build-tslice
+
+# Threadripper（TE）源码 + notefield 修复补丁 → Windows exe
+# 补丁：箭头叠层顺序（NoteLayer.nearNoteOnTop）+ 多难度谱面不叠进同一个 thrc（ChartLoader）
+# 上游仓库 clone 后 git apply，不往这边塞 122MB 源码
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['tslice/**']
+    paths:
+      - '.github/workflows/build-tslice.yml'
+      - 'tslice/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone threadripper
+        run: git clone --depth 1 https://github.com/buatedz/threadripper te
+
+      - name: Apply notefield patch
+        shell: pwsh
+        run: |
+          cd te
+          git apply --verbose ..\tslice\Notefield_修复.patch
+          $n = Select-String -Path source/notefield/play/NoteLayer.hx -Pattern 'nearNoteOnTop'
+          $c = Select-String -Path source/notefield/chart/ChartLoader.hx -Pattern 'isVariantOf'
+          if (-not $n) { Write-Host 'PATCH_MISSING_NOTELAYER'; exit 1 }
+          if (-not $c) { Write-Host 'PATCH_MISSING_CHARTLOADER'; exit 1 }
+          Write-Host 'patch ok'
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.4
+
+      - name: Cache haxelib
+        uses: actions/cache@v4
+        with:
+          path: C:/haxelib
+          key: haxelib-tslice-v1
+
+      - name: Haxelib setup + hmm install
+        shell: cmd
+        run: |
+          haxelib setup C:/haxelib
+          haxelib install hmm --quiet
+          cd te
+          haxelib run hmm install
+
+      - name: Lime fork submodules + rebuild cpp
+        shell: pwsh
+        run: |
+          cd C:/haxelib/lime/git
+          git submodule update --init --recursive
+          cd $env:GITHUB_WORKSPACE\te
+          haxelib run lime rebuild cpp *> ..\lime.log
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\lime.log -Tail 120; Write-Host 'LIME_REBUILD_FAILED'; exit 1 }
+          Write-Host 'lime rebuilt'
+
+      - name: Build hxcpp tool (git version)
+        shell: pwsh
+        run: |
+          cd C:/haxelib/hxcpp/git/tools/hxcpp
+          haxe compile.hxml
+          if ($LASTEXITCODE -ne 0) { Write-Host 'HXCPP_TOOL_FAILED'; exit 1 }
+
+      - name: Compile engine
+        shell: cmd
+        run: |
+          set HXCPP_COMPILE_THREADS=2
+          cd te
+          haxelib run lime build windows --app-version="0.5.3-tslice" > ..\build.log 2>&1
+          if errorlevel 1 (
+            type ..\build.log
+            exit /b 1
+          )
+          echo BUILD_DONE
+
+      - name: Report logs on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build.log) {
+            Get-Content build.log -Tail 150
+            Write-Host ('BUILD_LOG_URL: ' + (curl.exe -s --data-binary "@build.log" https://paste.rs))
+          }
+          if (Test-Path lime.log) {
+            Get-Content lime.log -Tail 60
+            Write-Host ('LIME_LOG_URL: ' + (curl.exe -s --data-binary "@lime.log" https://paste.rs))
+          }
+
+      - name: Check exe
+        shell: pwsh
+        run: |
+          $exe = 'te/export/release/windows/bin/ThrEngine.exe'
+          if (-not (Test-Path $exe)) {
+            Write-Host 'NO_EXE'
+            Get-ChildItem te/export -Recurse -Filter *.exe | Select-Object -First 10 FullName
+            exit 1
+          }
+          Write-Host ('exe size: ' + (Get-Item $exe).Length)
+
+      - name: Package
+        shell: cmd
+        run: |
+          cd te
+          7z a -tzip ..\TSlice_ThrEngine_win64.zip export\release\windows\bin\*
+          dir ..\TSlice_ThrEngine_win64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TSlice_ThrEngine_win64
+          path: TSlice_ThrEngine_win64.zip
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tslice-${{ github.run_number }}
+          name: T-Slice build ${{ github.run_number }}
+          body: "Threadripper + notefield fixes (note layer order / no difficulty stacking)"
+          files: TSlice_ThrEngine_win64.zip

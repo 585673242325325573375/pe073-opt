@@ -1,0 +1,196 @@
+diff --git a/source/notefield/chart/ChartLoader.hx b/source/notefield/chart/ChartLoader.hx
+index 9a14ad5..0a9334f 100644
+--- a/source/notefield/chart/ChartLoader.hx
++++ b/source/notefield/chart/ChartLoader.hx
+@@ -36,6 +36,50 @@ class ChartLoader
+ 		return !(base == 'events' || StringTools.endsWith(base, '-events') || StringTools.endsWith(base, '-metadata') || base == 'metadata');
+ 	}
+ 
++	// difficulty names the folders use even when the week file never lists them.
++	// song-erect.json / song-nightmare.json are difficulties too, add to this if a mod needs more
++	static var EXTRA_DIFFS:Array<String> = ['erect', 'nightmare', 'expert', 'legacy'];
++
++	// every difficulty name the engine knows about right now
++	static function difficultyNames():Array<String>
++	{
++		var out:Array<String> = [Difficulty.getDefault()];
++		var list:Array<String> = Difficulty.list;
++		if(list == null || list.length == 0) list = Difficulty.defaultList;
++		for (d in list) if (d != null && out.indexOf(d) == -1) out.push(d);
++		for (d in EXTRA_DIFFS) if (out.indexOf(d) == -1) out.push(d);
++		return out;
++	}
++
++	// '' for the default one, '-hard' for the rest, same spelling the chart files use
++	static function postOf(name:String):String
++	{
++		var n:String = Paths.formatToSongPath(name);
++		return n == Paths.formatToSongPath(Difficulty.getDefault()) ? '' : '-' + n;
++	}
++
++	// song-hard / song_hard / song hard is another difficulty of song, not another layer
++	static function isVariantOf(base:String, mainBase:String):Bool
++	{
++		if(base.length <= mainBase.length) return false;
++		for (d in difficultyNames()) {
++			var post:String = postOf(d);
++			if (post.length == 0) continue;
++			if (base == mainBase + post) return true;
++			if (base == mainBase + post.split('-').join('_')) return true;
++			if (base == mainBase + post.split('-').join(' ')) return true;
++		}
++		return false;
++	}
++
++	static function isDiffPart(name:String, mainBase:String):Bool
++	{
++		if(name == null || name.length == 0) return false;
++		var n:String = name.toLowerCase();
++		for (d in difficultyNames()) if (Paths.formatToSongPath(d) == Paths.formatToSongPath(n)) return true;
++		return isVariantOf(n, mainBase) || isVariantOf(mainBase, n);
++	}
++
+ 	// every chart in the folder, main one first. .thr beats json
+ 	public static function splitFiles(main:String):Array<String>
+ 	{
+@@ -64,7 +108,11 @@ class ChartLoader
+ 				if(sys.FileSystem.isDirectory(p)) continue;
+ 				var base:String = haxe.io.Path.withoutExtension(n).toLowerCase();
+ 				if(!ThrChart.isThr(n)) {
+-					if (!thrs.exists(base) && base != mainBase) out.push(p);
++					if(!thrs.exists(base) && base != mainBase) {
++						// song-hard.json next to song.json is the hard difficulty, layering it doubles every note
++						if(isVariantOf(base, mainBase) || isVariantOf(mainBase, base)) continue;
++						out.push(p);
++					}
+ 					continue;
+ 				}
+ 				var pn:Array<String> = packed.get(n);
+@@ -72,6 +120,8 @@ class ChartLoader
+ 					if(base == mainBase && i == mainPart) continue;
+ 					// bundles get named after the song too, its only a dupe if main is the loose json
+ 					if(!mainThr && base != mainBase && pn != null && i < pn.length && pn[i] == mainBase) continue;
++					// bundle is just this song's other difficulties packed together, not a split chart
++					if(pn != null && i < pn.length && isDiffPart(pn[i], mainBase)) continue;
+ 					out.push(i == 0 ? p : p + '#' + (i + 1));
+ 				}
+ 			}
+diff --git a/source/notefield/play/NoteLayer.hx b/source/notefield/play/NoteLayer.hx
+index 49ab441..d6966b2 100644
+--- a/source/notefield/play/NoteLayer.hx
++++ b/source/notefield/play/NoteLayer.hx
+@@ -25,6 +25,10 @@ class NoteLayer extends FlxBasic
+ 	public var skipPx:Float = 1;
+ 	public var smooth:Bool = false;
+ 
++	// one quad batch, no depth: whichever quad is submitted last is the one you see.
++	// true = closest note on top (official look), false = old threadripper order
++	public var nearNoteOnTop:Bool = true;
++
+ 	public var strumX:Array<Float> = [];
+ 	public var strumY:Float = 50;
+ 
+@@ -64,6 +68,12 @@ class NoteLayer extends FlxBasic
+ 	var lastHit:Array<Float> = [];
+ 	var lastLen:Array<Float> = [];
+ 
++	// per lane staging: one quad batch has no depth, so submission order IS the layer
++	// order. the closest note has to go in last or the far ones cover it.
++	var lqId:Array<Int> = [];
++	var lqTr:Array<Float> = [];
++	var lqN:Int = 0;
++
+ 	// manual play, Playfield fills these
+ 	public var manual:Bool = false;
+ 	public var nearY:Float = 0;
+@@ -126,6 +136,43 @@ class NoteLayer extends FlxBasic
+ 		if (id >= 0) quad(id, cx - skin.tileW[id] / 2, cy - skin.tileH[id] / 2, 1, 1);
+ 	}
+ 
++	// stage a quad of the lane pass instead of pushing it straight in
++	inline function laneQuad(id:Int, x:Float, y:Float, sx:Float, sy:Float):Void
++	{
++		if (id < 0) return;
++		var o:Int = lqN * 5;
++		lqId[lqN] = id;
++		lqTr[o] = sx;
++		lqTr[o + 1] = sy;
++		lqTr[o + 2] = x;
++		lqTr[o + 3] = y;
++		lqN++;
++	}
++
++	inline function laneCentred(id:Int, cx:Float, cy:Float):Void
++	{
++		if (id >= 0) laneQuad(id, cx - skin.tileW[id] / 2, cy - skin.tileH[id] / 2, 1, 1);
++	}
++
++	// flush back to front, so what was staged last (the closest note) ends up on top
++	function flushLane():Void
++	{
++		if (nearNoteOnTop) {
++			var i:Int = lqN;
++			while (i > 0) {
++				i--;
++				var o:Int = i * 5;
++				quad(lqId[i], lqTr[o + 2], lqTr[o + 3], lqTr[o], lqTr[o + 1]);
++			}
++		} else {
++			for (i in 0...lqN) {
++				var o:Int = i * 5;
++				quad(lqId[i], lqTr[o + 2], lqTr[o + 3], lqTr[o], lqTr[o + 1]);
++			}
++		}
++		lqN = 0;
++	}
++
+ 	public function render(songTime:Float):Void
+ 	{
+ 		drawnNotes = 0;
+@@ -252,8 +299,10 @@ class NoteLayer extends FlxBasic
+ 		var noteId:Int = skin.note[k];
+ 		var holds:Bool = drawHolds && skin.holdPiece[k] >= 0;
+ 
+-		if(holds && lastLen[l] > 0 && lastHit[l] + lastLen[l] > songTime)
++		if(holds && lastLen[l] > 0 && lastHit[l] + lastLen[l] > songTime) {
+ 			hold(k, cx, sy, songTime, lastHit[l] + lastLen[l], tEnd, songTime, dir);
++			flushLane(); // the body being held stays at the bottom of this lane
++		}
+ 
+ 		// player notes keep going till they leave the screen, hit ones get skipped
+ 		var own:Bool = mine(l);
+@@ -294,13 +343,14 @@ class NoteLayer extends FlxBasic
+ 				}
+ 				var y:Float = sy + dir * (t - songTime) * pxPerMs;
+ 				if(lens != null && lens[i] > 0) hold(k, cx, y, t, t + lens[i], tEnd, songTime, dir);
+-				centred(noteId, cx, y);
++				laneCentred(noteId, cx, y);
+ 				drawnNotes++;
+ 				lastDrawn = t;
+ 				i++;
+ 			}
+ 			mergedNotes += lane.notesBefore(i) - lane.notesBefore(first) - (i - first);
+ 		}
++		flushLane();
+ 	}
+ 
+ 	function hold(k:Int, cx:Float, fromY:Float, fromT:Float, endT:Float, tEnd:Float, songTime:Float, dir:Float):Void
+@@ -313,15 +363,15 @@ class NoteLayer extends FlxBasic
+ 		var len:Float = (stopT - fromT) * pxPerMs;
+ 		if(len >= 0.5) {
+ 			var y:Float = dir > 0 ? fromY : fromY - len;
+-			quad(piece, cx - pw / 2, y, 1, len / skin.tileH[piece]);
++			laneQuad(piece, cx - pw / 2, y, 1, len / skin.tileH[piece]);
+ 		}
+ 		if (capped) {
+ 			var endY:Float = fromY + dir * (len - 1);
+ 			var cw:Float = skin.tileW[cap];
+ 			var ch:Float = skin.tileH[cap];
+ 
+-			if (dir > 0) quad(cap, cx - cw / 2, endY, 1, 1);
+-			else quad(cap, cx - cw / 2, endY, 1, -1);
++			if (dir > 0) laneQuad(cap, cx - cw / 2, endY, 1, 1);
++			else laneQuad(cap, cx - cw / 2, endY, 1, -1);
+ 		}
+ 	}
+ 
