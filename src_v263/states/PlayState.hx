@@ -2643,6 +2643,24 @@ class PlayState extends MusicBeatState
 	private var eventsPushed:Array<String> = [];
 	private function generateSong(dataPath:String):Void
 	{
+		// v348：开谱前先探一次皮肤图集能不能读，读不到就写进 noteSkin_debug.txt，
+		// 之后就靠 Note.loadAtlasSafe 退默认皮肤，不会在构造第一颗音符时崩。
+		if (MultiK.on())
+		{
+			var ekKey:String = MultiK.diamondSkin();
+			var ekOK:Bool = false;
+			try { ekOK = (Paths.getSparrowAtlas(ekKey) != null); } catch (e:Dynamic) { ekOK = false; }
+			var chipKey:String = MultiK.chipSkinForPack();
+			var chipOK:Bool = false;
+			try { chipOK = (Paths.getSparrowAtlas(chipKey) != null); } catch (e:Dynamic) { chipOK = false; }
+			var defOK:Bool = false;
+			try { defOK = (Paths.getSparrowAtlas(Note.defaultNoteSkin) != null); } catch (e:Dynamic) { defOK = false; }
+			Note.atlasDbg('开谱探针 keyCount=' + MultiK.laneCount()
+				+ ' 菱形=' + ekKey + ' 可读=' + ekOK
+				+ ' chip=' + chipKey + ' 可读=' + chipOK
+				+ ' 默认=' + Note.defaultNoteSkin + ' 可读=' + defOK
+				+ ' 材质包=' + ClientPrefs.data.noteSkin);
+		}
 		// FlxG.log.add(ChartParser.parse());
 		songSpeed = PlayState.SONG.speed;
 		songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
@@ -5921,11 +5939,24 @@ class PlayState extends MusicBeatState
 	public function spawnNoteSplashOnNote(note:Note, ?oppSide:Bool = false) {
 		if(note != null) {
 			var grp:FlxTypedGroup<StrumNote> = oppSide ? opponentStrums : playerStrums;
-			var lane:Int = note.noteData;
-			if(grp == null || lane < 0 || lane >= grp.length) return;
+			if (grp == null || grp.length < 1) return;
+			// v349：多 K 下 noteData 是真实列号（对面侧是 n..2n-1），原来直接当索引用：
+			// lane >= grp.length 就 return —— 于是「对面侧 / 多 K 高列」一颗喷溅都不生成。
+			// 现在先按每侧列数取模归到本侧列号，再按组大小兜底，绝不因为列号越界把喷溅吞掉。
+			var perSide:Int = MultiK.laneCount();
+			if (perSide < 1) perSide = 4;
+			var lane:Int = Std.int(Math.abs(note.noteData)) % perSide;
+			if (lane >= grp.length) lane = grp.length - 1;
+			if (lane < 0) lane = 0;
 			var strum:StrumNote = grp.members[lane];
 			if(strum != null)
 				spawnNoteSplash(strum.x, strum.y, lane, note);
+			else if (spSplashDbg < 10)
+			{
+				spSplashDbg++;
+				NoteSplash.dbg('没有箭头可挂 lane=' + lane + ' noteData=' + note.noteData
+					+ ' opp=' + oppSide + ' grp=' + grp.length);
+			}
 		}
 	}
 
@@ -5939,6 +5970,19 @@ class PlayState extends MusicBeatState
 		splash.alive = true;
 		splash.visible = true;
 		splash.setupNoteSplash(x, y, data, note);
+		// v349：显式绑 HUD 相机（长条喷溅一直这么干），不靠 noteGroup 继承，排除「被别的相机画到屏幕外」这种情况
+		splash.cameras = [camHUD];
+		// v349：图集/帧彻底拿不到时给一张实心小片，至少让人看见「有东西弹出来」，
+		// 同时在日志里留一行，方便判断到底是没生成还是没画出来（临时诊断，问题定位完可删）。
+		if (splash.frames == null || splash.frame == null)
+		{
+			NoteSplash.dbg('喷溅没有图集/帧，改用方块占位 data=' + data
+				+ ' frames=' + (splash.frames == null)
+				+ ' anim=' + (splash.animation != null && splash.animation.curAnim != null ? splash.animation.curAnim.name : 'null'));
+			splash.makeGraphic(64, 64, 0xFFFFFFFF);
+			splash.offset.set(32, 32);
+			splash.setPosition(x, y);
+		}
 		// v198：喷溅也按 105 BPM —— 让整段动画在一个八分音符（≈285.7ms）内播完。
 		// 各皮肤帧数不同，所以按实际帧数反推帧率，而不是写死 fps。
 		var splashAnim = (splash.animation != null) ? splash.animation.curAnim : null;
@@ -5954,11 +5998,21 @@ class PlayState extends MusicBeatState
 			NoteSplash.dbg('spawn lane=' + data + ' x=' + Std.int(x) + ' y=' + Std.int(y)
 				+ ' alpha=' + splash.alpha
 				+ ' anim=' + (splash.animation != null && splash.animation.curAnim != null ? splash.animation.curAnim.name : 'null')
-				+ ' exists=' + splash.exists
+				+ ' exists=' + splash.exists + ' vis=' + splash.visible
+				+ ' scale=' + splash.scale.x
+				+ ' frame=' + (splash.frame != null ? (Std.int(splash.frameWidth) + 'x' + Std.int(splash.frameHeight)) : 'null')
+				+ ' cams=' + splash.cameras.length
+				+ ' hud=' + FlxG.width + 'x' + FlxG.height + '@' + camHUD.zoom
 				+ ' shader=' + (splash.shader != null)
 				+ ' grp=' + grpNoteSplashes.length);
 		}
 		grpNoteSplashes.add(splash);
+		// v349：保险 —— 喷溅组必须挂在 noteGroup 里且跟着 HUD 相机，否则生成了也画不出来
+		if (noteGroup != null && noteGroup.members.indexOf(grpNoteSplashes) < 0)
+		{
+			noteGroup.add(grpNoteSplashes);
+			NoteSplash.dbg('喷溅组不在 noteGroup 里，已补挂');
+		}
 	}
 
 	// ===================== v277：更好的长条特效（JSE 式长按持续喷溅） =====================

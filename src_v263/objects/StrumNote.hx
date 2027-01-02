@@ -153,11 +153,26 @@ class StrumNote extends FlxSprite
 					if (Paths.fileExists('images/' + chipS + '.png', IMAGE)) tex = chipS;
 				}
 			}
-			frames = Paths.getSparrowAtlas(tex);
-			animation.addByPrefix('green', 'arrowUP');
-			animation.addByPrefix('blue', 'arrowDOWN');
-			animation.addByPrefix('purple', 'arrowLEFT');
-			animation.addByPrefix('red', 'arrowRIGHT');
+			// v348：同样走安全加载（菱形 EK / chip 皮肤读不到时退默认皮肤，不崩）
+			frames = Note.loadAtlasSafe(tex);
+			if (frames == null)
+			{
+				Note.atlasDbg('StrumNote 图集为 null lane=' + noteData + ' tex=' + tex);
+				updateHitbox();
+				spApplyNoShader();
+				return;
+			}
+			else
+			{
+				try
+				{
+					animation.addByPrefix('green', 'arrowUP');
+					animation.addByPrefix('blue', 'arrowDOWN');
+					animation.addByPrefix('purple', 'arrowLEFT');
+					animation.addByPrefix('red', 'arrowRIGHT');
+				}
+				catch (e:Dynamic) { Note.atlasDbg('StrumNote 注册方向帧失败: ' + e); }
+			}
 
 			antialiasing = ClientPrefs.data.antialiasing;
 			setGraphicSize(Std.int(width * 0.7 * MultiK.arrowScale()));   // v319：多 K 按 4/n 缩，n 列刚好占满原 4 列宽度

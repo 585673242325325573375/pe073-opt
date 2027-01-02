@@ -1,6 +1,9 @@
 package objects;
 
 import backend.animation.PsychAnimationController;
+import flixel.graphics.frames.FlxAtlasFrames;
+import flixel.FlxGraphic;
+import openfl.display.BitmapData;
 import backend.NoteTypesConfig;
 
 import shaders.RGBPalette;
@@ -39,6 +42,84 @@ typedef NoteSplashData = {
 class Note extends FlxSprite
 {
 	public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
+
+	// ===== v348：图集安全加载（多 K 的菱形/chip 皮肤读不到时不再整谱崩掉）=====
+	/** 诊断日志：写到 exe 同目录的 noteSkin_debug.txt，前 40 条 */
+	static var atlasLogCount:Int = 0;
+	public static function atlasDbg(msg:String):Void
+	{
+		#if sys
+		if (atlasLogCount > 40) return;
+		atlasLogCount++;
+		try
+		{
+			sys.io.File.saveContent('noteSkin_debug.txt',
+				(sys.FileSystem.exists('noteSkin_debug.txt') ? sys.io.File.getContent('noteSkin_debug.txt') : '')
+				+ '[' + Date.now().toString() + '] ' + msg + '\n');
+		}
+		catch (e:Dynamic) {}
+		#end
+	}
+
+	/**
+	 * v348：任何皮肤图集都走这里加载。
+	 * `Paths.getSparrowAtlas(skin)` 一旦 XML 读不到，flixel 的 FlxAtlasFrames.fromSparrow 第 253 行
+	 * （`xml.getXml().firstElement()`）会直接 Null Object Reference，整首歌建第一颗音符时就崩 ——
+	 * 也就是「1-3K / 5-9K 所有谱面都进不去，4K 和 10K+ 正常」。
+	 * 现在：读失败 → 记日志 → 退默认皮肤 → 再失败返回 null，调用点按「没有动画」处理，绝不崩。
+	 */
+	public static function loadAtlasSafe(key:String):FlxAtlasFrames
+	{
+		var f:FlxAtlasFrames = null;
+		try
+		{
+			f = Paths.getSparrowAtlas(key);
+		}
+		catch (e:Dynamic)
+		{
+			atlasDbg('读不到 ' + key + ' 原因: ' + e);
+			f = null;
+		}
+		// v348：走一次文件直读 —— Psych 的 getSparrowAtlas 把 XML 的**路径字符串**丢给
+		// FlxAtlasFrames.fromSparrow，只要这个路径不在 lime 的资产清单里，flixel 会把路径当 XML 内容解析，
+		// 得到空文档 → 第 253 行 firstElement() 直接 NPE。这里绕开清单，直接从磁盘读 png + xml。
+		#if sys
+		if (f == null)
+		{
+			try
+			{
+				var pngPath:String = Paths.getPath('images/' + key + '.png', IMAGE);
+				var xmlPath:String = Paths.getPath('images/' + key + '.xml', TEXT);
+				if (pngPath != null && xmlPath != null && sys.FileSystem.exists(pngPath) && sys.FileSystem.exists(xmlPath))
+				{
+					var g:FlxGraphic = FlxGraphic.fromBitmapData(BitmapData.fromFile(pngPath), false, key);
+					if (g != null) f = FlxAtlasFrames.fromSparrow(g, sys.io.File.getContent(xmlPath));
+					if (f != null) atlasDbg('文件直读成功 ' + key);
+				}
+				else atlasDbg('文件直读找不到文件 ' + key + ' png=' + pngPath + ' xml=' + xmlPath);
+			}
+			catch (e:Dynamic) { atlasDbg('文件直读失败 ' + key + ' : ' + e); f = null; }
+		}
+		#end
+		if (f == null)
+		{
+			if (key != defaultNoteSkin)
+			{
+				try
+				{
+					f = Paths.getSparrowAtlas(defaultNoteSkin);
+					atlasDbg('已退回默认皮肤 ' + defaultNoteSkin + '（原 ' + key + '）');
+				}
+				catch (e:Dynamic)
+				{
+					atlasDbg('默认皮肤也读不到: ' + e);
+					f = null;
+				}
+			}
+			else atlasDbg('默认皮肤 ' + defaultNoteSkin + ' 读取返回 null');
+		}
+		return f;
+	}
 
 	public var strumTime:Float = 0;
 	public var noteData:Int = 0;
@@ -450,8 +531,16 @@ class Note extends FlxSprite
 				offsetX -= _lastNoteOffX;
 			}
 		} else {
-			frames = Paths.getSparrowAtlas(skin);
-			loadNoteAnims();
+			// v348：走安全加载，图集读不到就退默认皮肤，不再让整首歌在建第一颗音符时崩掉
+			frames = loadAtlasSafe(skin);
+			try
+			{
+				loadNoteAnims();
+			}
+			catch (e:Dynamic)
+			{
+				atlasDbg('loadNoteAnims 失败 skin=' + skin + ' : ' + e);
+			}
 			if(!isSustainNote)
 			{
 				centerOffsets();
