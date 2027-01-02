@@ -52,7 +52,12 @@ jobs:
           haxelib setup C:/haxelib
           haxelib install hmm --quiet
           cd te
-          haxelib run hmm install
+          haxelib run hmm install > ..\install.log 2>&1
+          if errorlevel 1 (
+            type ..\install.log
+            exit /b 1
+          )
+          echo INSTALL_DONE
 
       - name: Lime fork submodules + rebuild cpp
         shell: pwsh
@@ -82,6 +87,26 @@ jobs:
             exit /b 1
           )
           echo BUILD_DONE
+
+      - name: Collect logs
+        if: failure()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path logs | Out-Null
+          foreach ($f in @('build.log','lime.log','install.log')) {
+            if (Test-Path $f) { Copy-Item $f logs }
+          }
+          Get-ChildItem logs | Select-Object Name, Length
+
+      - uses: softprops/action-gh-release@v2
+        if: failure()
+        continue-on-error: true
+        with:
+          tag_name: tslice-fail-${{ github.run_number }}
+          name: T-Slice fail ${{ github.run_number }}
+          body: "build logs"
+          files: logs/*
 
       - name: Report logs on failure
         if: failure()
