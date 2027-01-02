@@ -1,3 +1,4 @@
+# v336 build — chip灰走渲染(R=G=B=0xDD) + 列距统一4/n + noteW/centerShift按实际组宽
 # v334 build — 修多K错色：不再整体关noteRGB着色器 + 调色板索引改colorIdx + 解列号>4的取色门限
 # v333 build — 多K：chip列(灰圆Note+原色接键)、方向/颜色按LANE_DIR、唱歌方向回到EK_SING表
 # v321b build — 修 v319 遗留的 Float→Int 类型错误（Note/StrumNote/NoteSplash 的 % 取模）
