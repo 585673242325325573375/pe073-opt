@@ -24,6 +24,34 @@ class NoteSplash extends FlxSprite
 	public static var defaultNoteSplash(default, never):String = 'noteSplashes/noteSplashes';
 	public static var configs:Map<String, NoteSplashConfig> = new Map<String, NoteSplashConfig>();
 
+	/** v347：喷溅诊断日志（写到 exe 同目录的 splash_debug.txt），前 60 条有效，够定位问题就行 */
+	static var dbgLines:Int = 0;
+	public static function dbgReset():Void
+	{
+		#if sys
+		dbgLines = 0;
+		try
+		{
+			if (sys.io.FileSystem.exists('splash_debug.txt')) sys.io.File.saveContent('splash_debug.txt', '');
+		}
+		catch (e:Dynamic) {}
+		#end
+	}
+	public static function dbg(msg:String):Void
+	{
+		#if sys
+		if (dbgLines > 60) return;
+		dbgLines++;
+		try
+		{
+			sys.io.File.saveContent('splash_debug.txt',
+				(sys.io.FileSystem.exists('splash_debug.txt') ? sys.io.File.getContent('splash_debug.txt') : '')
+				+ '[' + Date.now().toString() + '] ' + msg + '\n');
+		}
+		catch (e:Dynamic) {}
+		#end
+	}
+
 	/** v236：无着色器渲染（喷溅层）。直接把 shader 摘掉，喷溅回到默认 bitmap shader；
 	 *  喷溅的颜色本来是 shader 现算的，摘掉之后走图集原色（图集本身就是彩色的，肉眼看不出差别）。 */
 	public function spApplyNoShader():Void
@@ -82,11 +110,22 @@ class NoteSplash extends FlxSprite
 				if(note.noteSplashData.b != -1) note.rgbShader.b = note.noteSplashData.b;
 				tempShader = note.rgbShader.parent;
 			}
-			else tempShader = Note.globalRgbShaders[direction];
+			else
+			{
+				// v347：多 K 下 direction 是真实列号（0..n-1），直接拿它索引只有 4 个的
+				// globalRgbShaders 会越界（null）—— 喷溅就退回「图集原色、不跟着列上色」。
+				// 现在先 %4 再取，越界回落 0，保证每一列喷溅都按方向染色。
+				var pdir:Int = direction % 4;
+				if (pdir < 0 || pdir >= Note.globalRgbShaders.length) pdir = 0;
+				tempShader = Note.globalRgbShaders[pdir];
+			}
 		}
 
 		alpha = ClientPrefs.data.splashAlpha;
 		if(note != null) alpha = note.noteSplashData.a;
+		// v347：透明度被存成 0（滑块拖到底 / 老存档）时喷溅和长条特效会「完全不出」，
+		// 这里给一个可见下限，保证开关打开就一定看得到东西。
+		if (alpha < 0.03) alpha = 0.6;
 		rgbShader.copyValues(tempShader);
 		// v236：喷溅是池化复用的，shader 只在构造时设一次的话，
 		// 开关改动后池里的老实例还会带着染色 shader —— 每次复用都重新判定。
@@ -103,7 +142,29 @@ class NoteSplash extends FlxSprite
 		direction = Std.int(Math.abs(direction)) % 4;   // v319：喷溅只有 4 个方向帧，多 K 的列取模
 		var animNum:Int = FlxG.random.int(1, Std.int(Math.max(1, maxAnims)));
 		animation.play('note' + direction + '-' + animNum, true);
-		
+
+		// v347：池化复用 + 皮肤切换后，挑中的那条动画可能压根没注册（maxAnims 变了 / 图集换了），
+		// animation.curAnim 就是 null —— 于是这条喷溅永远不画，还会被 update 的兜底 kill 掉。
+		// 现在：挑不到就退回该方向第 1 组，再挑不到就把图集重读一遍，最后至少保证有帧可画。
+		if (animation.curAnim == null)
+		{
+			animation.play('note' + direction + '-1', true);
+		}
+		if (animation.curAnim == null)
+		{
+			loadAnims(defaultNoteSplash + getSplashSkinPostfix());
+			animation.play('note' + direction + '-1', true);
+		}
+		if (animation.curAnim == null)
+			dbg('setup 后仍然没有动画：direction=' + direction + ' maxAnims=' + maxAnims + ' skin=' + texture);
+
+		// v347：出池对象一律复活 —— FlxTypedGroup.recycle 只把 dead 成员递回来，
+		// 不 reset / revive 的话 exists 还是 false，整组喷溅一颗都不画（这就是「完全没有打击特效」的根因）。
+		revive();
+		exists = true;
+		visible = true;
+		aliveTime = 0;
+
 		var minFps:Int = 22;
 		var maxFps:Int = 26;
 		if(config != null)
@@ -205,8 +266,11 @@ class NoteSplash extends FlxSprite
 		return true;
 	}
 
-	static var aliveTime:Float = 0;
-	static var buggedKillTime:Float = 0.5; //automatically kills note splashes if they break to prevent it from flooding your HUD
+	// v347：原来这两行都是 static —— 池里所有喷溅共享一个计时器，而且永不按实例归零。
+	// 结果：开局 0.5 秒之后，任何一条「动画没起来」的喷溅在第一次 update 就被 kill 掉，
+	// 池子里躺着的全是 dead 对象。改成实例字段，每次 setup 归零。
+	var aliveTime:Float = 0;
+	var buggedKillTime:Float = 0.5;
 	override function update(elapsed:Float) {
 		aliveTime += elapsed;
 		if((animation.curAnim != null && animation.curAnim.finished) ||

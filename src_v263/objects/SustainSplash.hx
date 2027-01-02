@@ -211,6 +211,15 @@ class SustainSplash extends FlxSprite
 		visible = strumNote.visible;
 		// v297：长条喷溅和普通喷溅吃同一个「打击特效透明度」
 		alpha = ClientPrefs.data.splashAlpha * strumNote.alpha;
+		// v347：透明度被存成 0 时整条特效「完全不出」，给个可见下限（与短喷溅同一口径）
+		if (alpha < 0.03) alpha = 0.6;
+
+		// v347：出池 / 复用对象必须复活，否则 exists=false 永远不画
+		if (!exists || !alive)
+		{
+			revive();
+			exists = true;
+		}
 
 		if (!hasAtlas) return;
 
@@ -270,7 +279,11 @@ class SustainSplash extends FlxSprite
 		started = true;
 		// v297：起手就用「打击特效透明度」，update 每帧也会重算
 		alpha = ClientPrefs.data.splashAlpha;
+		if (alpha < 0.03) alpha = 0.6;
 		visible = true;
+		// v347：池化复用一律复活（recycle 递回来的是 dead 对象）
+		revive();
+		exists = true;
 
 		if (!hasAtlas) return;
 

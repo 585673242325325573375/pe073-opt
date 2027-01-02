@@ -165,8 +165,13 @@ class Note extends FlxSprite
 	 *  注意 set_r/g/b 里有 cloneOriginal() 会把 shader 装回去，所以每次改色之后都要再关一次。 */
 	public function spApplyNoShader():Void
 	{
-		if (ClientPrefs.data.noteNoShader && rgbShader != null && rgbShader.enabled)
-			rgbShader.enabled = false;
+		if (!ClientPrefs.data.noteNoShader) return;
+		// v345：只关 enabled 不够。RGBShaderReference.set_r/g/b 里的 cloneOriginal() 会把 shader
+		// 直接塞回 owner.shader，但不改 enabled 标记 —— 于是「enabled=false 但 shader 还挂着」
+		// 的箭头会漏过去，某些列照旧走着色器、另一些列走裸像素，看起来就是颜色渲染错。
+		// 这里直接把 owner.shader 置空，双保险。
+		if (rgbShader != null && rgbShader.enabled) rgbShader.enabled = false;
+		if (shader != null) shader = null;
 	}
 
 	public function defaultRGB()
@@ -272,10 +277,12 @@ class Note extends FlxSprite
 			if (MultiK.useLanePalette()) rgbShader = new RGBShaderReference(this, initializeLaneShader(Std.int(Math.abs(noteData))));
 
 			x += swagWidth * (noteData);
-			if(!isSustainNote && noteData < colArray.length) { //Doing this 'if' check to fix the warnings on Senpai songs
-				var animToPlay:String = '';
-				animToPlay = colAnim;
-				animation.play(animToPlay + 'Scroll');
+			// v346：原来是 noteData < colArray.length（=9）才播动画 —— 10K 以上第 10 列起整列
+			// 一次都没 play 过，精灵停在图集第 0 帧（那是接键用的白色 arrow 帧），
+			// 表现就是「每多一个键位，右端就多一列白色箭头」。
+			// 改成按「动画到底注册成功没有」判断：高 K 列只要框架在就照播。
+			if(!isSustainNote && animation.exists(colAnim + 'Scroll')) {
+				animation.play(colAnim + 'Scroll');
 			}
 		}
 
@@ -296,7 +303,8 @@ class Note extends FlxSprite
 			offsetX += width / 2;
 			copyAngle = false;
 
-			animation.play(colAnim + 'holdend');
+			// v346：尾段同理——帧没注册成功就别播，播空的会卡在图集第 0 帧（白色）
+			if (animation.exists(colAnim + 'holdend')) animation.play(colAnim + 'holdend');
 
 			updateHitbox();
 
@@ -458,6 +466,8 @@ class Note extends FlxSprite
 
 		if(animName != null)
 			animation.play(animName, true);
+
+		spApplyNoShader();   // v345：换图集（菱形 / chip / 材质包）之后统一再摘一次 shader
 	}
 
 	public static function getNoteSkinPostfix()
@@ -491,12 +501,37 @@ class Note extends FlxSprite
 				colAnim = colSafe;
 				attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true);
 				attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true);
+				// v346：还是没帧就按 colArray 挨个试，避免长条整段空白/白屏
+				if (!animation.exists(colAnim + 'hold'))
+				{
+					for (cb in colArray)
+					{
+						if (attemptToAddAnimationByPrefix(cb + 'holdend', cb + ' hold end', 24, true)
+							&& attemptToAddAnimationByPrefix(cb + 'hold', cb + ' hold piece', 24, true))
+						{
+							colAnim = cb;
+							break;
+						}
+					}
+				}
 			}
 		}
 		else if (!attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0'))
 		{
 			colAnim = colSafe;
-			attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0');
+			if (!attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0'))
+			{
+				// v346：连退回 4 色命名都没帧（图集缺这一列）——再按 colArray 挨个试，
+				// 只要有一组能注册就用它，绝不让动画空着停在图集第 0 帧（那是白色的接键帧）。
+				for (cb in colArray)
+				{
+					if (attemptToAddAnimationByPrefix(cb + 'Scroll', cb + '0'))
+					{
+						colAnim = cb;
+						break;
+					}
+				}
+			}
 		}
 
 		setGraphicSize(Std.int(width * 0.7 * MultiK.arrowScale()));   // v319：多 K 按 4/n 缩
@@ -527,6 +562,10 @@ class Note extends FlxSprite
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+
+		// v345：无着色器渲染开着时，每帧兜底摘一次 —— 池化复用 / 中途切开关 / 换皮重载
+		// 都可能把 shader 装回来，逐帧只做一次 null 判断，代价可忽略。
+		if (ClientPrefs.data.noteNoShader && shader != null) shader = null;
 
 		if (mustPress)
 		{

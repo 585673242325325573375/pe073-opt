@@ -39,12 +39,20 @@ class StrumNote extends FlxSprite
 			rgbShader = new RGBShaderReference(this, Note.initializeLaneShader(lIdx));
 			rgbShader.enabled = false;
 			var rgbL:Array<Int> = MultiK.lanePalette(lIdx);
+			// v345：原来用 @:bypassAccessor 写，只改了 RGBShaderReference 自己的字段，
+			// 共享调色板（Note.initializeLaneShader 那份）根本没收到颜色 ——
+			// 于是这一列的键头要么是默认红/绿/蓝，要么靠同列箭头先出生才被“顺带”刷成对的色。
+			// 这里 allowNew=false 直接写 parent（共享调色板），和 Note.defaultRGB 同源。
+			rgbShader.allowNew = false;
 			@:bypassAccessor
 			{
 				rgbShader.r = rgbL[0];
 				rgbShader.g = rgbL[1];
 				rgbShader.b = rgbL[2];
 			}
+			rgbShader.parent.r = rgbL[0];
+			rgbShader.parent.g = rgbL[1];
+			rgbShader.parent.b = rgbL[2];
 		}
 		else
 		{
@@ -54,12 +62,17 @@ class StrumNote extends FlxSprite
 		
 		if(leData <= arr.length)
 		{
+			// v345：同上，颜色要落到共享的全局调色板上，不能只写引用自己
+			rgbShader.allowNew = false;
 			@:bypassAccessor
 			{
 				rgbShader.r = arr[0];
 				rgbShader.g = arr[1];
 				rgbShader.b = arr[2];
 			}
+			rgbShader.parent.r = arr[0];
+			rgbShader.parent.g = arr[1];
+			rgbShader.parent.b = arr[2];
 		}
 		}
 
@@ -168,6 +181,14 @@ class StrumNote extends FlxSprite
 				&& !tryAddAnim('static', colSafe + '0'))
 				tryAddAnim('static', 'arrow' + dirSafe);
 
+			// v346：整列都没 'static' 帧时，接键会停在图集第 0 帧（白色 arrow 帧）——
+			// 兜底用任一存在的 arrow 方向帧，至少不会是一块白。
+			if (!animation.exists('static'))
+			{
+				for (dn in ['LEFT', 'DOWN', 'UP', 'RIGHT'])
+					if (tryAddAnim('static', 'arrow' + dn)) break;
+			}
+
 			if (!tryAddAnim('pressed', colName + ' press', 24) && !tryAddAnim('pressed', colSafe + ' press', 24))
 				tryAddAnim('pressed', dirSafe.toLowerCase() + ' press', 24);
 			if (!tryAddAnim('confirm', colName + ' confirm', 24) && !tryAddAnim('confirm', colSafe + ' confirm', 24))
@@ -179,6 +200,7 @@ class StrumNote extends FlxSprite
 		{
 			playAnim(lastAnim, true);
 		}
+		spApplyNoShader();   // v345：换图集之后统一再摘一次 shader
 	}
 
 	/** v319：只在图集里真有这一组帧时才注册动画（多 K 各列帧名不统一，缺了就往下试） */
@@ -204,6 +226,8 @@ class StrumNote extends FlxSprite
 	}
 
 	override function update(elapsed:Float) {
+		// v345：无着色器渲染开着时逐帧兜底（中途切开关、换皮、池化复用都可能装回 shader）
+		if (ClientPrefs.data.noteNoShader && shader != null) shader = null;
 		if(resetAnim > 0) {
 			resetAnim -= elapsed;
 			if(resetAnim <= 0) {
@@ -231,7 +255,10 @@ class StrumNote extends FlxSprite
 	 *  8 个按钮和所有箭头共用一个贴图状态，不再每帧灌通道参数、不再打断合批。 */
 	public function spApplyNoShader():Void
 	{
-		if (ClientPrefs.data.noteNoShader && rgbShader != null)
-			rgbShader.enabled = false;
+		if (!ClientPrefs.data.noteNoShader) return;
+		// v345：同 Note —— cloneOriginal() 会把 shader 装回 owner 而不改 enabled，
+		// 只关标记会漏，这里直接置空 owner.shader，杜绝「某些键头还带着色器」。
+		if (rgbShader != null && rgbShader.enabled) rgbShader.enabled = false;
+		if (shader != null) shader = null;
 	}
 }

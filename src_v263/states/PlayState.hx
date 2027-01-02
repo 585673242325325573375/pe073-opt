@@ -186,6 +186,7 @@ class PlayState extends MusicBeatState
 	// v277：更好的长条特效 —— JSE 式长按持续喷溅（8 条：0-3 我方，4-7 对方）
 	public var grpHoldSplashes:FlxTypedGroup<SustainSplash>;
 	var spHoldHitDbg:Int = 0;   // v280 诊断计数
+	var spSplashDbg:Int = 0;    // v347 短喷溅诊断计数
 	var spHoldTickDbg:Int = 0;  // v280 诊断计数
 	var spHoldSplashLane:Array<SustainSplash> = [for (i in 0...64) (null : SustainSplash)];
 
@@ -666,6 +667,15 @@ class PlayState extends MusicBeatState
 		var splash:NoteSplash = new NoteSplash(100, 100);
 		grpNoteSplashes.add(splash);
 		splash.alpha = 0.000001; //cant make it invisible or it won't allow precaching
+
+		// v347：把三档喷溅相关的开关状态落一行日志，配合 splash_debug.txt 直接判「不出」是哪一层挡的
+		NoteSplash.dbgReset();
+		NoteSplash.dbg('开局 splashFx=' + ClientPrefs.data.splashFx
+			+ ' spSplashFx=' + ClientPrefs.data.spSplashFx
+			+ ' betterHold=' + ClientPrefs.data.spBetterHoldSplash
+			+ ' alpha=' + ClientPrefs.data.splashAlpha
+			+ ' superPerf=' + ClientPrefs.data.superPerf
+			+ ' multiK=' + MultiK.on() + ' lanes=' + MultiK.laneCount());
 
 		// v277：长条喷溅预建一条，把图集提前读进内存，避免第一次长按卡一下
 		var holdPre:SustainSplash = new SustainSplash();
@@ -3448,7 +3458,8 @@ class PlayState extends MusicBeatState
 				midNote.ignoreNote = true;
 				midNote.scrollFactor.set();
 				midNote.parent = swagNote;
-				midNote.animation.play(Note.colArray[daNoteData % Note.colArray.length] + 'hold');
+				// v346：改用自己的 colAnim（高 K 会按方向/菱形取帧名，colArray 只有 9 个会错位）
+				midNote.animation.play(midNote.colAnim + 'hold');
 				midNote.scale.y *= (Conductor.stepCrochet / 100 * 1.05 * spSpeed);
 				midNote.scale.y *= Note.SUSTAIN_SIZE / midNote.frameHeight;
 				midNote.scale.y /= playbackRate;
@@ -5920,6 +5931,13 @@ class PlayState extends MusicBeatState
 
 	public function spawnNoteSplash(x:Float, y:Float, data:Int, ?note:Note = null) {
 		var splash:NoteSplash = grpNoteSplashes.recycle(NoteSplash);
+		if (splash == null) splash = new NoteSplash(x, y);
+		// v347：recycle 只递回 dead 成员，不 reset 的话 exists=false、整组喷溅一颗都不画。
+		// reset 顺带把 alive/exists 拉回来（与 v279 修长条喷溅同一个坑）。
+		splash.reset(x, y);
+		splash.exists = true;
+		splash.alive = true;
+		splash.visible = true;
 		splash.setupNoteSplash(x, y, data, note);
 		// v198：喷溅也按 105 BPM —— 让整段动画在一个八分音符（≈285.7ms）内播完。
 		// 各皮肤帧数不同，所以按实际帧数反推帧率，而不是写死 fps。
@@ -5929,6 +5947,16 @@ class PlayState extends MusicBeatState
 			var splashDur:Float = (ART_STEP * 2) / 1000;
 			if (splashDur < 0.02) splashDur = 0.02;
 			splashAnim.frameRate = splashAnim.numFrames / splashDur;
+		}
+		if (spSplashDbg < 10)
+		{
+			spSplashDbg++;
+			NoteSplash.dbg('spawn lane=' + data + ' x=' + Std.int(x) + ' y=' + Std.int(y)
+				+ ' alpha=' + splash.alpha
+				+ ' anim=' + (splash.animation != null && splash.animation.curAnim != null ? splash.animation.curAnim.name : 'null')
+				+ ' exists=' + splash.exists
+				+ ' shader=' + (splash.shader != null)
+				+ ' grp=' + grpNoteSplashes.length);
 		}
 		grpNoteSplashes.add(splash);
 	}
