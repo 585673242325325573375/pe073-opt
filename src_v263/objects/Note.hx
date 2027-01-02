@@ -178,6 +178,18 @@ class Note extends FlxSprite
 
 	public function defaultRGB()
 	{
+		// v336：chip 列的灰由着色器算（遮罩三通道和为 1 → R=G=B 即纯灰），不再挂烤好的灰图
+		if (MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))) && MultiK.useShader())
+		{
+			var gCol:Int = MultiK.chipGrayColor();
+			rgbShader.r = gCol;
+			rgbShader.g = gCol;
+			rgbShader.b = gCol;
+			spApplyNoShader();       // 只在玩家主动开「无着色器渲染」时才会关
+			color = 0xFFFFFFFF;
+			return;
+		}
+
 		var cIdx:Int = MultiK.colorIdx(Std.int(Math.abs(noteData)));   // v330：多 K 按列方向取色
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
@@ -273,7 +285,8 @@ class Note extends FlxSprite
 
 		if(noteData > -1) {
 			texture = '';
-			rgbShader = new RGBShaderReference(this, initializeGlobalRGBShader(noteData));
+			var chipGrayNote:Bool = MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))) && MultiK.useShader();
+			rgbShader = new RGBShaderReference(this, chipGrayNote ? initializeChipGrayShader(noteData) : initializeGlobalRGBShader(noteData));
 			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;   // v334：多 K 不再整体关着色器（否则方向列退化成 R/G/B 遮罩，4K 也错色）
 
 			x += swagWidth * (noteData);
@@ -341,6 +354,25 @@ class Note extends FlxSprite
 		spApplyNoShader();   // v236：构造里也可能改过颜色，最后统一关一次
 	}
 
+	/** v336：chip 灰用**独立**的一档调色板。
+	 *  按列号共享的那套（globalRgbShaders）里，同列的接键也吃它，Note 一写灰接键就跟着灰；
+	 *  所以 chip 灰单独开一组，接键照旧拿原色。 */
+	public static var chipGrayShaders:Array<RGBPalette> = [];
+
+	public static function initializeChipGrayShader(lane:Int)
+	{
+		if (chipGrayShaders[lane] == null)
+		{
+			var p:RGBPalette = new RGBPalette();
+			var g:Int = MultiK.chipGrayColor();
+			p.r = g;
+			p.g = g;
+			p.b = g;
+			chipGrayShaders[lane] = p;
+		}
+		return chipGrayShaders[lane];
+	}
+
 	public static function initializeGlobalRGBShader(noteData:Int)
 	{
 		if(globalRgbShaders[noteData] == null)
@@ -378,12 +410,19 @@ class Note extends FlxSprite
 		// v326：chip 列（无方向的居中列）的箭头头部改挂 chip 图集；长条/尾段仍用材质包
 		if (MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))))
 		{
-			// v335：灰版优先、且不看 chipGrayFound 这个缓存位（图集名直接探测，缺灰版才退原色 chip）
+			// v336：着色器模式挂**原遮罩** chip（灰靠渲染算出来）；玩家开了「无着色器渲染」才退烤好的灰图
 			var pix:String = (PlayState.isPixelStage ? 'pixelUI/' : '');
 			var graySkin:String = defaultNoteSkin + '-' + MultiK.CHIP_GRAY_SKIN;
 			var plainSkin:String = defaultNoteSkin + '-' + MultiK.CHIP_SKIN;
-			if (Paths.fileExists('images/' + pix + graySkin + '.png', IMAGE)) skin = graySkin;
-			else if (Paths.fileExists('images/' + pix + plainSkin + '.png', IMAGE)) skin = plainSkin;
+			if (MultiK.useShader())
+			{
+				if (Paths.fileExists('images/' + pix + plainSkin + '.png', IMAGE)) skin = plainSkin;
+			}
+			else
+			{
+				if (Paths.fileExists('images/' + pix + graySkin + '.png', IMAGE)) skin = graySkin;
+				else if (Paths.fileExists('images/' + pix + plainSkin + '.png', IMAGE)) skin = plainSkin;
+			}
 		}
 
 		var animName:String = null;
@@ -576,14 +615,14 @@ class Note extends FlxSprite
 				// clipToStrumNote 算出的 (center - y) 是错位值，长条只能整块冒出来 / 整块没，
 				// 观感就是「一节一节」。按整条定位后 clipRect 随时间连续变化，
 				// 判定线像吃东西一样一点点把长条吃掉（普通非长条箭头不受影响，它们走原路径）。
-				y -= (frameHeight * scale.y) - (MultiK.lanePitch() / 2);
+				y -= (frameHeight * scale.y) - (MultiK.noteW() / 2);
 			}
 		}
 	}
 
 	public function clipToStrumNote(myStrum:StrumNote)
 	{
-		var center:Float = myStrum.y + offsetY + MultiK.lanePitch() / 2;
+		var center:Float = myStrum.y + offsetY + MultiK.noteW() / 2;
 		// v238：超级性能模式 + 更好的箭头吞食时，被判定线吞掉的长条也要走这条裁剪 ——
 		// 以前它被排除在外，只能整段整段消失，观感就是一节一节的。
 		var spCare:Bool = isSustainNote && ignoreNote && ClientPrefs.data.superPerf;

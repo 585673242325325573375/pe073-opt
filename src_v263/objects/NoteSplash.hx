@@ -56,7 +56,7 @@ class NoteSplash extends FlxSprite
 
 	var maxAnims:Int = 2;
 	public function setupNoteSplash(x:Float, y:Float, direction:Int = 0, ?note:Note = null) {
-		setPosition(x - MultiK.lanePitch() * 0.95, y - MultiK.lanePitch());
+		setPosition(x - MultiK.noteW() * 0.95, y - MultiK.noteW());
 		aliveTime = 0;
 
 		var texture:String = null;

@@ -179,8 +179,7 @@ class StrumNote extends FlxSprite
 		// v322：5–9K 按 EK+ 的列距 = 自身列宽再往里叠 lessX 像素（EK 的 Note.lessX），其余档不叠
 		var pitch:Float = MultiK.lanePitch();
 		x += pitch * noteData;
-		if (MultiK.ekPlacement()) x += MultiK.ekXtra();          // v322：1–3K 按 EK 的 Note.xtra（1K 150 / 2K 89 / 3K 0）
-		else x += Note.swagWidth * MultiK.centerShift();         // 其余档 n<4 仍整组往右推，保持居中
+		x += MultiK.centerShift();                               // v336：列距统一 4/n 后，居中偏移按实际组宽算（不再吃 EK 的 xtra）
 		x += 50;
 		x += ((FlxG.width / 2) * player);
 		ID = noteData;

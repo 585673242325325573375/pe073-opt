@@ -181,10 +181,26 @@ class MultiK
 		return EK_OVERLAP[n];
 	}
 
-	/** 当前列距（像素）：列宽 = swagWidth * 4/n，5–9K 再按 EK 的 lessX 往里叠一点。
-	 *  喷溅、长条对位一律吃这个值，保证和箭头列距同一套数。 */
+	/** 当前列距（像素）= swagWidth * 4/n，**所有键数统一**（1–3K 也不再沿用 4K 那一档间距）；
+	 *  5–9K 另按 EK 的 lessX 往里叠一点。 */
 	public static function lanePitch():Float
-		return objects.Note.swagWidth * arrowScale() - ekOverlap();
+	{
+		var n:Int = laneCount();
+		if (n < 1) n = 1;
+		return objects.Note.swagWidth * (4.0 / n) - ekOverlap();
+	}
+
+	/** 单颗箭头的实际宽度（n<4 不缩，仍按原 4K 尺寸）。
+	 *  v336：列距已经改成 4/n，跟「箭头多大」脱钩了，长条定位和喷溅偏移必须改吃这个值。 */
+	public static function noteW():Float
+		return objects.Note.swagWidth * arrowScale();
+
+	/** chip 灰化的亮度（0–255）。chip 的圆形遮罩三通道之和恒为 1（实测 1.000±0.001），
+	 *  所以令 R=G=B=此值，着色器乘出来的就是纯灰 —— 不用烤灰图，运行时算。 */
+	public static inline var CHIP_GRAY_LEVEL:Int = 0xDD;
+
+	public static function chipGrayColor():Int
+		return 0xFF000000 | (CHIP_GRAY_LEVEL << 16) | (CHIP_GRAY_LEVEL << 8) | CHIP_GRAY_LEVEL;
 
 	/** 1–3K 的整组右推量；其它档返回 0 */
 	public static function ekXtra():Float
@@ -432,11 +448,14 @@ class MultiK
 	}
 
 	/** n < 4 时把整组往右推，让它在原 4 列宽度里居中（n >= 4 恰好铺满，不需要推） */
-	public static inline function centerShift():Float
+	/** 整组居中偏移（像素）：让 n 列整体落在原 4 列那段宽度的正中间。
+	 *  v336：列距改成 4/n 之后，原来那套「(4-n)*0.5 个 swag」的近似值就不准了，
+	 *  直接按「4 列宽 - (n-1 个列距 + 一颗箭头宽)」算一半，任何键数都严格居中。 */
+	public static function centerShift():Float
 	{
-		var c:Int = laneCount();
-		if (c >= 4) return 0.0;
-		return (4 - c) * 0.5;
+		var n:Int = laneCount();
+		if (n < 1) n = 1;
+		return (objects.Note.swagWidth * 4.0 - (lanePitch() * (n - 1) + noteW())) * 0.5;
 	}
 
 	public static inline function forceSkin():Bool
