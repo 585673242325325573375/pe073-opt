@@ -80,6 +80,17 @@ jobs:
           } else {
             'NO_LOCAL_HXCPP' | Tee-Object -FilePath logs/hxcpp-tool.log
           }
+          $alc = "$root\lime\git\project\lib\openal\alc\alc.cpp"
+          if (Test-Path $alc) {
+            $raw = Get-Content $alc -Raw
+            $bad = '&ContextBase::EffectSlotCluster::operator*'
+            if ($raw.Contains($bad)) {
+              $raw.Replace($bad, '[](auto &c) { return *c; }') | Set-Content $alc -NoNewline
+              'PATCHED_OPENAL_RANGES' | Tee-Object -FilePath logs/openal-patch.log
+            } else {
+              'OPENAL_NOT_PATCHED_ALREADY_OK' | Tee-Object -FilePath logs/openal-patch.log
+            }
+          }
           Push-Location te
           haxelib run lime rebuild cpp 2>&1 | Tee-Object -FilePath ../logs/lime.log
           Write-Host "lime rebuild rc=$LASTEXITCODE"
