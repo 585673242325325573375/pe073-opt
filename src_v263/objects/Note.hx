@@ -165,65 +165,34 @@ class Note extends FlxSprite
 	 *  注意 set_r/g/b 里有 cloneOriginal() 会把 shader 装回去，所以每次改色之后都要再关一次。 */
 	public function spApplyNoShader():Void
 	{
-		// v326：多 K 不再无条件关着色器 —— 方向列要跟着 4K 着色，chip 列单独关（见 spForceNoShader）
 		if (ClientPrefs.data.noteNoShader && rgbShader != null && rgbShader.enabled)
 			rgbShader.enabled = false;
 	}
 
-	/** 强制关掉这颗箭头的 RGB 着色器（chip 列图集自带颜色，不需要着色） */
-	public function spForceNoShader():Void
-	{
-		if (rgbShader != null && rgbShader.enabled) rgbShader.enabled = false;
-	}
-
 	public function defaultRGB()
 	{
-		// v337：EK 图集 —— r=主色 / g=白高光 / b=描边，按列的音符索引取
-		if (MultiK.ekOn())
+		// v339：多 K 且不是 4K —— 颜色一律按列的调色板（菱形/chip 灰、EK 额外四色、原版四色）
+		if (MultiK.useLanePalette())
 		{
-			var eIdx:Int = MultiK.ekIdx(Std.int(Math.abs(noteData)));
-			rgbShader.r = MultiK.ekInner(eIdx);
-			rgbShader.g = 0xFFFFFFFF;
-			rgbShader.b = MultiK.ekOutline(eIdx);
-			spApplyNoShader();        // 只受玩家「无着色器渲染」影响
-			color = 0xFFFFFFFF;
+			var rgbL:Array<Int> = MultiK.lanePalette(Std.int(Math.abs(noteData)));
+			rgbShader.r = rgbL[0];
+			rgbShader.g = rgbL[1];
+			rgbShader.b = rgbL[2];
+			spApplyNoShader();
 			return;
 		}
 
-		// v336：chip 列的灰由着色器算（遮罩三通道和为 1 → R=G=B 即纯灰），不再挂烤好的灰图
-		if (MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))) && MultiK.useShader())
-		{
-			var gCol:Int = MultiK.chipGrayColor();
-			rgbShader.r = gCol;
-			rgbShader.g = gCol;
-			rgbShader.b = gCol;
-			spApplyNoShader();       // 只在玩家主动开「无着色器渲染」时才会关
-			color = 0xFFFFFFFF;
-			return;
-		}
-
-		var cIdx:Int = MultiK.colorIdx(Std.int(Math.abs(noteData)));   // v330：多 K 按列方向取色
+		var cIdx:Int = Math.abs(noteData) % 4;   // v319：arrowRGB 只有 4 组，多 K 列号要取模
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
 
-		if (arr != null && arr.length >= 3)   // v334：多 K 的列号可能 >4，别再用 noteData <= arr.length 拦掉
+		if (noteData > -1 && noteData <= arr.length)
 		{
 			rgbShader.r = arr[0];
 			rgbShader.g = arr[1];
 			rgbShader.b = arr[2];
 		}
 		spApplyNoShader();
-		if (MultiK.on() && MultiK.isChipLane(Std.int(Math.abs(noteData)))) spForceNoShader();   // v329：下落 Note 的 chip 是灰图，不进着色
-		applyLetterTint();
-	}
-
-	/** v325：EK 白底字母图集 + 无着色器时，用顶点色逐列上色（颜色 = 原版 arrowRGB 主色，按列方向选）。
-	 *  没挂 -mk 图集时把颜色还原成白色，避免污染 chip 那套自带色的贴图。 */
-	public function applyLetterTint():Void
-	{
-		// v326：只有 ≥10K 且无着色器时才用顶点色分列；≤9K 一律原色
-		if (MultiK.on() && !PlayState.isPixelStage) color = MultiK.laneTint(Std.int(Math.abs(noteData)));
-		else color = 0xFFFFFFFF;
 	}
 
 	private function set_noteType(value:String):String {
@@ -297,15 +266,13 @@ class Note extends FlxSprite
 
 		if(noteData > -1) {
 			texture = '';
-			var chipGrayNote:Bool = MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))) && MultiK.useShader();
-			// v337：EK 模式所有列（含长条）都吃 EK 的 18 组配色，按音符索引取
-			rgbShader = new RGBShaderReference(this, MultiK.ekOn()
-				? initializeEkShader(MultiK.ekIdx(Std.int(Math.abs(noteData))))
-				: (chipGrayNote ? initializeChipGrayShader(noteData) : initializeGlobalRGBShader(noteData)));
-			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;   // v334：多 K 不再整体关着色器（否则方向列退化成 R/G/B 遮罩，4K 也错色）
+			rgbShader = new RGBShaderReference(this, initializeGlobalRGBShader(noteData));
+			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;
+			// v339：多 K 非 4K 换按列调色板（每列一份，互不污染）
+			if (MultiK.useLanePalette()) rgbShader = new RGBShaderReference(this, initializeLaneShader(Std.int(Math.abs(noteData))));
 
 			x += swagWidth * (noteData);
-			if(!isSustainNote && (noteData < colArray.length || MultiK.on())) { //Doing this 'if' check to fix the warnings on Senpai songs
+			if(!isSustainNote && noteData < colArray.length) { //Doing this 'if' check to fix the warnings on Senpai songs
 				var animToPlay:String = '';
 				animToPlay = colAnim;
 				animation.play(animToPlay + 'Scroll');
@@ -369,41 +336,23 @@ class Note extends FlxSprite
 		spApplyNoShader();   // v236：构造里也可能改过颜色，最后统一关一次
 	}
 
-	/** v336：chip 灰用**独立**的一档调色板。
-	 *  按列号共享的那套（globalRgbShaders）里，同列的接键也吃它，Note 一写灰接键就跟着灰；
-	 *  所以 chip 灰单独开一组，接键照旧拿原色。 */
-	public static var chipGrayShaders:Array<RGBPalette> = [];
+	/** v339：按列三色（菱形/chip 的灰、EK 额外四色、原版四色都走这里） */
+	public static var laneShaders:Array<RGBPalette> = [];
 
-	/** v337：EK 图集的调色板，按**音符索引 0–17** 一份（r=主色 / g=白色高光 / b=描边）。 */
-	public static var ekShaders:Array<RGBPalette> = [];
-
-	public static function initializeEkShader(idx:Int)
+	public static function initializeLaneShader(lane:Int):RGBPalette
 	{
-		var i:Int = idx % 18;
-		if (i < 0) i += 18;
-		if (ekShaders[i] == null)
+		var i:Int = lane % MultiK.MAX_LANES;
+		if (i < 0) i += MultiK.MAX_LANES;
+		if (laneShaders[i] == null)
 		{
-			var p:RGBPalette = new RGBPalette();
-			p.r = MultiK.ekInner(i);
-			p.g = 0xFFFFFFFF;
-			p.b = MultiK.ekOutline(i);
-			ekShaders[i] = p;
+			var pal:RGBPalette = new RGBPalette();
+			var rgb:Array<Int> = MultiK.lanePalette(lane);
+			pal.r = rgb[0];
+			pal.g = rgb[1];
+			pal.b = rgb[2];
+			laneShaders[i] = pal;
 		}
-		return ekShaders[i];
-	}
-
-	public static function initializeChipGrayShader(lane:Int)
-	{
-		if (chipGrayShaders[lane] == null)
-		{
-			var p:RGBPalette = new RGBPalette();
-			var g:Int = MultiK.chipGrayColor();
-			p.r = g;
-			p.g = g;
-			p.b = g;
-			chipGrayShaders[lane] = p;
-		}
-		return chipGrayShaders[lane];
+		return laneShaders[i];
 	}
 
 	public static function initializeGlobalRGBShader(noteData:Int)
@@ -413,9 +362,9 @@ class Note extends FlxSprite
 			var newRGB:RGBPalette = new RGBPalette();
 			globalRgbShaders[noteData] = newRGB;
 
-			var cIdx:Int = MultiK.colorIdx(Std.int(Math.abs(noteData)));   // v334：调色板也按列方向取（原来 %4，多 K ≥5K 与帧不同源）
+			var cIdx:Int = Math.abs(noteData) % 4;
 			var arr:Array<FlxColor> = (!PlayState.isPixelStage) ? ClientPrefs.data.arrowRGB[cIdx] : ClientPrefs.data.arrowRGBPixel[cIdx];
-			if (arr != null && arr.length >= 3)
+			if (noteData > -1 && noteData <= arr.length)
 			{
 				newRGB.r = arr[0];
 				newRGB.g = arr[1];
@@ -440,32 +389,6 @@ class Note extends FlxSprite
 				skin = defaultNoteSkin + postfix;
 		}
 
-		// v337：EK 模式一律挂 EK 图集（含 rombus / circle，长条也用它的 hold piece / hold end）
-		if (MultiK.ekOn())
-		{
-			var ekSkin:String = 'noteSkins/' + MultiK.EK_SKIN;
-			var ekFile:String = (PlayState.isPixelStage ? 'pixelUI/' : '') + ekSkin + '.png';
-			if (Paths.fileExists('images/' + ekFile, IMAGE)) skin = ekSkin;
-		}
-
-		// v326：chip 列（无方向的居中列）的箭头头部改挂 chip 图集；长条/尾段仍用材质包
-		if (MultiK.on() && MultiK.ekOn() == false && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))))
-		{
-			// v336：着色器模式挂**原遮罩** chip（灰靠渲染算出来）；玩家开了「无着色器渲染」才退烤好的灰图
-			var pix:String = (PlayState.isPixelStage ? 'pixelUI/' : '');
-			var graySkin:String = defaultNoteSkin + '-' + MultiK.CHIP_GRAY_SKIN;
-			var plainSkin:String = defaultNoteSkin + '-' + MultiK.CHIP_SKIN;
-			if (MultiK.useShader())
-			{
-				if (Paths.fileExists('images/' + pix + plainSkin + '.png', IMAGE)) skin = plainSkin;
-			}
-			else
-			{
-				if (Paths.fileExists('images/' + pix + graySkin + '.png', IMAGE)) skin = graySkin;
-				else if (Paths.fileExists('images/' + pix + plainSkin + '.png', IMAGE)) skin = plainSkin;
-			}
-		}
-
 		var animName:String = null;
 		if(animation.curAnim != null) {
 			animName = animation.curAnim.name;
@@ -482,6 +405,22 @@ class Note extends FlxSprite
 			_lastValidChecked = customSkin;
 		}
 		else skinPostfix = '';
+
+		// v339：菱形列挂 EK 的 rombus 图集（含 rombus hold piece / hold end）；
+		// chip 列挂 chip 图集（只有箭头头部，长条/尾段仍走材质包的普通长条）
+		if (MultiK.on())
+		{
+			var laneS:Int = Std.int(Math.abs(noteData));
+			if (MultiK.isDiamondLane(laneS))
+			{
+				if (Paths.fileExists('images/' + MultiK.diamondSkin() + '.png', IMAGE)) skin = MultiK.diamondSkin();
+			}
+			else if (MultiK.isChipLane(laneS) && !isSustainNote)
+			{
+				var chipS:String = defaultNoteSkin + '-' + MultiK.FORCE_SKIN;
+				if (Paths.fileExists('images/' + chipS + '.png', IMAGE)) skin = chipS;
+			}
+		}
 
 		if(PlayState.isPixelStage) {
 			if(isSustainNote) {
@@ -518,14 +457,12 @@ class Note extends FlxSprite
 
 		if(animName != null)
 			animation.play(animName, true);
-		applyLetterTint();
 	}
 
 	public static function getNoteSkinPostfix()
 	{
-		// v319：多 K 强制 chip（对应 images/NOTE_assets-chip.png）
-		// v322：5–9K 若存在 images/NOTE_assets-mk.png（EK 式 A–J 字母图集）优先用它
-		if (MultiK.on()) return MultiK.skinPostfix();
+		// v339：多 K 的默认皮肤回到材质包本身，chip / 菱形在 reloadNote 里按列单独换
+		if (MultiK.on()) return '';
 		var skin:String = '';
 		if(ClientPrefs.data.noteSkin != ClientPrefs.defaultData.noteSkin)
 			skin = '-' + ClientPrefs.data.noteSkin.trim().toLowerCase().replace(' ', '_');
@@ -534,32 +471,31 @@ class Note extends FlxSprite
 
 	function loadNoteAnims() {
 		// v319：多 K 的列可能超过 4（chip 皮肤按颜色命名帧），皮肤里没有这一列的颜色就退回 4 色命名
-		// v330：多 K 的图形/帧名跟着列方向（LANE_DIR）走，不再用列号取模，否则方向和颜色会错位
-		var _lane:Int = Std.int(Math.abs(noteData));
-		var colName:String = MultiK.ekOn()
-			? MultiK.ekShape(MultiK.ekIdx(_lane))
-			: colArray[MultiK.on() ? MultiK.colorIdx(_lane) : (_lane % colArray.length)];
-		var colSafe:String = MultiK.ekOn() ? colName : colArray[MultiK.colorIdx(_lane) % 4];
-		colAnim = colName;
-
-		// v326：EK 字母图集那套已作废，帧名一律按 <颜色>0 / <颜色> hold piece 走
+		var colName:String = MultiK.on()
+			? colArray[MultiK.dirOf(Std.int(Math.abs(noteData))) % 4]
+			: colArray[Math.abs(noteData) % colArray.length];
+		var colSafe:String = colArray[Math.abs(noteData) % 4];
+		if (MultiK.isDiamondLane(Std.int(Math.abs(noteData))))   // v339：菱形列的帧名前缀是 rombus
 		{
-			if (isSustainNote)
-			{
-				attemptToAddAnimationByPrefix('purpleholdend', 'pruple end hold', 24, true); // 旧皮肤里拼错的紫色尾段
-				if (!attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true)
-					|| !attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true))
-				{
-					colAnim = colSafe;
-					attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true);
-					attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true);
-				}
-			}
-			else if (!attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0'))
+			colName = MultiK.diamondFrame();
+			colSafe = colName;
+		}
+		colAnim = colName;
+		if (isSustainNote)
+		{
+			attemptToAddAnimationByPrefix('purpleholdend', 'pruple end hold', 24, true); // 旧皮肤里拼错的紫色尾段
+			if (!attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true)
+				|| !attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true))
 			{
 				colAnim = colSafe;
-				attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0');
+				attemptToAddAnimationByPrefix(colAnim + 'holdend', colAnim + ' hold end', 24, true);
+				attemptToAddAnimationByPrefix(colAnim + 'hold', colAnim + ' hold piece', 24, true);
 			}
+		}
+		else if (!attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0'))
+		{
+			colAnim = colSafe;
+			attemptToAddAnimationByPrefix(colAnim + 'Scroll', colAnim + '0');
 		}
 
 		setGraphicSize(Std.int(width * 0.7 * MultiK.arrowScale()));   // v319：多 K 按 4/n 缩
@@ -567,7 +503,7 @@ class Note extends FlxSprite
 	}
 
 	function loadPixelNoteAnims() {
-		var cpx:Int = Std.int(Math.abs(noteData)) % 4;   // v319：像素皮肤只有 4 列
+		var cpx:Int = Math.abs(noteData) % 4;   // v319：像素皮肤只有 4 列
 		colAnim = colArray[cpx];
 		if(isSustainNote)
 		{
@@ -658,14 +594,14 @@ class Note extends FlxSprite
 				// clipToStrumNote 算出的 (center - y) 是错位值，长条只能整块冒出来 / 整块没，
 				// 观感就是「一节一节」。按整条定位后 clipRect 随时间连续变化，
 				// 判定线像吃东西一样一点点把长条吃掉（普通非长条箭头不受影响，它们走原路径）。
-				y -= (frameHeight * scale.y) - (MultiK.noteW() / 2);
+				y -= (frameHeight * scale.y) - (Note.swagWidth * MultiK.arrowScale() / 2);
 			}
 		}
 	}
 
 	public function clipToStrumNote(myStrum:StrumNote)
 	{
-		var center:Float = myStrum.y + offsetY + MultiK.noteW() / 2;
+		var center:Float = myStrum.y + offsetY + Note.swagWidth * MultiK.arrowScale() / 2;
 		// v238：超级性能模式 + 更好的箭头吞食时，被判定线吞掉的长条也要走这条裁剪 ——
 		// 以前它被排除在外，只能整段整段消失，观感就是一节一节的。
 		var spCare:Bool = isSustainNote && ignoreNote && ClientPrefs.data.superPerf;

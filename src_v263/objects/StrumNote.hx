@@ -32,24 +32,27 @@ class StrumNote extends FlxSprite
 		rgbShader.enabled = false;
 		if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) useRGBShader = false;
 		
-		var cIdx:Int = MultiK.colorIdx(Std.int(Math.abs(leData)));   // v330：多 K 按列方向取色
-		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
-		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
-
-		// v337：EK 模式接键颜色走 EK 那 18 组（r=主色 / g=白 / b=描边）
-		if (MultiK.ekOn())
+		// v339：多 K 且不是 4K —— 接键颜色走按列调色板（菱形/chip 灰、EK 额外四色、原版四色）
+		if (MultiK.useLanePalette())
 		{
-			var eIdx:Int = MultiK.ekIdx(Std.int(Math.abs(leData)));
-			rgbShader = new RGBShaderReference(this, Note.initializeEkShader(eIdx));
+			var lIdx:Int = Std.int(Math.abs(leData));
+			rgbShader = new RGBShaderReference(this, Note.initializeLaneShader(lIdx));
 			rgbShader.enabled = false;
+			var rgbL:Array<Int> = MultiK.lanePalette(lIdx);
 			@:bypassAccessor
 			{
-				rgbShader.r = MultiK.ekInner(eIdx);
-				rgbShader.g = 0xFFFFFFFF;
-				rgbShader.b = MultiK.ekOutline(eIdx);
+				rgbShader.r = rgbL[0];
+				rgbShader.g = rgbL[1];
+				rgbShader.b = rgbL[2];
 			}
 		}
-		else if(arr != null && arr.length >= 3)   // v334：列号 >4 也要取到颜色
+		else
+		{
+		var cIdx:Int = Math.abs(leData) % 4;   // v319：arrowRGB 只有 4 组，多 K 的列号要取模
+		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[cIdx];
+		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[cIdx];
+		
+		if(leData <= arr.length)
 		{
 			@:bypassAccessor
 			{
@@ -58,6 +61,7 @@ class StrumNote extends FlxSprite
 				rgbShader.b = arr[2];
 			}
 		}
+		}
 
 		noteData = leData;
 		this.player = player;
@@ -65,9 +69,9 @@ class StrumNote extends FlxSprite
 		super(x, y);
 
 		var skin:String = null;
-		// v337：EK 模式强制 EK 图集（arrowROMBUS / arrowCIRCLE 就在里）
-		if(MultiK.ekOn()) skin = 'noteSkins/' + MultiK.EK_SKIN;
-		// v319：多 K 强制 chip 材质 —— 谱面自带 arrowSkin 也不认
+		// v339：菱形列挂 EK 的 rombus 图集；其余列仍走材质包（chip 列在 reloadNote 里单独换）
+		if(MultiK.on() && MultiK.isDiamondLane(Std.int(Math.abs(leData))) && Paths.fileExists('images/' + MultiK.diamondSkin() + '.png', IMAGE))
+			skin = MultiK.diamondSkin();
 		else if(MultiK.on()) skin = Note.defaultNoteSkin;
 		else if(PlayState.SONG != null && PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.length > 1) skin = PlayState.SONG.arrowSkin;
 		else skin = Note.defaultNoteSkin;
@@ -99,7 +103,7 @@ class StrumNote extends FlxSprite
 			animation.add('red', [7]);
 			animation.add('blue', [5]);
 			animation.add('purple', [4]);
-			switch (Std.int(Math.abs(noteData)) % 4)
+			switch (Math.abs(noteData) % 4)
 			{
 				case 0:
 					animation.add('static', [0]);
@@ -121,14 +125,20 @@ class StrumNote extends FlxSprite
 		}
 		else
 		{
-			// v326：chip 列（无方向列）的箭头头部改挂 chip 图集（着色器开 → 灰版）
+			// v339：菱形列挂 EK 图集（arrowROMBUS），chip 列挂 chip 图集（arrowLEFT/DOWN/UP/RIGHT）
 			var tex:String = texture;
-			if (MultiK.ekOn() && Paths.fileExists('images/noteSkins/' + MultiK.EK_SKIN + '.png', IMAGE))
-				tex = 'noteSkins/' + MultiK.EK_SKIN;                    // v337：接键也挂 EK 图集
-			else if (MultiK.on() && MultiK.isChipLane(Std.int(Math.abs(noteData))))
+			if (MultiK.on())
 			{
-				var cs:String = Note.defaultNoteSkin + MultiK.chipStrumPostfix();
-				if (Paths.fileExists('images/' + cs + '.png', IMAGE)) tex = cs;
+				var laneK:Int = Std.int(Math.abs(noteData));
+				if (MultiK.isDiamondLane(laneK))
+				{
+					if (Paths.fileExists('images/' + MultiK.diamondSkin() + '.png', IMAGE)) tex = MultiK.diamondSkin();
+				}
+				else if (MultiK.isChipLane(laneK))
+				{
+					var chipS:String = Note.defaultNoteSkin + '-' + MultiK.FORCE_SKIN;
+					if (Paths.fileExists('images/' + chipS + '.png', IMAGE)) tex = chipS;
+				}
 			}
 			frames = Paths.getSparrowAtlas(tex);
 			animation.addByPrefix('green', 'arrowUP');
@@ -141,42 +151,27 @@ class StrumNote extends FlxSprite
 
 			// v319：多 K 的列可能超过 4。帧名优先按颜色（chip 皮肤那套 purple/blue/green/red/
 			// yellow/violet/darkred/dark/white），皮肤里没有就退回原版方向名（left/down/up/right）。
-			var colIdx:Int = MultiK.on() ? MultiK.colorIdx(Std.int(Math.abs(noteData))) : (Std.int(Math.abs(noteData)) % Note.colArray.length);
+			var colIdx:Int = Math.abs(noteData) % Note.colArray.length;
 			var colName:String = Note.colArray[colIdx];
 			var colSafe:String = Note.colArray[colIdx % 4];
 			var dirNames:Array<String> = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
-			var dirName:String = MultiK.on() ? MultiK.strumName(Std.int(Math.abs(noteData))) : dirNames[Std.int(Math.abs(noteData)) % 4];
-			var dirSafe:String = dirName;
-			// v337：EK 的接键帧名 = arrow + LEFT|DOWN|UP|RIGHT|ROMBUS|CIRCLE，动画帧 = left|down|up|right|rombus|circle + press/confirm
-			var ekAnimName:String = '';
-			if (MultiK.ekOn())
+			var dirSafe:String = MultiK.on() ? MultiK.strumName(Std.int(Math.abs(noteData))) : dirNames[Math.abs(noteData) % 4];
+			var dirName:String = dirSafe;
+			if (MultiK.isDiamondLane(Std.int(Math.abs(noteData))))   // v339：菱形列的帧名前缀是 rombus
 			{
-				var eIdx:Int = MultiK.ekIdx(Std.int(Math.abs(noteData)));
-				dirName = MultiK.ekStrum(eIdx);
-				dirSafe = dirName;
-				ekAnimName = MultiK.ekAnim(eIdx);
+				colName = MultiK.diamondFrame();
+				colSafe = colName;
 			}
 
-			// v326：EK 字母那套作废，静态帧走 arrow<方向>，按下/确认走 <颜色>/<方向> press|confirm
-			{
-				if (!tryAddAnim('static', 'arrow' + dirName)
-					&& !tryAddAnim('static', colName + '0')
-					&& !tryAddAnim('static', colSafe + '0'))
-					tryAddAnim('static', 'arrow' + dirSafe);
+			if (!tryAddAnim('static', 'arrow' + dirName)
+				&& !tryAddAnim('static', colName + '0')
+				&& !tryAddAnim('static', colSafe + '0'))
+				tryAddAnim('static', 'arrow' + dirSafe);
 
-				if (ekAnimName.length > 0)
-				{
-					tryAddAnim('pressed', ekAnimName + ' press', 24);
-					tryAddAnim('confirm', ekAnimName + ' confirm', 24);
-				}
-				else
-				{
-					if (!tryAddAnim('pressed', colName + ' press', 24) && !tryAddAnim('pressed', colSafe + ' press', 24))
-						tryAddAnim('pressed', dirSafe.toLowerCase() + ' press', 24);
-					if (!tryAddAnim('confirm', colName + ' confirm', 24) && !tryAddAnim('confirm', colSafe + ' confirm', 24))
-						tryAddAnim('confirm', dirSafe.toLowerCase() + ' confirm', 24);
-				}
-			}
+			if (!tryAddAnim('pressed', colName + ' press', 24) && !tryAddAnim('pressed', colSafe + ' press', 24))
+				tryAddAnim('pressed', dirSafe.toLowerCase() + ' press', 24);
+			if (!tryAddAnim('confirm', colName + ' confirm', 24) && !tryAddAnim('confirm', colSafe + ' confirm', 24))
+				tryAddAnim('confirm', dirSafe.toLowerCase() + ' confirm', 24);
 		}
 		updateHitbox();
 
@@ -198,22 +193,11 @@ class StrumNote extends FlxSprite
 		return true;
 	}
 
-	/** v325：EK 白底字母图集时按列上色（顶点色，无着色器）；没挂 -mk 就还原白色 */
-	public function applyLetterTint():Void
-	{
-		// v326：只有 ≥10K 且无着色器时才用顶点色分列；其余一律原色
-		if (MultiK.on() && !PlayState.isPixelStage) color = MultiK.laneTint(Std.int(Math.abs(noteData)));
-		else color = 0xFFFFFFFF;
-	}
-
 	public function postAddedToGroup() {
 		playAnim('static');
-		applyLetterTint();
 		// v319：多 K 的列距同比压缩（列宽 = swagWidth * 4/n），n 列正好塞满原 4 列那段宽度
-		// v322：5–9K 按 EK+ 的列距 = 自身列宽再往里叠 lessX 像素（EK 的 Note.lessX），其余档不叠
-		var pitch:Float = MultiK.lanePitch();
-		x += pitch * noteData;
-		x += MultiK.centerShift();                               // v336：列距统一 4/n 后，居中偏移按实际组宽算（不再吃 EK 的 xtra）
+		x += Note.swagWidth * MultiK.arrowScale() * noteData;
+		x += Note.swagWidth * MultiK.centerShift();   // n<4 时整组往右推，保持居中
 		x += 50;
 		x += ((FlxG.width / 2) * player);
 		ID = noteData;
@@ -238,9 +222,7 @@ class StrumNote extends FlxSprite
 			centerOrigin();
 		}
 		spApplyNoShader();   // v236：统一收口，先看总开关
-		if (ClientPrefs.data.noteNoShader) return;
-		// v326：chip 列（含 ≥10K 全部列）图集自带颜色，不进着色器；方向列照 4K 走着色
-		// v329：接键的 chip 跟普通箭头一样走着色，不灰
+		if (ClientPrefs.data.noteNoShader) return;   // v339：多 K 不再强制无着色器（颜色开关就是这一条）
 		if(useRGBShader) rgbShader.enabled = (animation.curAnim != null && animation.curAnim.name != 'static');
 	}
 

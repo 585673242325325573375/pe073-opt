@@ -2799,7 +2799,7 @@ class PlayState extends MusicBeatState
 						else if(ClientPrefs.data.middleScroll)
 						{
 							sustainNote.x += 310;
-							if(daNoteData >= MultiK.separatorIndex()) // v321 按列数分；v322：5–9K 用 EK 的 separator 中缝
+							if(daNoteData >= Std.int(MultiK.laneCount() * 0.5)) // v321：右半边按列数分
 								sustainNote.x += FlxG.width / 2 + 25;
 						}
 					}
@@ -2812,7 +2812,7 @@ class PlayState extends MusicBeatState
 				else if(ClientPrefs.data.middleScroll)
 				{
 					swagNote.x += 310;
-					if(daNoteData >= MultiK.separatorIndex()) // v321 按列数分；v322：5–9K 用 EK 的 separator 中缝
+					if(daNoteData >= Std.int(MultiK.laneCount() * 0.5)) // v321：右半边按列数分
 					{
 						swagNote.x += FlxG.width / 2 + 25;
 					}
@@ -3640,7 +3640,7 @@ class PlayState extends MusicBeatState
 				if(ClientPrefs.data.middleScroll)
 				{
 					babyArrow.x += 310;
-					if(i >= MultiK.separatorIndex()) { //右半边（v322：5–9K 用 EK 的 separator）
+					if(i >= Std.int(laneN * 0.5)) { //右半边
 						babyArrow.x += FlxG.width / 2 + 25;
 					}
 				}
