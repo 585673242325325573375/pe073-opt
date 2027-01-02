@@ -1,3 +1,180 @@
+diff --git a/source/backend/ClientPrefs.hx b/source/backend/ClientPrefs.hx
+index 61d0291..575cf37 100644
+--- a/source/backend/ClientPrefs.hx
++++ b/source/backend/ClientPrefs.hx
+@@ -49,6 +49,16 @@ import states.TitleState;
+ 	public var pauseMusic:String = 'Tea Time';
+ 	public var checkForUpdates:Bool = true;
+ 	public var comboStacking:Bool = true;
++	// rating/combo pop ups also fire on the opponent's arrows
++	public var comboOnOpponent:Bool = false;
++	// which set of numbers the bottom bar shows
++	// PE073 = 奇点引擎默认栏  Simple = 官方原版一行
++	// HRK   = notes + HP  JSE = 手打同 PE073，自动带 bot 标记
++	public var bottomBarMode:String = 'PE073';
++	// P-Slice style hold cover / sustain splash
++	public var holdCover:String = 'Vanilla';
++	public var showRatingArt:Bool = true;
++	public var showComboArt:Bool = true;
+ 	public var gameplaySettings:Map<String, Dynamic> = [
+ 		'scrollspeed' => 1.0,
+ 		'scrolltype' => 'multiplicative', 
+@@ -89,10 +99,12 @@ import states.TitleState;
+ 	public var showNoteStats:Bool = false;
+ 	public var showNoteCount:Bool = true;
+ 	public var showNPS:Bool = true;
+-	public var showOppStats:Bool = false;
++	// side stats: Off = nothing, Sides = opponent on the left + player on the right,
++	// Full = the whole PE073 style column down the left
++	public var sideStats:String = 'Off';
+ 	public var showAllSongs:Bool = false;
+ 	public var showAllSongsFromMod:Bool = false;
+-	public var noteStackMerge:Float = 1;
++	public var noteStackMerge:Float = 0;
+ 	public var noteDrawSkip:Float = 1;
+ 	public var noteStreamMode:String = 'Auto';
+ 	public var noteStreamAhead:Int = 8;
+diff --git a/source/backend/Conductor.hx b/source/backend/Conductor.hx
+index b3aeeda..cd67988 100644
+--- a/source/backend/Conductor.hx
++++ b/source/backend/Conductor.hx
+@@ -16,6 +16,13 @@ class Conductor
+ 	public static var bpm(default, set):Float = 100;
+ 	public static var crochet:Float = ((60 / bpm) * 1000); // beats in milliseconds
+ 	public static var stepCrochet:Float = crochet / 4; // steps in milliseconds
++	// pop ups and strum confirms run off a fixed tempo, not the song's, so a
++	// 105 bpm chart and a 300 bpm chart pop at the same speed
++	public static var fxBpm:Float = 105;
++	public static var fxCrochet(get, never):Float;
++	static inline function get_fxCrochet():Float return 60000 / fxBpm;
++	public static var fxStepCrochet(get, never):Float;
++	static inline function get_fxStepCrochet():Float return 60000 / fxBpm / 4;
+ 	public static var songPosition:Float = 0;
+ 	public static var offset:Float = 0;
+ 
+diff --git a/source/notefield/Playfield.hx b/source/notefield/Playfield.hx
+index 3c764ec..fc4d671 100644
+--- a/source/notefield/Playfield.hx
++++ b/source/notefield/Playfield.hx
+@@ -37,6 +37,7 @@ class Playfield
+ 	var game:PlayState;
+ 	var seen:Array<Float> = [];
+ 	var statsTxt:FlxText;
++	var fullTxt:FlxText;
+ 	var oppTxt:FlxText;
+ 	var playerTxt:FlxText;
+ 
+@@ -155,10 +156,11 @@ class Playfield
+ 		layer.smooth = ClientPrefs.data.antialiasing;
+ 		layer.showOpponent = ClientPrefs.data.opponentStrums;
+ 		layer.setOpponentAlpha(middle ? 0.35 : 1);
+-		layer.stepMs = Conductor.stepCrochet;
++		layer.stepMs = Conductor.fxStepCrochet;
+ 		layer.splashPlayer = splashes;
+ 		layer.splashOpp = splashes;
+ 		layer.cameras = [game.camHUD];
++		layer.loadHoldCover(ClientPrefs.data.holdCover);
+ 		game.noteGroup.add(layer);
+ 
+ 		for (l in 0...store.laneCount) {
+@@ -178,9 +180,14 @@ class Playfield
+ 		}
+ 
+ 		var prefs = ClientPrefs.data;
+-		if (prefs.showOppStats && !prefs.hideHud && (prefs.showNoteCount || prefs.showNPS)) {
++		if (prefs.sideStats == 'Sides' && !prefs.hideHud && (prefs.showNoteCount || prefs.showNPS)) {
+ 			oppTxt = sideTxt(10, LEFT);
+ 			playerTxt = sideTxt(FlxG.width - 610, RIGHT);
++		} else if (prefs.sideStats == 'Full' && !prefs.hideHud) {
++			// the whole PE073 left column, one stat per line
++			fullTxt = sideTxt(30, LEFT);
++			fullTxt.y = 200;
++			fullTxt.size = 18;
+ 		}
+ 	}
+ 
+@@ -194,8 +201,12 @@ class Playfield
+ 
+ 		var bot:Bool = game.cpuControlled;
+ 		layer.manual = !bot;
+-		if(bot) skipTo(time);
+-		else if(!game.endingSong) play(elapsed, time);
++		if(bot) {
++			// bot used to judge nothing at all, so press() never ran and the rating
++			// and combo pop ups never showed up. judge it here instead
++			if(bot != wasBot) skipTo(time);
++			botPlay(time);
++		} else if(!game.endingSong) play(elapsed, time);
+ 		if(bot != wasBot) {
+ 			wasBot = bot;
+ 			if(!bot) game.updateScore(false, false);
+@@ -203,13 +214,33 @@ class Playfield
+ 
+ 		layer.pxPerMs = 0.45 * game.songSpeed;
+ 		store.mergeMs = mergeFor(game.songSpeed); // only blocks decoded after this, whatever
+-		layer.stepMs = Conductor.stepCrochet;
++		layer.stepMs = Conductor.fxStepCrochet;
+ 		layer.render(time);
+ 
+ 		sing(time, bot);
+ 		stats(time, bot);
+ 	}
+ 
++	// same thing a key press does, minus the input: combo, pop up, splash, sing anim
++	function botPlay(time:Float):Void
++	{
++		if(game.endingSong) return;
++		// if playstate still holds real Note objects it judges them itself, only
++		// the thrc driven notefield charts have none
++		if(game.notes != null && game.notes.length > 1) return;
++		var keys:Int = store.keys;
++		for(k in 0...keys) {
++			var l:Int = keys + k;
++			var guard:Int = 0;
++			while(guard < 256) {
++				guard++;
++				var t:Float = peek(l);
++				if(t > time) break;
++				if(!press(k, t)) break;
++			}
++		}
++	}
++
+ 	function play(elapsed:Float, time:Float):Void
+ 	{
+ 		var keys:Int = store.keys;
+@@ -386,11 +417,30 @@ class Playfield
+ 			// under the strums, or above them on downscroll
+ 			var y:Float = ClientPrefs.data.downScroll ? layer.strumY - oppTxt.height - 10 : layer.strumY + 135;
+ 			oppTxt.y = playerTxt.y = y;
+-		} else if(bot && game.scoreTxt != null && (ClientPrefs.data.showNoteCount || ClientPrefs.data.showNPS)) {
++		} else if(bot && ClientPrefs.data.bottomBarMode == 'Simple' && game.scoreTxt != null && (ClientPrefs.data.showNoteCount || ClientPrefs.data.showNPS)) {
+ 			var line:String = statLine('', chartNotesPassed, store.totals[NoteStore.PLAYER], chartNPS, chartMaxNPS, ' | ');
+ 			if(game.scoreTxt.text != line) game.scoreTxt.text = line;
+ 		}
+ 
++		if(fullTxt != null) {
++			var g:PlayState = game;
++			var sicks:Int = g.ratingsData[0].hits;
++			var goods:Int = g.ratingsData[1].hits;
++			var bads:Int = g.ratingsData[2].hits;
++			var shits:Int = g.ratingsData[3].hits;
++			var s:String = 'Total Notes Hit: ' + num(chartNotesPassed)
++				+ '\nMax Combo: ' + g.combo
++				+ '\nSicks: ' + num(sicks)
++				+ '\nGoods: ' + num(goods)
++				+ '\nBads: ' + num(bads)
++				+ '\nShits: ' + num(shits)
++				+ '\nMisses: ' + num(g.songMisses)
++				+ '\nNPS: ' + chartNPS + '/' + chartMaxNPS
++				+ '\nOpponent Notes Hit: ' + num(oppChartNotesPassed)
++				+ '\nOpponent NPS: ' + oppChartNPS + '/' + oppChartMaxNPS;
++			if(fullTxt.text != s) fullTxt.text = s;
++		}
++
+ 		if(statsTxt != null) {
+ 			var s:String = 'Rendered Notes: ' + num(layer.drawnNotes) + ' (Max ' + num(layer.maxDrawn) + ')'
+ 				+ '\nSkipped: ' + num(layer.skippedNotes)
 diff --git a/source/notefield/chart/ChartLoader.hx b/source/notefield/chart/ChartLoader.hx
 index 9a14ad5..0a9334f 100644
 --- a/source/notefield/chart/ChartLoader.hx
@@ -76,11 +253,15 @@ index 9a14ad5..0a9334f 100644
  				}
  			}
 diff --git a/source/notefield/play/NoteLayer.hx b/source/notefield/play/NoteLayer.hx
-index 49ab441..d6966b2 100644
+index 49ab441..4c46024 100644
 --- a/source/notefield/play/NoteLayer.hx
 +++ b/source/notefield/play/NoteLayer.hx
-@@ -25,6 +25,10 @@ class NoteLayer extends FlxBasic
- 	public var skipPx:Float = 1;
+@@ -22,9 +22,13 @@ class NoteLayer extends FlxBasic
+ 	public var downscroll:Bool = false;
+ 	public var pxPerMs:Float = 0.45;
+ 
+-	public var skipPx:Float = 1;
++	public var skipPx:Float = 0;
  	public var smooth:Bool = false;
  
 +	// one quad batch, no depth: whichever quad is submitted last is the one you see.
@@ -90,20 +271,107 @@ index 49ab441..d6966b2 100644
  	public var strumX:Array<Float> = [];
  	public var strumY:Float = 50;
  
-@@ -64,6 +68,12 @@ class NoteLayer extends FlxBasic
+@@ -64,6 +68,27 @@ class NoteLayer extends FlxBasic
  	var lastHit:Array<Float> = [];
  	var lastLen:Array<Float> = [];
  
++	// sustain splash / hold cover, ported from P-Slice's SustainSplash: the cover
++	// loops over the held arrow and plays its end anim once you let go. it lives on
++	// its own texture so the note atlas pack stays untouched.
++	public var holdCover:Bool = true;
++	var hcGraphic:FlxGraphic = null;
++	var hcHold:Array<FlxFrame> = [];
++	var hcEnd:Array<FlxFrame> = [];
++	var hcQf:Array<FlxFrame> = [];
++	var hcQtr:Vector<Float> = new Vector<Float>();
++	var hcN:Int = 0;
++	var hcHeld:Array<Bool> = [];
++	var hcEndAt:Array<Float> = [];
++
 +	// per lane staging: one quad batch has no depth, so submission order IS the layer
 +	// order. the closest note has to go in last or the far ones cover it.
 +	var lqId:Array<Int> = [];
 +	var lqTr:Array<Float> = [];
++	var lqG:Array<Int> = [];
++	var lqGroup:Int = 0;
 +	var lqN:Int = 0;
 +
  	// manual play, Playfield fills these
  	public var manual:Bool = false;
  	public var nearY:Float = 0;
-@@ -126,6 +136,43 @@ class NoteLayer extends FlxBasic
+@@ -97,12 +122,71 @@ class NoteLayer extends FlxBasic
+ 			pressT.push(Math.NEGATIVE_INFINITY);
+ 			pressed.push(false);
+ 			hits.push([]);
++			hcHeld.push(false);
++			hcEndAt.push(Math.NEGATIVE_INFINITY);
+ 		}
+ 	}
+ 
+ 	inline function mine(l:Int):Bool
+ 		return manual && l >= store.keys;
+ 
++	// holdCover-<skin> from assets/images/holdCovers, same files P-Slice ships
++	public function loadHoldCover(skin:String):Void
++	{
++		hcHold = [];
++		hcEnd = [];
++		hcGraphic = null;
++		if(skin == null || skin == 'None') return;
++		var af = Paths.getSparrowAtlas('holdCovers/holdCover-' + skin);
++		if(af == null) return;
++		var g:FlxGraphic = af.parent;
++		if(g == null) return;
++		g.persist = true;
++		g.destroyOnNoUse = false;
++		hcGraphic = g;
++		for(f in af.frames) {
++			var n:String = f.name;
++			if(n.indexOf('end') >= 0) hcEnd.push(f);
++			else hcHold.push(f);
++		}
++	}
++
++	inline function hcQuad(f:FlxFrame, x:Float, y:Float, sx:Float, sy:Float):Void
++	{
++		if(f == null) return;
++		var o:Int = hcN * 6;
++		hcQf[hcN] = f;
++		hcQtr[o] = sx;
++		hcQtr[o + 1] = 0;
++		hcQtr[o + 2] = 0;
++		hcQtr[o + 3] = sy;
++		hcQtr[o + 4] = x;
++		hcQtr[o + 5] = y;
++		hcN++;
++	}
++
++	function drawHoldCover(l:Int, t:Float):Void
++	{
++		if(!holdCover || hcGraphic == null || hcHold.length == 0) return;
++		if(!splashPlayer && manual && l >= store.keys) return;
++		var cx:Float = centreX(l);
++		var holding:Bool = lastLen[l] > 0 && lastHit[l] + lastLen[l] > t;
++		if(holding) {
++			hcHeld[l] = true;
++			hcEndAt[l] = lastHit[l] + lastLen[l];
++			var f:Int = Std.int((t - lastHit[l]) / 1000 * CONFIRM_FPS) % hcHold.length;
++			var fr:FlxFrame = hcHold[f];
++			hcQuad(fr, cx - fr.sourceSize.x / 2, strumY - fr.sourceSize.y / 2, 1, 1);
++		} else if(hcHeld[l]) {
++			var since:Float = t - hcEndAt[l];
++			var f:Int = Std.int(since / 1000 * CONFIRM_FPS);
++			if(hcEnd.length > 0 && f < hcEnd.length) {
++				var fr:FlxFrame = hcEnd[f];
++				hcQuad(fr, cx - fr.sourceSize.x / 2, strumY - fr.sourceSize.y / 2, 1, 1);
++			} else hcHeld[l] = false;
++		}
++	}
++
+ 	public function setOpponentAlpha(a:Float):Void
+ 		tint[NoteStore.OPP].alphaMultiplier = a;
+ 
+@@ -126,6 +210,56 @@ class NoteLayer extends FlxBasic
  		if (id >= 0) quad(id, cx - skin.tileW[id] / 2, cy - skin.tileH[id] / 2, 1, 1);
  	}
  
@@ -113,6 +381,7 @@ index 49ab441..d6966b2 100644
 +		if (id < 0) return;
 +		var o:Int = lqN * 5;
 +		lqId[lqN] = id;
++		lqG[lqN] = lqGroup;
 +		lqTr[o] = sx;
 +		lqTr[o + 1] = sy;
 +		lqTr[o + 2] = x;
@@ -125,43 +394,70 @@ index 49ab441..d6966b2 100644
 +		if (id >= 0) laneQuad(id, cx - skin.tileW[id] / 2, cy - skin.tileH[id] / 2, 1, 1);
 +	}
 +
-+	// flush back to front, so what was staged last (the closest note) ends up on top
++	inline function pushStaged(i:Int):Void
++	{
++		var o:Int = i * 5;
++		quad(lqId[i], lqTr[o + 2], lqTr[o + 3], lqTr[o], lqTr[o + 1]);
++	}
++
++	// flush back to front, so what was staged last (the closest note) ends up on top.
++	// a note stages its hold body first and its head last, so the reversal has to
++	// happen between notes only -- reversing inside a note puts the body over the head.
 +	function flushLane():Void
 +	{
 +		if (nearNoteOnTop) {
 +			var i:Int = lqN;
 +			while (i > 0) {
-+				i--;
-+				var o:Int = i * 5;
-+				quad(lqId[i], lqTr[o + 2], lqTr[o + 3], lqTr[o], lqTr[o + 1]);
++				var g:Int = lqG[i - 1];
++				var s:Int = i - 1;
++				while (s > 0 && lqG[s - 1] == g) s--;
++				var j:Int = s;
++				while (j < i) {
++					pushStaged(j);
++					j++;
++				}
++				i = s;
 +			}
 +		} else {
-+			for (i in 0...lqN) {
-+				var o:Int = i * 5;
-+				quad(lqId[i], lqTr[o + 2], lqTr[o + 3], lqTr[o], lqTr[o + 1]);
-+			}
++			for (i in 0...lqN) pushStaged(i);
 +		}
 +		lqN = 0;
++		lqGroup = 0;
 +	}
 +
  	public function render(songTime:Float):Void
  	{
  		drawnNotes = 0;
-@@ -252,8 +299,10 @@ class NoteLayer extends FlxBasic
+@@ -154,6 +288,11 @@ class NoteLayer extends FlxBasic
+ 			transforms.length = quads * 6;
+ 			sideQuads[side] = quads;
+ 		}
++		// hold covers on their own texture, after the note batch
++		hcN = 0;
++		if(hcGraphic != null && holdCover && splashPlayer) {
++			for (k in 0...keys) drawHoldCover(keys + k, songTime);
++		}
+ 		if(drawnNotes > maxDrawn) maxDrawn = drawnNotes;
+ 		if(skippedNotes > maxSkipped) maxSkipped = skippedNotes;
+ 		if(mergedNotes > maxMerged) maxMerged = mergedNotes;
+@@ -252,8 +391,11 @@ class NoteLayer extends FlxBasic
  		var noteId:Int = skin.note[k];
  		var holds:Bool = drawHolds && skin.holdPiece[k] >= 0;
  
 -		if(holds && lastLen[l] > 0 && lastHit[l] + lastLen[l] > songTime)
 +		if(holds && lastLen[l] > 0 && lastHit[l] + lastLen[l] > songTime) {
++			lqGroup++;
  			hold(k, cx, sy, songTime, lastHit[l] + lastLen[l], tEnd, songTime, dir);
 +			flushLane(); // the body being held stays at the bottom of this lane
 +		}
  
  		// player notes keep going till they leave the screen, hit ones get skipped
  		var own:Bool = mine(l);
-@@ -294,13 +343,14 @@ class NoteLayer extends FlxBasic
+@@ -293,14 +435,16 @@ class NoteLayer extends FlxBasic
+ 					continue;
  				}
  				var y:Float = sy + dir * (t - songTime) * pxPerMs;
++				lqGroup++;
  				if(lens != null && lens[i] > 0) hold(k, cx, y, t, t + lens[i], tEnd, songTime, dir);
 -				centred(noteId, cx, y);
 +				laneCentred(noteId, cx, y);
@@ -175,7 +471,7 @@ index 49ab441..d6966b2 100644
  	}
  
  	function hold(k:Int, cx:Float, fromY:Float, fromT:Float, endT:Float, tEnd:Float, songTime:Float, dir:Float):Void
-@@ -313,15 +363,15 @@ class NoteLayer extends FlxBasic
+@@ -313,15 +457,15 @@ class NoteLayer extends FlxBasic
  		var len:Float = (stopT - fromT) * pxPerMs;
  		if(len >= 0.5) {
  			var y:Float = dir > 0 ? fromY : fromY - len;
@@ -194,3 +490,282 @@ index 49ab441..d6966b2 100644
  		}
  	}
  
+@@ -360,6 +504,14 @@ class NoteLayer extends FlxBasic
+ 					item.addQuad(frames[ids[q]], mtx, ct);
+ 				}
+ 			}
++			if(hcGraphic != null && hcN > 0) {
++				var hitem:FlxDrawQuadsItem = cam.startQuadBatch(hcGraphic, false, false, null, smooth, null);
++				for (q in 0...hcN) {
++					var o:Int = q * 6;
++					mtx.setTo(hcQtr[o], hcQtr[o + 1], hcQtr[o + 2], hcQtr[o + 3], hcQtr[o + 4], hcQtr[o + 5]);
++					hitem.addQuad(hcQf[q], mtx, tint[NoteStore.PLAYER]);
++				}
++			}
+ 		}
+ 	}
+ 
+diff --git a/source/options/GameplaySettingsSubState.hx b/source/options/GameplaySettingsSubState.hx
+index cd54491..6aa05f6 100644
+--- a/source/options/GameplaySettingsSubState.hx
++++ b/source/options/GameplaySettingsSubState.hx
+@@ -116,6 +116,13 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 		option.changeValue = 0.1;
+ 		addOption(option);
+ 
++		var option:Option = new Option('Bottom Bar:',
++			"Which numbers the bottom bar shows.\nPE073 = Score / Misses / Combo / NPS / Rating, bot shows Notes instead\nSimple = the official single line\nHRK = Notes (opponent + player) then your HP\nJSE = same as PE073 when playing, bot marks itself",
++			'bottomBarMode',
++			STRING,
++			['PE073', 'Simple', 'HRK', 'JSE']);
++		addOption(option);
++
+ 		var option:Option = new Option('Show Note Count',
+ 			'If checked, shows how many notes passed out of the total.',
+ 			'showNoteCount',
+@@ -128,10 +135,11 @@ class GameplaySettingsSubState extends BaseOptionsMenu
+ 			BOOL);
+ 		addOption(option);
+ 
+-		var option:Option = new Option('Show Opponent Stats',
+-			"If checked, also shows the opponent's notes and NPS,\nplus both sides added together.\nFollows Show Note Count and Show NPS.",
+-			'showOppStats',
+-			BOOL);
++		var option:Option = new Option('Side Stats:',
++			"What the side readouts show.\nOff = nothing\nSides = opponent notes/NPS on the left, yours on the right\nFull = the full PE073 left column (hits, combo, every judgment, misses, NPS, opponent)",
++			'sideStats',
++			STRING,
++			['Off', 'Sides', 'Full']);
+ 		addOption(option);
+ 
+ 		var option:Option = new Option('Show All Songs',
+diff --git a/source/options/VisualsSettingsSubState.hx b/source/options/VisualsSettingsSubState.hx
+index 6c19aff..f9b3f6f 100644
+--- a/source/options/VisualsSettingsSubState.hx
++++ b/source/options/VisualsSettingsSubState.hx
+@@ -169,6 +169,36 @@ class VisualsSettingsSubState extends BaseOptionsMenu
+ 			BOOL);
+ 		addOption(option);
+ 
++		var covers:Array<String> = Mods.mergeAllTextsNamed('images/holdCovers/list.txt');
++		if(covers.length > 0)
++		{
++			if(!covers.contains(ClientPrefs.data.holdCover)) ClientPrefs.data.holdCover = 'Vanilla';
++			var option:Option = new Option('Hold Cover:',
++				"Sustain splash drawn over a held arrow, the same holdCover files P-Slice uses.\n'None' turns it off.",
++				'holdCover',
++				STRING,
++				covers);
++			addOption(option);
++		}
++
++		var option:Option = new Option('Show Rating Art',
++			"If unchecked, the Sick/Good/Bad pop up never shows. Score and accuracy are not touched",
++			'showRatingArt',
++			BOOL);
++		addOption(option);
++
++		var option:Option = new Option('Show Combo Art',
++			"If unchecked, the combo word and its numbers never show. Score and accuracy are not touched",
++			'showComboArt',
++			BOOL);
++		addOption(option);
++
++		var option:Option = new Option('Combo Art On Opponent',
++			"If checked, the pop up rating and combo art also fire on the opponent's arrows. Only the pop ups are added, your score and accuracy stay the same",
++			'comboOnOpponent',
++			BOOL);
++		addOption(option);
++
+ 		super();
+ 		add(notes);
+ 		add(splashes);
+diff --git a/source/states/PlayState.hx b/source/states/PlayState.hx
+index 348d65a..6f251b8 100644
+--- a/source/states/PlayState.hx
++++ b/source/states/PlayState.hx
+@@ -1303,6 +1303,21 @@ class PlayState extends MusicBeatState
+         callOnScripts( 'onUpdateScore', [miss] );
+     }
+ 
++    // numbers pulled straight off the thrc notefield when it exists
++    public function bottomBarNums( ):Array<Float>
++    {
++        if( playfield == null )
++            return [0, 0, 0, 0, 0, 0];
++        return [
++            Std.int( playfield.chartNPS ),
++            Std.int( playfield.chartMaxNPS ),
++            Std.int( playfield.chartNotesPassed ),
++            Std.int( playfield.oppChartNotesPassed ),
++            Std.int( playfield.oppChartNPS ),
++            Std.int( playfield.oppChartMaxNPS )
++        ];
++    }
++
+     public dynamic function updateScoreText( )
+     {
+         var str:String = Language.getPhrase( 'rating_$ratingName', ratingName );
+@@ -1317,6 +1332,43 @@ class PlayState extends MusicBeatState
+             tempScore = Language.getPhrase( 'score_text', 'Score: {1} | Misses: {2} | Rating: {3}', [songScore, songMisses, str] );
+         else
+             tempScore = Language.getPhrase( 'score_text_instakill', 'Score: {1} | Rating: {2}', [songScore, str] );
++
++        // bottom bar layouts, one per engine line the user asked for
++        var n:Array<Float> = bottomBarNums( );
++        // health 0..2, bar full = 100%
++        var hpPct:Int = Std.int( Math.max( 0, Math.min( 1, health / 2 ) ) * 100 );
++        var hpSeg:String = 'HP: ' + hpPct + '%';
++        var npsSeg:String = ' | NPS/Max: ' + Std.int( n[0] ) + '/' + Std.int( n[1] );
++        var notesSeg:String = ' | Notes: ' + Std.int( n[3] ) + ' + ' + Std.int( n[2] ) + ' = ' + Std.int( n[2] + n[3] );
++        switch( ClientPrefs.data.bottomBarMode )
++        {
++            case 'Simple':
++                // official single line, tempScore as is
++
++            case 'HRK':
++                // playing keeps the official line and only tags the HP on the end,
++                // the notes readout is the bot side's
++                if( cpuControlled )
++                    tempScore = 'Notes: ' + Std.int( n[3] ) + ' + ' + Std.int( n[2] ) + ' = ' + Std.int( n[2] + n[3] ) + ' | ' + hpSeg;
++                else
++                    tempScore += ' | ' + hpSeg;
++
++            case 'JSE':
++                if( cpuControlled )
++                    // JSE bot line: every field carries the Bot prefix, Botplay at the end
++                    tempScore = 'Bot Score: ' + songScore
++                        + ' | Bot Combo: ' + combo
++                        + ' | Bot NPS/Max: ' + Std.int( n[0] ) + '/' + Std.int( n[1] )
++                        + ' | Botplay Mode';
++                else
++                    tempScore = 'Score: ' + songScore + ' | Misses: ' + songMisses + ' | Combo: ' + combo + npsSeg + ' | Rating: ' + str;
++
++            default: // PE073
++                if( cpuControlled )
++                    tempScore = 'Score: ' + songScore + ' | Combo: ' + combo + npsSeg + notesSeg;
++                else
++                    tempScore = 'Score: ' + songScore + ' | Misses: ' + songMisses + ' | Combo: ' + combo + npsSeg + ' | Rating: ' + str;
++        }
+         scoreTxt.text = tempScore;
+     }
+ 
+@@ -2959,7 +3011,7 @@ class PlayState extends MusicBeatState
+     }
+ 
+     // playfield hits have no note, just the diff
+-    private function popUpScore( note:Note = null, diff:Float = 0 ):Rating
++    private function popUpScore( note:Note = null, diff:Float = 0, visualOnly:Bool = false ):Rating
+     {
+         var noteDiff:Float = note != null ? Math.abs( note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset ) : diff;
+         vocals.volume = 1;
+@@ -2983,9 +3035,10 @@ class PlayState extends MusicBeatState
+         // tryna do MS based judgment due to popular demand
+         var daRating:Rating = Conductor.judgeNote( ratingsData, noteDiff / playbackRate );
+ 
+-        totalNotesHit += daRating.ratingMod;
++        if( !visualOnly )
++            totalNotesHit += daRating.ratingMod;
+         var counts:Bool = note == null || !note.ratingDisabled;
+-        if( counts )
++        if( counts && !visualOnly )
+             daRating.hits++;
+         if( note != null )
+         {
+@@ -2996,7 +3049,7 @@ class PlayState extends MusicBeatState
+         }
+         score = daRating.score;
+ 
+-        if( !cpuControlled )
++        if( !cpuControlled && !visualOnly )
+         {
+             songScore += score;
+             if( counts )
+@@ -3022,7 +3075,7 @@ class PlayState extends MusicBeatState
+         rating.acceleration.y = 550 * playbackRate * playbackRate;
+         rating.velocity.y -= FlxG.random.int( 140, 175 ) * playbackRate;
+         rating.velocity.x -= FlxG.random.int( 0, 10 ) * playbackRate;
+-        rating.visible = (!ClientPrefs.data.hideHud && showRating);
++        rating.visible = (!ClientPrefs.data.hideHud && ClientPrefs.data.showRatingArt && showRating);
+         rating.x += ClientPrefs.data.comboOffset[0];
+         rating.y -= ClientPrefs.data.comboOffset[1];
+         rating.antialiasing = antialias;
+@@ -3032,7 +3085,7 @@ class PlayState extends MusicBeatState
+         comboSpr.x = placement;
+         comboSpr.acceleration.y = FlxG.random.int( 200, 300 ) * playbackRate * playbackRate;
+         comboSpr.velocity.y -= FlxG.random.int( 140, 160 ) * playbackRate;
+-        comboSpr.visible = (!ClientPrefs.data.hideHud && showCombo);
++        comboSpr.visible = (!ClientPrefs.data.hideHud && ClientPrefs.data.showComboArt && showCombo);
+         comboSpr.x += ClientPrefs.data.comboOffset[0];
+         comboSpr.y -= ClientPrefs.data.comboOffset[1];
+         comboSpr.antialiasing = antialias;
+@@ -3076,7 +3129,7 @@ class PlayState extends MusicBeatState
+             numScore.acceleration.y = FlxG.random.int( 200, 300 ) * playbackRate * playbackRate;
+             numScore.velocity.y -= FlxG.random.int( 140, 160 ) * playbackRate;
+             numScore.velocity.x = FlxG.random.float( -5, 5 ) * playbackRate;
+-            numScore.visible = !ClientPrefs.data.hideHud;
++            numScore.visible = !ClientPrefs.data.hideHud && ClientPrefs.data.showComboArt;
+             numScore.antialiasing = antialias;
+ 
+             // if (combo >= 10 || combo == 0)
+@@ -3088,7 +3141,7 @@ class PlayState extends MusicBeatState
+                 {
+                     numScore.destroy( );
+                 },
+-                startDelay: Conductor.crochet * 0.002 / playbackRate
++                startDelay: Conductor.fxCrochet * 0.002 / playbackRate
+             } );
+ 
+             daLoop++;
+@@ -3097,7 +3150,7 @@ class PlayState extends MusicBeatState
+         }
+         comboSpr.x = xThing + 50;
+         FlxTween.tween( rating, {alpha: 0}, 0.2 / playbackRate, {
+-            startDelay: Conductor.crochet * 0.001 / playbackRate
++            startDelay: Conductor.fxCrochet * 0.001 / playbackRate
+         } );
+ 
+         FlxTween.tween( comboSpr, {alpha: 0}, 0.2 / playbackRate, {
+@@ -3106,7 +3159,7 @@ class PlayState extends MusicBeatState
+                 comboSpr.destroy( );
+                 rating.destroy( );
+             },
+-            startDelay: Conductor.crochet * 0.002 / playbackRate
++            startDelay: Conductor.fxCrochet * 0.002 / playbackRate
+         } );
+         return daRating;
+     }
+@@ -3483,7 +3536,7 @@ class PlayState extends MusicBeatState
+ 
+         if( opponentVocals.length <= 0 )
+             vocals.volume = 1;
+-        strumPlayAnim( true, Std.int( Math.abs( note.noteData ) ), Conductor.stepCrochet * 1.25 / 1000 / playbackRate );
++        strumPlayAnim( true, Std.int( Math.abs( note.noteData ) ), Conductor.fxStepCrochet * 1.25 / 1000 / playbackRate );
+         note.hitByOpponent = true;
+ 
+         stagesFunc( function( stage:BaseStage )stage.opponentNoteHit( note ) );
+@@ -3498,7 +3551,15 @@ class PlayState extends MusicBeatState
+         codenameHit( note, Std.int( Math.abs( note.noteData ) ), false, true );
+ 
+         if( !note.isSustainNote )
++        {
++            if( ClientPrefs.data.comboOnOpponent && !note.ignoreNote && !note.noAnimation )
++            {
++                if( combo < 2147483647 )
++                    combo++;
++                popUpScore( null, Math.abs( note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset ), true );
++            }
+             invalidateNote( note );
++        }
+     }
+ 
+     public function goodNoteHit( note:Note ):Void
+@@ -3573,7 +3634,7 @@ class PlayState extends MusicBeatState
+                     spr.playConfirm( );
+             }
+             else
+-                strumPlayAnim( false, Std.int( Math.abs( note.noteData ) ), Conductor.stepCrochet * 1.25 / 1000 / playbackRate );
++                strumPlayAnim( false, Std.int( Math.abs( note.noteData ) ), Conductor.fxStepCrochet * 1.25 / 1000 / playbackRate );
+             vocals.volume = 1;
+ 
+             if( !note.isSustainNote )
