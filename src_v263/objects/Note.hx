@@ -2,7 +2,7 @@ package objects;
 
 import backend.animation.PsychAnimationController;
 import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.FlxGraphic;
+import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
 import backend.NoteTypesConfig;
 

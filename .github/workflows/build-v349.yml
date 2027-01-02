@@ -177,4 +177,4 @@ jobs:
           name: PE073 v349 build ${{ github.run_number }}
           body: "v349 (base v321): note splash + hold splash never rendered (dead pool objects) fixed"
           files: Psych073_v349_bin.zip
-# retrigger: 2027-01-02 v349 splash lane-index clamp
+# retrigger: 2027-01-02 v349c fix flixel.FlxGraphic import
