@@ -1,4 +1,4 @@
-# v336 build (retrigger 2) — chip灰走渲染 + 列距4/n
+# v337 build — 接 PE:EK 图集(NOTE_assets-ek) + EK 键位表/配色/列距/自适应缩放
 # v334 build — 修多K错色：不再整体关noteRGB着色器 + 调色板索引改colorIdx + 解列号>4的取色门限
 # v333 build — 多K：chip列(灰圆Note+原色接键)、方向/颜色按LANE_DIR、唱歌方向回到EK_SING表
 # v321b build — 修 v319 遗留的 Float→Int 类型错误（Note/StrumNote/NoteSplash 的 % 取模）
@@ -63,6 +63,7 @@ jobs:
           rem v333：多K 的 chip 灰版图集（下落 Note 用）—— 必须进包，否则 chip 列退回原色 chip
           xcopy /E /I /Y res_v263\images\noteSkins engine\assets\shared\images\noteSkins > nul
           if not exist engine\assets\shared\images\noteSkins\NOTE_assets-chip-gray.png echo CHIPGRAY_MISSING
+          if not exist engine\assets\shared\images\noteSkins\NOTE_assets-ek.png echo EKATLAS_MISSING
           if not exist engine\assets\shared\images\noteSplashes\holdSplashes\holdSplash.png echo HOLDSPLASH_MISSING
         shell: cmd
 

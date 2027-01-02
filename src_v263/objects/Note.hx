@@ -178,6 +178,18 @@ class Note extends FlxSprite
 
 	public function defaultRGB()
 	{
+		// v337：EK 图集 —— r=主色 / g=白高光 / b=描边，按列的音符索引取
+		if (MultiK.ekOn())
+		{
+			var eIdx:Int = MultiK.ekIdx(Std.int(Math.abs(noteData)));
+			rgbShader.r = MultiK.ekInner(eIdx);
+			rgbShader.g = 0xFFFFFFFF;
+			rgbShader.b = MultiK.ekOutline(eIdx);
+			spApplyNoShader();        // 只受玩家「无着色器渲染」影响
+			color = 0xFFFFFFFF;
+			return;
+		}
+
 		// v336：chip 列的灰由着色器算（遮罩三通道和为 1 → R=G=B 即纯灰），不再挂烤好的灰图
 		if (MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))) && MultiK.useShader())
 		{
@@ -286,7 +298,10 @@ class Note extends FlxSprite
 		if(noteData > -1) {
 			texture = '';
 			var chipGrayNote:Bool = MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))) && MultiK.useShader();
-			rgbShader = new RGBShaderReference(this, chipGrayNote ? initializeChipGrayShader(noteData) : initializeGlobalRGBShader(noteData));
+			// v337：EK 模式所有列（含长条）都吃 EK 的 18 组配色，按音符索引取
+			rgbShader = new RGBShaderReference(this, MultiK.ekOn()
+				? initializeEkShader(MultiK.ekIdx(Std.int(Math.abs(noteData))))
+				: (chipGrayNote ? initializeChipGrayShader(noteData) : initializeGlobalRGBShader(noteData)));
 			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;   // v334：多 K 不再整体关着色器（否则方向列退化成 R/G/B 遮罩，4K 也错色）
 
 			x += swagWidth * (noteData);
@@ -359,6 +374,24 @@ class Note extends FlxSprite
 	 *  所以 chip 灰单独开一组，接键照旧拿原色。 */
 	public static var chipGrayShaders:Array<RGBPalette> = [];
 
+	/** v337：EK 图集的调色板，按**音符索引 0–17** 一份（r=主色 / g=白色高光 / b=描边）。 */
+	public static var ekShaders:Array<RGBPalette> = [];
+
+	public static function initializeEkShader(idx:Int)
+	{
+		var i:Int = idx % 18;
+		if (i < 0) i += 18;
+		if (ekShaders[i] == null)
+		{
+			var p:RGBPalette = new RGBPalette();
+			p.r = MultiK.ekInner(i);
+			p.g = 0xFFFFFFFF;
+			p.b = MultiK.ekOutline(i);
+			ekShaders[i] = p;
+		}
+		return ekShaders[i];
+	}
+
 	public static function initializeChipGrayShader(lane:Int)
 	{
 		if (chipGrayShaders[lane] == null)
@@ -407,8 +440,16 @@ class Note extends FlxSprite
 				skin = defaultNoteSkin + postfix;
 		}
 
+		// v337：EK 模式一律挂 EK 图集（含 rombus / circle，长条也用它的 hold piece / hold end）
+		if (MultiK.ekOn())
+		{
+			var ekSkin:String = 'noteSkins/' + MultiK.EK_SKIN;
+			var ekFile:String = (PlayState.isPixelStage ? 'pixelUI/' : '') + ekSkin + '.png';
+			if (Paths.fileExists('images/' + ekFile, IMAGE)) skin = ekSkin;
+		}
+
 		// v326：chip 列（无方向的居中列）的箭头头部改挂 chip 图集；长条/尾段仍用材质包
-		if (MultiK.on() && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))))
+		if (MultiK.on() && MultiK.ekOn() == false && !isSustainNote && MultiK.isChipLane(Std.int(Math.abs(noteData))))
 		{
 			// v336：着色器模式挂**原遮罩** chip（灰靠渲染算出来）；玩家开了「无着色器渲染」才退烤好的灰图
 			var pix:String = (PlayState.isPixelStage ? 'pixelUI/' : '');
@@ -495,8 +536,10 @@ class Note extends FlxSprite
 		// v319：多 K 的列可能超过 4（chip 皮肤按颜色命名帧），皮肤里没有这一列的颜色就退回 4 色命名
 		// v330：多 K 的图形/帧名跟着列方向（LANE_DIR）走，不再用列号取模，否则方向和颜色会错位
 		var _lane:Int = Std.int(Math.abs(noteData));
-		var colName:String = colArray[MultiK.on() ? MultiK.colorIdx(_lane) : (_lane % colArray.length)];
-		var colSafe:String = colArray[MultiK.colorIdx(_lane) % 4];
+		var colName:String = MultiK.ekOn()
+			? MultiK.ekShape(MultiK.ekIdx(_lane))
+			: colArray[MultiK.on() ? MultiK.colorIdx(_lane) : (_lane % colArray.length)];
+		var colSafe:String = MultiK.ekOn() ? colName : colArray[MultiK.colorIdx(_lane) % 4];
 		colAnim = colName;
 
 		// v326：EK 字母图集那套已作废，帧名一律按 <颜色>0 / <颜色> hold piece 走

@@ -54,8 +54,9 @@ class MultiK
 	}
 
 	/** 箭头缩放：n < 4 保持 1.0，n >= 4 用 4/n */
-	public static inline function arrowScale(n:Int = -1):Float
+	public static function arrowScale(n:Int = -1):Float
 	{
+		if (ekOn()) return ekScale();            // v337：EK 模式按 EK 的自适应缩放
 		var c:Int = n < 0 ? laneCount() : n;
 		return c < 4 ? 1.0 : 4.0 / c;
 	}
@@ -64,6 +65,140 @@ class MultiK
 	 *  v320：喷溅的图集帧本身很大，不跟着缩的话 9K 下会把邻列整个糊住。 */
 	public static inline function splashScale():Float
 		return arrowScale();
+
+	// ===== v337：PE:EK 图集 + EK 的键位表 / 摆放 =====
+
+	/** 运行时探测：images/noteSkins/NOTE_assets-ek.png 存在就整条切 EK 方案
+	 *  （图集、每列图形、配色、列距全都按 EK 的 extrakeys.json 来）。 */
+	public static var ekAtlas:Bool = false;
+	public static inline var EK_SKIN:String = 'NOTE_assets-ek';
+
+	public static inline function ekOn():Bool
+		return on() && ekAtlas;
+
+	/** EK 的 keys[mania].notes（mania = 键数-1）：每列用哪个音符索引 0–17 */
+	static var EK_KEYS:Array<Array<Int>> = [
+		[4],                                                       // 1K
+		[0, 3],                                                    // 2K
+		[0, 4, 3],                                                 // 3K
+		[0, 1, 2, 3],                                              // 4K
+		[0, 1, 4, 2, 3],                                           // 5K
+		[0, 2, 3, 5, 1, 8],                                        // 6K
+		[0, 2, 3, 4, 5, 1, 8],                                     // 7K
+		[0, 1, 2, 3, 5, 6, 7, 8],                                  // 8K
+		[0, 1, 2, 3, 4, 5, 6, 7, 8],                               // 9K
+		[0, 1, 2, 3, 4, 13, 5, 6, 7, 8],                           // 10K
+		[0, 1, 2, 3, 9, 4, 12, 5, 6, 7, 8],                        // 11K
+		[0, 1, 2, 3, 9, 10, 11, 12, 5, 6, 7, 8],                   // 12K
+		[0, 1, 2, 3, 9, 10, 13, 11, 12, 5, 6, 7, 8],               // 13K
+		[0, 1, 2, 3, 9, 10, 4, 13, 11, 12, 5, 6, 7, 8],            // 14K
+		[0, 1, 2, 3, 9, 10, 4, 13, 4, 11, 12, 5, 6, 7, 8],         // 15K
+		[0, 1, 2, 3, 9, 10, 11, 12, 14, 15, 16, 17, 5, 6, 7, 8],   // 16K
+		[0, 1, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 5, 6, 7, 8], // 17K
+		[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] // 18K
+	];
+
+	/** 18 个索引 → 下落帧名前缀（帧名 = 名字 + '0000'） */
+	static var EK_SHAPE:Array<String> = ['purple', 'blue', 'green', 'red', 'rombus',
+		'purple', 'blue', 'green', 'red',
+		'circle', 'circle', 'circle', 'circle', 'circle', 'circle', 'circle', 'circle', 'circle'];
+
+	/** 18 个索引 → 接键静态帧（arrow + 这个） */
+	static var EK_STRUM:Array<String> = ['LEFT', 'DOWN', 'UP', 'RIGHT', 'ROMBUS',
+		'LEFT', 'DOWN', 'UP', 'RIGHT',
+		'CIRCLE', 'CIRCLE', 'CIRCLE', 'CIRCLE', 'CIRCLE', 'CIRCLE', 'CIRCLE', 'CIRCLE', 'CIRCLE'];
+
+	/** 18 个索引 → 接键动画名（动画帧 = 名字 + ' press' / ' confirm'） */
+	static var EK_ANIM:Array<String> = ['left', 'down', 'up', 'right', 'rombus',
+		'left', 'down', 'up', 'right',
+		'circle', 'circle', 'circle', 'circle', 'circle', 'circle', 'circle', 'circle', 'circle'];
+
+	/** 18 个索引 → 角色演唱方向（0 左 / 1 下 / 2 上 / 3 右） */
+	static var EK_SING_DIR:Array<Int> = [0, 1, 2, 3, 2, 0, 1, 2, 3, 0, 1, 2, 3, 2, 0, 1, 2, 3];
+
+	/** 18 个索引的主色 / 描边色（border 恒为白 FFFFFF） */
+	static var EK_INNER:Array<Int> = [0xC24B99, 0x00FFFF, 0x12FA05, 0xF9393F, 0x999999, 0xFFFF00,
+		0x8B4AFF, 0xFF0000, 0x0033FF, 0xC24B99, 0x00FFFF, 0x12FA05, 0xF9393F, 0x999999, 0xFFFF00,
+		0x8B4AFF, 0xFF0000, 0x0033FF];
+	static var EK_OUTLINE:Array<Int> = [0x3C1F56, 0x1542B7, 0x0A4447, 0x651038, 0x201E31, 0x993300,
+		0x3B177D, 0x660000, 0x000066, 0x3C1F56, 0x1542B7, 0x0A4447, 0x651038, 0x201E31, 0x993300,
+		0x3B177D, 0x660000, 0x000066];
+
+	/** 第 lane 列用哪个 EK 索引（表里没有这一档就退回 左/下/上/右） */
+	public static function ekIdx(lane:Int):Int
+	{
+		var n:Int = laneCount();
+		if (n < 1 || n > EK_KEYS.length) return ((lane % 4) + 4) % 4;
+		var tab:Array<Int> = EK_KEYS[n - 1];
+		var i:Int = lane % tab.length;
+		if (i < 0) i += tab.length;
+		return tab[i];
+	}
+
+	public static function ekShape(idx:Int):String
+	{
+		var i:Int = idx % EK_SHAPE.length;
+		if (i < 0) i += EK_SHAPE.length;
+		return EK_SHAPE[i];
+	}
+
+	public static function ekStrum(idx:Int):String
+	{
+		var i:Int = idx % EK_STRUM.length;
+		if (i < 0) i += EK_STRUM.length;
+		return EK_STRUM[i];
+	}
+
+	public static function ekAnim(idx:Int):String
+	{
+		var i:Int = idx % EK_ANIM.length;
+		if (i < 0) i += EK_ANIM.length;
+		return EK_ANIM[i];
+	}
+
+	public static function ekSing(idx:Int):Int
+	{
+		var i:Int = idx % EK_SING_DIR.length;
+		if (i < 0) i += EK_SING_DIR.length;
+		return EK_SING_DIR[i];
+	}
+
+	public static function ekInner(idx:Int):Int
+	{
+		var i:Int = idx % EK_INNER.length;
+		if (i < 0) i += EK_INNER.length;
+		return EK_INNER[i];
+	}
+
+	public static function ekOutline(idx:Int):Int
+	{
+		var i:Int = idx % EK_OUTLINE.length;
+		if (i < 0) i += EK_OUTLINE.length;
+		return EK_OUTLINE[i];
+	}
+
+	/** EK 的自适应缩放：整排宽度超过 600px 就每次 ×0.85，直到塞进去（18K 就是被它压小的） */
+	public static function ekScale():Float
+	{
+		var n:Int = laneCount();
+		if (n < 1) return 1.0;
+		var s:Float = 1.0;
+		var w:Float = objects.Note.swagWidth * n;
+		var guard:Int = 0;
+		while (w * s > 600.0 && guard < 80)
+		{
+			s *= 0.85;
+			guard++;
+		}
+		return s;
+	}
+
+	/** EK 的列距压缩：6K 起 min(4*(n-4), 8) 像素 */
+	public static function ekPad():Float
+	{
+		var n:Int = laneCount();
+		return n >= 6 ? Math.min(4.0 * (n - 4), 8.0) : 0.0;
+	}
 
 	// ===== v321：多 K 输入（第一档 #2）=====
 
@@ -127,6 +262,7 @@ class MultiK
 	public static function isChipLane(lane:Int):Bool
 	{
 		if (!on()) return false;
+		if (ekAtlas) return false;                   // v337：EK 模式没有 chip 列，中间是 rombus/circle 索引
 		var n:Int = lanes;
 		if (n > EK_MAX) return true;                 // 10K 及以上：全 chip
 		if (n < 1 || n >= CHIP_MASK.length) return false;
@@ -141,6 +277,7 @@ class MultiK
 	 *  chip 列没有方向，按列号 %4 返回 —— 只用来定它的长条颜色（1K 紫 / 3K 青 / 5K 绿 / 7K 红 / 9K 紫）。 */
 	public static function dirOf(lane:Int):Int
 	{
+		if (ekAtlas) return ekSing(ekIdx(lane));      // v337：EK 索引直接给方向
 		if (isChipLane(lane))
 		{
 			var d0:Int = lane % 4;
@@ -187,13 +324,18 @@ class MultiK
 	{
 		var n:Int = laneCount();
 		if (n < 1) n = 1;
+		// v337：EK 模式 = 单键宽 × 自适应缩放 − padding（6K 起 min(4*(n-4),8)）
+		if (ekOn()) return objects.Note.swagWidth * ekScale() - ekPad();
 		return objects.Note.swagWidth * (4.0 / n) - ekOverlap();
 	}
 
 	/** 单颗箭头的实际宽度（n<4 不缩，仍按原 4K 尺寸）。
 	 *  v336：列距已经改成 4/n，跟「箭头多大」脱钩了，长条定位和喷溅偏移必须改吃这个值。 */
 	public static function noteW():Float
+	{
+		if (ekOn()) return objects.Note.swagWidth * ekScale();
 		return objects.Note.swagWidth * arrowScale();
+	}
 
 	/** chip 灰化的亮度（0–255）。chip 的圆形遮罩三通道之和恒为 1（实测 1.000±0.001），
 	 *  所以令 R=G=B=此值，着色器乘出来的就是纯灰 —— 不用烤灰图，运行时算。 */
@@ -277,6 +419,7 @@ class MultiK
 	public static function laneTint(lane:Int):Int
 	{
 		if (!on() || ClientPrefs.data == null) return 0xFFFFFFFF;
+		if (ekAtlas) return 0xFFFFFFFF;               // v337：EK 的遮罩必须走着色器，不上顶点色
 		if (useShader()) return 0xFFFFFFFF;
 		if (laneCount() <= EK_MAX) return 0xFFFFFFFF;
 		var arr:Array<flixel.util.FlxColor> = ClientPrefs.data.arrowRGB[dirOf(lane) % 4];
@@ -298,6 +441,7 @@ class MultiK
 	 *  v333：优先用 EK 那张 EK_SING 表；表里没有这一档（或没开多 K）就退回列方向。 */
 	public static function singDir(lane:Int):Int
 	{
+		if (ekOn()) return ekSing(ekIdx(lane));        // v337：4 向图形照索引，rombus/circle 用 EK 表的 sing
 		var n:Int = lanes;
 		if (on() && n >= 1 && n < EK_SING.length)
 		{
@@ -476,6 +620,7 @@ class MultiK
 	/** 多 K 下该挂的皮肤后缀：跟玩家自己选的材质包走（chip / future / 原版都不拦） */
 	public static function skinPostfix():String
 	{
+		if (ekAtlas) return '';                       // v337：EK 图集自带全部帧，不叠玩家包后缀
 		var cp = ClientPrefs.data;
 		if (cp == null) return '';
 		if (cp.noteSkin == ClientPrefs.defaultData.noteSkin) return '';
@@ -512,10 +657,12 @@ class MultiK
 	public static function checkSkin():Bool
 	{
 		var base:String = 'images/' + objects.Note.defaultNoteSkin;
+		ekAtlas = Paths.fileExists(base + '-ek.png', AssetType.IMAGE);   // v337：NOTE_assets-ek = EK 图集
 		chipFound = Paths.fileExists(base + '-' + CHIP_SKIN + '.png', AssetType.IMAGE);
 		chipGrayFound = Paths.fileExists(base + '-' + CHIP_GRAY_SKIN + '.png', AssetType.IMAGE);
 		skinFound = chipFound;
-		if (!chipFound) trace('[MultiK] 找不到 ' + base + '-' + CHIP_SKIN + '.png，chip 列退回原皮肤');
+		if (ekAtlas) trace('[MultiK] EK 图集已启用（' + base + '-ek.png）：键位/配色/列距按 EK 的 extrakeys 表');
+		else if (!chipFound) trace('[MultiK] 找不到 ' + base + '-' + CHIP_SKIN + '.png，chip 列退回原皮肤');
 		else if (!chipGrayFound) trace('[MultiK] 找不到 ' + base + '-' + CHIP_GRAY_SKIN + '.png，着色器模式下 chip 列用原色 chip + 灰顶点色兜底');
 		return chipFound || chipGrayFound;
 	}
