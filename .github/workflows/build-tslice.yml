@@ -22,6 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Prep log dir
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path logs | Out-Null
+
       - name: Clone threadripper
         run: git clone --depth 1 https://github.com/buatedz/threadripper te
 
@@ -44,82 +48,62 @@ jobs:
         uses: actions/cache@v4
         with:
           path: C:/haxelib
-          key: haxelib-tslice-v1
+          key: haxelib-tslice-v2
 
       - name: Haxelib setup + hmm install
-        shell: cmd
+        shell: pwsh
+        continue-on-error: true
         run: |
           haxelib setup C:/haxelib
           haxelib install hmm --quiet
           cd te
-          haxelib run hmm install > ..\install.log 2>&1
-          if errorlevel 1 (
-            type ..\install.log
-            exit /b 1
-          )
-          echo INSTALL_DONE
+          haxelib run hmm install 2>&1 | Tee-Object -FilePath ../logs/install.log
+          Write-Host "install rc=$LASTEXITCODE"
 
-      - name: Lime fork submodules + rebuild cpp
+      - name: Lime fork submodules + rebuild
         shell: pwsh
+        continue-on-error: true
         run: |
-          cd C:/haxelib/lime/git
-          git submodule update --init --recursive
-          cd $env:GITHUB_WORKSPACE\te
-          haxelib run lime rebuild cpp *> ..\lime.log
-          if ($LASTEXITCODE -ne 0) { Get-Content ..\lime.log -Tail 120; Write-Host 'LIME_REBUILD_FAILED'; exit 1 }
-          Write-Host 'lime rebuilt'
+          Get-ChildItem C:/haxelib | Select-Object Name | Out-File logs/haxelib-dirs.txt
+          if (Test-Path C:/haxelib/lime/git) {
+            Push-Location C:/haxelib/lime/git
+            git submodule update --init --recursive 2>&1 | Tee-Object -FilePath $env:GITHUB_WORKSPACE\logs\lime-sub.log
+            Pop-Location
+          } else {
+            'NO_LIME_GIT_DIR' | Tee-Object -FilePath logs/lime-sub.log
+          }
+          Push-Location te
+          haxelib run lime rebuild windows 2>&1 | Tee-Object -FilePath ../logs/lime.log
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0) {
+            haxelib run lime rebuild cpp 2>&1 | Tee-Object -Append -FilePath ../logs/lime.log
+            $rc = $LASTEXITCODE
+          }
+          Pop-Location
+          Write-Host "lime rebuild rc=$rc"
 
       - name: Build hxcpp tool (git version)
         shell: pwsh
+        continue-on-error: true
         run: |
-          cd C:/haxelib/hxcpp/git/tools/hxcpp
-          haxe compile.hxml
-          if ($LASTEXITCODE -ne 0) { Write-Host 'HXCPP_TOOL_FAILED'; exit 1 }
+          if (Test-Path C:/haxelib/hxcpp/git/tools/hxcpp) {
+            Push-Location C:/haxelib/hxcpp/git/tools/hxcpp
+            haxe compile.hxml 2>&1 | Tee-Object -FilePath $env:GITHUB_WORKSPACE\logs\hxcpp-tool.log
+            Pop-Location
+          } else {
+            'NO_HXCPP_GIT_TOOLS' | Tee-Object -FilePath logs/hxcpp-tool.log
+          }
 
       - name: Compile engine
-        shell: cmd
-        run: |
-          set HXCPP_COMPILE_THREADS=2
-          cd te
-          haxelib run lime build windows --app-version="0.5.3-tslice" > ..\build.log 2>&1
-          if errorlevel 1 (
-            type ..\build.log
-            exit /b 1
-          )
-          echo BUILD_DONE
-
-      - name: Collect logs
-        if: failure()
-        continue-on-error: true
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path logs | Out-Null
-          foreach ($f in @('build.log','lime.log','install.log')) {
-            if (Test-Path $f) { Copy-Item $f logs }
-          }
-          Get-ChildItem logs | Select-Object Name, Length
-
-      - uses: softprops/action-gh-release@v2
-        if: failure()
-        continue-on-error: true
-        with:
-          tag_name: tslice-fail-${{ github.run_number }}
-          name: T-Slice fail ${{ github.run_number }}
-          body: "build logs"
-          files: logs/*
-
-      - name: Report logs on failure
-        if: failure()
-        shell: pwsh
-        run: |
-          if (Test-Path build.log) {
-            Get-Content build.log -Tail 150
-            Write-Host ('BUILD_LOG_URL: ' + (curl.exe -s --data-binary "@build.log" https://paste.rs))
-          }
-          if (Test-Path lime.log) {
-            Get-Content lime.log -Tail 60
-            Write-Host ('LIME_LOG_URL: ' + (curl.exe -s --data-binary "@lime.log" https://paste.rs))
-          }
+          Push-Location te
+          $env:HXCPP_COMPILE_THREADS = '2'
+          haxelib run lime build windows --app-version="0.5.3-tslice" 2>&1 | Tee-Object -FilePath ../logs/build.log
+          $rc = $LASTEXITCODE
+          Pop-Location
+          Write-Host "build rc=$rc"
+          if ($rc -ne 0) { exit 1 }
 
       - name: Check exe
         shell: pwsh
@@ -133,20 +117,30 @@ jobs:
           Write-Host ('exe size: ' + (Get-Item $exe).Length)
 
       - name: Package
-        shell: cmd
+        shell: pwsh
         run: |
-          cd te
-          7z a -tzip ..\TSlice_ThrEngine_win64.zip export\release\windows\bin\*
-          dir ..\TSlice_ThrEngine_win64.zip
+          Compress-Archive -Path te/export/release/windows/bin/* -DestinationPath TSlice_ThrEngine_win64.zip -Force
+          Get-Item TSlice_ThrEngine_win64.zip | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
           name: TSlice_ThrEngine_win64
           path: TSlice_ThrEngine_win64.zip
 
-      - uses: softprops/action-gh-release@v2
+      - name: Publish build
+        if: success()
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: tslice-${{ github.run_number }}
           name: T-Slice build ${{ github.run_number }}
           body: "Threadripper + notefield fixes (note layer order / no difficulty stacking)"
           files: TSlice_ThrEngine_win64.zip
+
+      - name: Publish logs
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tslice-fail-${{ github.run_number }}
+          name: T-Slice fail ${{ github.run_number }}
+          body: "build logs"
+          files: logs/*
