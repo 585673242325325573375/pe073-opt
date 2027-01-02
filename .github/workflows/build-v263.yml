@@ -1,4 +1,4 @@
-# v336 build — chip灰走渲染 + 列距4/n（修：不能再往仓库塞 engine/，会顶掉 clone 那步；灰图只放 res_v263）
+# v336 build (retrigger 2) — chip灰走渲染 + 列距4/n
 # v334 build — 修多K错色：不再整体关noteRGB着色器 + 调色板索引改colorIdx + 解列号>4的取色门限
 # v333 build — 多K：chip列(灰圆Note+原色接键)、方向/颜色按LANE_DIR、唱歌方向回到EK_SING表
 # v321b build — 修 v319 遗留的 Float→Int 类型错误（Note/StrumNote/NoteSplash 的 % 取模）
